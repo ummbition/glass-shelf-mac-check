@@ -113,6 +113,7 @@ body {
   /* 뒤로·앞으로, 묶인 실행 버튼 사이: 기호 중심 사이가 알약 높이만큼 (사용자 요청) */
   --lg-gap-btn: calc(var(--lg-pill-h) - var(--lg-inner));
   --lg-tab-w: 320px; /* 편집창 탭 기본 폭 */
+  --lg-path-wg-w: 420px; /* 위젯 방식 패널이 있을 때 경로 알약 기본 길이 */
   --lg-tab-gap: 4px; /* 편집창 탭 사이 (가운데에 세로 구분선) */
   /* 둥근 사각형 곡률은 세 단계 (사용자 결정, 26.10.15): 작은 칸 S · 판 M · 창 L. 알약·원은 따로 */
   --lg-r-s: 12px; /* 목록 줄, 메뉴·제안 항목, 속성 칸, 카드 */
@@ -218,17 +219,17 @@ body {
 body {
   --lg-ink: 0 0 0;
   --lg-frost-rgb: 255 255 255;
-  /* 회색 단계의 바탕색: 애플 청회색 (사용자 요청). 애플은 채움을 120,120,128, 선을 60,60,67 에 불투명도로 섞는다.
-     진하기(아래 불투명도)는 그대로 두고 색만 바꾸려고, 같은 불투명도로 섞었을 때 애플 색과 똑같아지는 바탕을 쓴다:
-     채움 0,0,15 를 a 만큼 = 120,120,128 을 a × 1.89 만큼, 선 0,0,9 를 a 만큼 = 60,60,67 을 a × 1.31 만큼 (R·G 밝기 같고 파랑만 남는다).
+  /* 회색 단계의 바탕색: 패널 바탕과 같은 청회색 (사용자 요청). 패널은 편집창 바탕에 0,0,98 을 5% 섞어 흰 바탕이면 systemGray6(242,242,247)다.
+     회색 단계(채움·선·호버)는 0,0,80 을 각자의 불투명도로 섞는다: 패널보다 파랑을 조금 덜 낸다 (사용자 요청, 그 전엔 패널과 같은 0,0,98). 진하기는 그대로.
+     (다음 버전(미출시). 2.2.1 까지는 애플 채움 120,120,128·선 60,60,67 과 똑같아지는 0,0,15·0,0,9 로 파랑이 패널보다 옅었다)
      글자색(--lg-hl)은 그대로 검정 */
-  --lg-gray-rgb: 0 0 15;
-  --lg-line-rgb: 0 0 9;
+  --lg-gray-rgb: 0 0 80;
+  --lg-line-rgb: 0 0 80;
   --lg-gray: rgb(var(--lg-gray-rgb));
   /* 표시 불투명도 */
   /* 회색 단계 (라이트, 사용자 결정 26.10.15): 거의 같은 진하기가 이름만 여럿이라 네 단계로 묶었다.
      옅음 4.5% (호버) · 보통 8% (선택·트랙·탭 호버·패널 탭 선택·탐색기 선택) · 선 10% (구분선·가장자리·탭 안 버튼 호버) · 진함 18% (탭 사이 세로선).
-     호버 유리(--lg-hover-base)·꺼진 토글(--lg-tg-off)은 애플 회청색이라, 유리 외곽선(--lg-ol-a)·양옆 선(--lg-cres-a)은 알약 표현이라 따로 둔다 (사용자 결정) */
+     호버 유리(--lg-hover-base 9%)도 이 바탕을 쓴다. 꺼진 토글(--lg-tg-off)은 애플 회청색이라, 유리 외곽선(--lg-ol-a)·양옆 선(--lg-cres-a)은 알약 표현이라 따로 둔다 (사용자 결정) */
   --lg-track-a: 0.08;  /* 편집창 회색 트랙 */
   --lg-select-a: 0.08; /* 목록 선택 */
   --lg-hover-a: 0.045; /* 평평한 호버 */
@@ -273,17 +274,12 @@ body {
   --lg-ring-in-y: 2px; /* 위아래는 2px 작게 (사용자 요청, 예전엔 좌우와 같은 값) */
   --lg-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 16px rgb(0 0 0 / 0.075);
   /* 호버 유리 */
-  --lg-hover-base: rgb(118 118 128 / 0.17);
+  /* 호버 유리도 회색 단계 바탕(--lg-gray-rgb, 패널과 같은 청회색)으로 (사용자 요청). 진하기 9% 는 예전 애플 회청색 120,120,128 17% 와 같은 밝기 */
+  --lg-hover-base: rgb(var(--lg-gray-rgb) / 0.09);
   --lg-hover-glass: var(--lg-hover-base);
   /* 회색 잉크: 트랙·호버·선택·메뉴 강조의 바탕 (틴트 때 틴트 색이 틴트 세기만큼 섞인다) */
   --lg-hl: rgb(var(--lg-ink));
   --lg-hover-sheen: none;
-  --lg-hover-rim:
-    0 0 0 0.5px rgb(0 0 0 / 0.1),
-    -1px 0 0 -0.5px rgb(0 0 0 / 0.08),
-    1px 0 0 -0.5px rgb(0 0 0 / 0.08),
-    inset 0 2.5px 1px -2px rgb(255 255 255 / 0.85),
-    inset 0 -2.5px 1px -2px rgb(255 255 255 / 0.6);
   --lg-tg-off: rgb(120 120 128 / 0.2);
   --lg-tg-on: #34c759;
   --lg-lens-bg: rgb(255 255 255 / 0.06);
@@ -381,8 +377,8 @@ body.theme-dark {
   --lg-frost-rgb: 0 0 0;
   /* 회색 단계의 바탕색 (다크): 애플 다크 채움 120,120,128·선 84,84,88 을 기본 다크 바탕(#1E1E1E) 위에 섞은 색 쪽으로.
      흰색 대신 파랑이 조금 남는 238,238,255 를 같은 불투명도로 섞는다(R·G 는 흰색보다 약 7% 옅어진다) */
-  --lg-gray-rgb: 238 238 255;
-  --lg-line-rgb: 238 238 255;
+  --lg-gray-rgb: 238 238 252;
+  --lg-line-rgb: 238 238 252;
 
   /* 회색 단계 (다크, 사용자 결정 26.10.15): 거의 같은 진하기만 묶었다. 옅음 7% (호버·트랙) · 보통 12% (선택·탭 호버·패널 탭 선택·탐색기 선택·탭 사이 세로선)
      · 선 9% (가장자리·구분선) · 진함 15% (탭 안 X·≡ 호버). 흰 선은 어두운 바탕에서 또렷해 채움보다 옅다 */
@@ -419,13 +415,8 @@ body.theme-dark {
   /* 1px 검정 고리는 뺐다: 유리 테두리 칸이 외곽선을 그려, 둘이 겹쳐 두 겹으로 보였다 (사용자 지적: 다크 설정 검색창·알림) */
   --lg-shadow-sm: 0 4px 14px rgb(0 0 0 / 0.3);
 
-  --lg-hover-base: rgb(255 255 255 / 0.12);
-  --lg-hover-rim:
-    0 0 0 0.5px rgb(255 255 255 / 0.2),
-    inset 0 2.5px 1px -2px rgb(255 255 255 / 0.35),
-    inset 0 -2.5px 1px -2px rgb(255 255 255 / 0.12),
-    0 0 0 1px rgb(0 0 0 / 0.25),
-    0 2px 8px rgb(0 0 0 / 0.35);
+  /* 흰색 대신 다크 회색 단계 바탕(--lg-gray-rgb 238,238,255, 파랑이 조금 남는다)으로 (사용자 요청: 회색은 청회색으로) */
+  --lg-hover-base: rgb(var(--lg-gray-rgb) / 0.12);
 
   --lg-tg-off: rgb(120 120 128 / 0.38);
   --lg-tg-on: #30d158;
@@ -473,15 +464,7 @@ body.theme-dark {
   --lg-shadow-sm:
     0 calc(1px * var(--lg-u)) calc(2px * var(--lg-u)) rgb(0 0 0 / calc(0.06 * var(--lg-u))),
     0 4px calc(16px * var(--lg-u) + 14px * var(--lg-glass-t, 0)) rgb(0 0 0 / calc(0.075 * var(--lg-u) + 0.3 * var(--lg-glass-t, 0)));
-  --lg-hover-base: color-mix(in srgb, rgb(118 118 128 / 0.17), rgb(255 255 255 / 0.12) calc(var(--lg-glass-t, 0) * 100%));
-  --lg-hover-rim:
-    0 0 0 0.5px color-mix(in srgb, rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.2) calc(var(--lg-glass-t, 0) * 100%)),
-    -1px 0 0 -0.5px rgb(0 0 0 / calc(0.08 * var(--lg-u))),
-    1px 0 0 -0.5px rgb(0 0 0 / calc(0.08 * var(--lg-u))),
-    inset 0 2.5px 1px -2px rgb(255 255 255 / calc(0.85 * var(--lg-u) + 0.35 * var(--lg-glass-t, 0))),
-    inset 0 -2.5px 1px -2px rgb(255 255 255 / calc(0.6 * var(--lg-u) + 0.12 * var(--lg-glass-t, 0))),
-    0 0 0 1px rgb(0 0 0 / calc(0.25 * var(--lg-glass-t, 0))),
-    0 2px 8px rgb(0 0 0 / calc(0.35 * var(--lg-glass-t, 0)));
+  --lg-hover-base: color-mix(in srgb, rgb(0 0 80 / 0.09), rgb(238 238 252 / 0.12) calc(var(--lg-glass-t, 0) * 100%));
   --lg-press: rgb(255 255 255);
   --lg-ripple: radial-gradient(circle,
     color-mix(in srgb, var(--lg-press) calc((var(--lg-u) + 0.8 * var(--lg-glass-t, 0)) * 100%), transparent) 0%,
@@ -650,11 +633,10 @@ body .is-mobile .mobile-toolbar-floating-options:not(.lg-none) {
   --icon-color-focused: var(--text-normal);
 }
 
-body .clickable-icon.has-active-menu:not(#lg),
-body .lg-tab-mode.has-active-menu:not(#lg) {
-  --icon-color: var(--text-faint);
-  --icon-color-hover: var(--text-faint);
-  color: var(--text-faint);
+/* 메뉴를 연 버튼의 기호는 제 색 그대로 흐려진다 (사용자 요청: 회색으로 바꾸면 색이 든 기호는 너무 티가 났다).
+   버튼 자체가 아니라 기호만 흐린다: 버튼에는 유리(::after)가 그려진다 */
+body :is(.clickable-icon, .lg-tab-mode).has-active-menu:not(#lg) svg {
+  opacity: 0.5;
 }
 
 /* 보관함 버튼 왼쪽 위아래 화살표 */
@@ -1198,6 +1180,32 @@ body.lg-wc-compact.mod-linux {
   padding-right: calc(var(--lg-gap) + var(--frame-right-space));
 }
 
+/* 오른쪽 패널이 여닫히는 동안(플러그인 .lg-right-track, --lg-rs-w = 지금 패널 폭) 창 제어 자리는 패널 폭만큼 줄여 매 프레임 맞춘다.
+   Obsidian 표시(.mod-top-right-space)는 여닫기 시작할 때 한 번에 바뀌어 버튼 묶음이 튀었다 (사용자 지적). 둘째 줄이 되돌려 쓰는 폭도 같은 값 */
+.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.lg-right-track {
+  --lg-rs-eff: max(0px, var(--frame-right-space) - var(--lg-rs-w, 0px));
+}
+
+.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.lg-right-track .workspace-tab-header-container:not(#lg):not(#lg) {
+  padding-right: calc(var(--lg-gap) + var(--lg-rs-eff));
+  transition: none;
+}
+
+body.lg-show-path.is-hidden-frameless:not(.is-fullscreen):not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked).lg-right-track > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg) {
+  flex-basis: calc(100% + var(--lg-rs-eff));
+  margin-inline-end: calc(var(--lg-rs-eff) * -1);
+}
+
+/* 오른쪽 패널 열기 버튼도 여닫히는 동안 패널 폭에 맞춰 자리가 생기고 없어진다: 바깥(왼쪽) 여백을 −min(패널 폭, 버튼 + 간격)으로 겹쳐 두고
+   그만큼 옅고 작게 (사용자 지적: 열 때 버튼이 한 번에 사라져 버튼 묶음이 오른쪽으로 튀었다가 돌아왔고, 닫을 때는 한 번에 생겨 왼쪽으로 튀었다).
+   열리는 동안은 열림 상태에서 숨기는 규칙(플러그인 styles.css)을 이긴다. --lg-rs-k 는 패널 폭 숫자, 44 = 버튼 36 + 간격 8 (데스크톱) */
+body:not(.is-mobile) .mod-root .workspace-tabs.lg-right-track > .workspace-tab-header-container > .sidebar-toggle-button.mod-right:not(#lg):not(#lg):not(#lg) {
+  display: flex;
+  margin-inline-start: calc(min(var(--lg-rs-w, 0px), var(--lg-pill-h) + var(--lg-btn-gap)) * -1);
+  opacity: clamp(0, 1 - var(--lg-rs-k, 0) / 44, 1);
+  scale: calc(0.6 + 0.4 * clamp(0, 1 - var(--lg-rs-k, 0) / 44, 1));
+}
+
 .is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-top-left-space .workspace-tab-header-container:not(#lg) {
   padding-left: calc(var(--lg-gap) + var(--frame-left-space, 0px));
 }
@@ -1260,7 +1268,7 @@ body.lg-wc-compact.mod-linux {
   background-color: transparent;
 }
 
-/* 위아래로 쌓인 패널 사이 구분선 (양옆은 띄운다). 패널 안을 좌우로 나눈 분할(Sidebar Columns 플러그인 등) 안의 위아래 칸과 분할 자체 밑도 같다 */
+/* 위아래로 쌓인 패널 사이 구분선 (양옆 끝까지 잇는다, 사용자 요청: 예전엔 양옆 16px 을 띄웠다). 패널 안을 좌우로 나눈 분할(Sidebar Columns 플러그인 등) 안의 위아래 칸과 분할 자체 밑도 같다 */
 :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split, :is(.mod-left-split, .mod-right-split) .workspace-split.mod-horizontal) > :is(.workspace-tabs, .workspace-split) > .workspace-leaf-resize-handle {
   border-bottom-color: transparent;
 }
@@ -1268,8 +1276,8 @@ body.lg-wc-compact.mod-linux {
 :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split, :is(.mod-left-split, .mod-right-split) .workspace-split.mod-horizontal) > :is(.workspace-tabs, .workspace-split) > .workspace-leaf-resize-handle::after {
   content: "";
   position: absolute;
-  left: 16px;
-  right: 16px;
+  left: 0;
+  right: 0;
   bottom: 0;
   height: var(--lg-px);
   background-color: var(--lg-divider);
@@ -1293,16 +1301,25 @@ body.lg-wc-compact.mod-linux {
   display: none;
 }
 
-/* 좌우로 나눈 칸 사이 구분선: 위아래 구분선과 같은 선을 세로로 (위아래는 띄운다) */
+/* 좌우로 나눈 칸 사이 구분선: 위아래 구분선과 같은 선을 세로로 (위아래 끝까지 잇는다) */
+:is(.mod-left-split, .mod-right-split) .workspace-split.mod-vertical > .workspace-tabs {
+  /* 묶음은 넘침을 숨겨(Obsidian) 위로 한 줄 끌어올린 세로선이 잘렸다: 잘라내기를 2px 만 늦춘다 */
+  overflow: clip;
+  overflow-clip-margin: 2px;
+}
+
 :is(.mod-left-split, .mod-right-split) .workspace-split.mod-vertical > :is(.workspace-tabs, .workspace-split) > .workspace-leaf-resize-handle {
   border-right-color: transparent;
+  overflow: visible; /* 위로 한 줄 끌어올린 세로선(::after)이 손잡이 밖으로 나간다 */
 }
 
 :is(.mod-left-split, .mod-right-split) .workspace-split.mod-vertical > :is(.workspace-tabs, .workspace-split) > .workspace-leaf-resize-handle::after {
   content: "";
   position: absolute;
-  top: 16px;
-  bottom: 16px;
+  /* 위 구분선은 위 묶음 맨 아래 선이라 칸보다 한 줄 위에 있고, 밑 구분선은 칸 맨 아래 줄에 그려진다: 위는 한 줄 끌어올리고 아래는 한 줄 짧게 해
+     두 가로선 사이를 꼭 맞게 잇는다 (사용자 지적: 위는 틈이 남고 아래는 가로선을 넘었다) */
+  top: calc(var(--lg-px) * -1);
+  bottom: calc(var(--lg-px) + 2px); /* 밑 가로선(손잡이 3px 칸의 위에서 둘째 줄)과 겹치면 겹친 점이 진해졌다: 가로선 바로 위에서 끝낸다 */
   right: 0;
   width: var(--lg-px);
   background-color: var(--lg-divider);
@@ -1540,8 +1557,8 @@ body.lg-tab-noicon :is(.mod-left-split, .mod-right-split):not(.lg-tab-list):not(
   width: auto;
 }
 
-/* 넓게(body.lg-tab-wide): 탭 알약이 패널 좌우 끝까지. 맨 위 묶음(Obsidian .mod-top)은 닫기·····창 제어가 있는 줄 아래 한 줄을
-   더 두어 거기에 놓고, 아래 묶음은 제 줄에서 넓힌다. 탭이 하나뿐인 묶음은 넓히지 않고 원래대로 둔다 (사용자 요청) */
+/* 넓게(body.lg-tab-wide): 탭 알약이 패널 좌우 끝까지. 맨 위 묶음(Obsidian .mod-top)의 줄 배치는
+   아래 "넓게 모드 맨 위 묶음" 규칙(탭 알약 첫 줄, 버튼 줄 둘째 줄), 아래 묶음은 제 줄에서 넓힌다. 탭이 하나뿐인 묶음은 넓히지 않고 원래대로 둔다 (사용자 요청) */
 :is(body.lg-tab-wide :is(.mod-left-split, .mod-right-split), .workspace-split.lg-tab-list) .workspace-tabs:not(.lg-one) > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg) {
   flex: 1 1 auto;
   width: auto;
@@ -1589,7 +1606,7 @@ body.is-hidden-frameless:not(.is-fullscreen) :is(body.lg-tab-wide :is(.mod-left-
   margin-inline-start: calc(var(--frame-left-space, 0px) * -1);
 }
 
-/* 맨 위 묶음에 Notebook Navigator(사용자 설치)가 보이면(플러그인 .lg-nn-one) 첫 줄이 비므로 탭 알약을 첫 줄(패널 접기 버튼 옆)에 두고 머리 줄을 한 줄로 (사용자 요청).
+/* 맨 위 묶음에 Notebook Navigator(사용자 설치)가 보이면(플러그인 .lg-nn-one) 버튼 줄이 비므로 머리 줄을 한 줄로 (사용자 요청). 탭 알약은 넓게 모드에서 늘 첫 줄이다.
    왼쪽 패널은 접기 버튼이 오른쪽 끝이라 알약을 그 앞에, 오른쪽 패널은 접기 버튼 뒤에 둔다. 오가는 움직임은 플러그인(nnTabRow) */
 :is(body.lg-tab-wide :is(.mod-left-split, .mod-right-split), .workspace-split.lg-tab-list) .workspace-tabs.mod-top.lg-nn-one:not(.lg-one) {
   --header-height: calc(var(--lg-pill-h) + var(--lg-gap) * 2);
@@ -1606,6 +1623,67 @@ body.is-hidden-frameless:not(.is-fullscreen) :is(body.lg-tab-wide :is(.mod-left-
 
 :is(body.lg-tab-wide .mod-left-split, .mod-left-split.lg-tab-list) .workspace-tabs.mod-top.lg-nn-one:not(.lg-one) > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg):not(#lg) {
   order: -1;
+}
+
+/* 넓게 모드 맨 위 묶음: 첫 줄은 탭 알약 하나가 패널 폭을 다 쓰고, 둘째 줄은 버튼 줄과 그 편집창 쪽 끝의 패널 접기 버튼 (사용자 요청).
+   왼쪽 패널은 [버튼 줄][접기], 오른쪽 패널은 [접기][버튼 줄]. 접기 버튼이 늘 둘째 줄에 있으므로 머리 줄은 늘 두 줄이다.
+   버튼 줄이 ··· 로 접히면(.lg-nav-fold) ··· 이 둘째 줄 접기 버튼 옆에 온다. 목록 방식(.lg-tab-list)은 그대로.
+   Notebook Navigator 가 보이면(.lg-nn-one) 버튼이 없어 예전대로 한 줄: 접기 버튼이 탭 알약 옆 */
+body.lg-tab-wide :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) {
+  --header-height: calc(var(--lg-pill-h) * 2 + var(--lg-gap) * 3);
+}
+
+body.lg-tab-wide :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one) > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg):not(#lg) {
+  order: 0;
+  /* 기본 폭 0에서 늘린다: 내용 폭(auto)이면 오른쪽 패널은 첫 줄이 창 제어 자리만큼 좁아 알약이 다음 줄로 밀렸다 (사용자 지적).
+     탭이 다 들어가지 않으면 알약 안에서 가로로 스크롤된다 */
+  flex: 1 1 0;
+  min-width: 0;
+  margin-inline: 0;
+}
+
+body.lg-tab-wide .mod-left-split:not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one) > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg):not(#lg) {
+  order: -1;
+}
+
+/* 첫 줄을 탭 알약 혼자 차지해 나머지가 둘째 줄로 내려가게 한다 */
+body.lg-tab-wide :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
+  flex-basis: 100%;
+}
+
+body.lg-tab-wide :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-nav-row:not(#lg):not(#lg) {
+  order: 10;
+  flex: 1 1 0;
+}
+
+body.lg-tab-wide :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-nav-more:not(#lg):not(#lg):not(#lg) {
+  order: 10;
+}
+
+body.lg-tab-wide .mod-left-split:not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-panel-toggle:not(#lg):not(#lg) {
+  order: 11;
+  margin-inline-start: auto;
+}
+
+body.lg-tab-wide .mod-left-split:not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-nav-more:not(#lg):not(#lg):not(#lg) {
+  margin-inline-start: auto;
+}
+
+body.lg-tab-wide .mod-left-split:not(.lg-tab-list) .workspace-tabs.mod-top.lg-nav-fold:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-panel-toggle:not(#lg):not(#lg):not(#lg) {
+  margin-inline-start: 0;
+}
+
+body.lg-tab-wide .mod-right-split:not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one) > .workspace-tab-header-container > .lg-panel-toggle:not(#lg):not(#lg) {
+  order: 9;
+}
+
+/* 창 제어 자리만큼 비운 안쪽 여백은 둘째 줄(버튼 줄)이 되돌려 쓴다 */
+body.is-hidden-frameless.lg-tab-wide:not(.is-fullscreen) :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one).mod-top-right-space > .workspace-tab-header-container > .lg-nav-row:not(#lg):not(#lg):not(#lg) {
+  margin-inline-end: calc(var(--frame-right-space) * -1);
+}
+
+body.is-hidden-frameless.lg-tab-wide:not(.is-fullscreen) :is(.mod-left-split, .mod-right-split):not(.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one):not(.lg-nn-one).mod-top-left-space > .workspace-tab-header-container > .lg-nav-row:not(#lg):not(#lg):not(#lg) {
+  margin-inline-start: calc(var(--frame-left-space, 0px) * -1);
 }
 
 /* 패널을 닫으면 편집창 툴바에 나타나는 패널 열기 버튼이 커지며 나타난다 (사용자 요청). 버튼이 숨었다(display: none) 다시 보일 때마다 돈다 */
@@ -1794,7 +1872,8 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace
 
 /* 버튼 줄 밑 왼쪽: 지금 탭 이름 (강조색) */
 .lg-wg-title {
-  /* 글자 밑에 넓은 그림자 (사용자 요청). 말줄임 때문에 넘침을 숨겨 그림자가 잘리지 않게, 그림자 번짐만큼 상자를 키우고 그만큼 당겨 둔다 */
+  /* 글자 밑 가림막(span::before)이 번지는 자리만큼 상자를 키우고 그만큼 당겨 둔다: 말줄임 때문에 넘침을 숨겨 가림막이 잘리지 않게.
+     글자 그림자는 뺐다 (사용자 요청: 가림막만 남긴다) */
   --lg-wg-title-sh: 22px;
   position: absolute;
   top: calc(var(--lg-pill-h) + var(--lg-gap) * 2 - 4px - var(--lg-wg-title-sh));
@@ -1802,7 +1881,6 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace
   right: calc(var(--lg-gap) + 8px - var(--lg-wg-title-sh));
   padding: var(--lg-wg-title-sh);
   overflow: hidden;
-  text-shadow: 0 2px 20px rgb(0 0 0 / 0.3);
   font-size: var(--font-ui-medium);
   font-weight: 600;
   line-height: var(--lg-wg-title-h);
@@ -1838,6 +1916,16 @@ body.theme-dark .lg-wg-title > span::before {
 body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs.lg-wg-title-up:not(#lg):not(#lg):not(#lg) {
   /* 버튼 줄 가운데에 놓인 이름 줄 끝 + 6px = 이름 글자 밑 8px (사용자 요청, 버튼 밑 이름과 같다) */
   --header-height: calc(var(--lg-wg-m) + (var(--lg-pill-h) + var(--lg-wg-title-h)) / 2 + 6px);
+}
+
+/* 내용 위 여백은 보기마다 제 이름 자리로 (플러그인 .lg-wg-leaf-up·.lg-wg-leaf-down): 묶음 값을 따르면 숨은 보기의 여백도 지금 보기에 맞춰 바뀌어,
+   돌아왔을 때 줄어든 여백으로 먼저 보여 스크롤이 당겨졌다 (사용자 지적) */
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs .workspace-leaf.lg-wg-leaf-up:not(#lg):not(#lg):not(#lg) {
+  --header-height: calc(var(--lg-wg-m) + (var(--lg-pill-h) + var(--lg-wg-title-h)) / 2 + 6px);
+}
+
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs .workspace-leaf.lg-wg-leaf-down:not(#lg):not(#lg):not(#lg) {
+  --header-height: calc(var(--lg-pill-h) + var(--lg-gap) * 2 - 4px + var(--lg-wg-title-h) + 6px);
 }
 
 body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs.lg-wg-title-up .lg-wg-title {
@@ -1997,12 +2085,14 @@ body.theme-dark .lg-wg-dots > .lg-wg-arrow {
   d: path("M6 9 L10.8 13.8 Q12 15 13.2 13.8 L18 9");
 }
 
-/* 커진 알약: 탭 줄 오른쪽 버튼 묶음(.lg-tab-tools)과 같은 유리 (::after 유리, ::before 링 그림자). 그림자 필터는 뺀다 */
+/* 탭 줄을 띄운 동안(플러그인 .lg-wg-bar-open)은 패널 폭 조절 손잡이를 끈다: 펼친 알약이 패널 끝 너머로 넘쳐, 알약 끝을 누르려다 폭 조절이 잡혔다 (사용자 지적) */
+body:not(.is-mobile) .workspace-split.lg-tab-widget.lg-wg-bar-open > .workspace-leaf-resize-handle:not(#lg) {
+  pointer-events: none;
+}
+
+/* 커진 알약: 탭 줄 오른쪽 버튼 묶음(.lg-tab-tools)과 같은 유리 (::after 유리, ::before 링 그림자). 그림자 필터는 뺀다.
+   크기는 바로 바뀌고, 나타나고 사라지는 움직임은 플러그인이 알약 버튼과 같게 건다(widgetBar) */
 body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs.lg-wg-open > .lg-wg-dots {
-  transition:
-    width 200ms var(--lg-ease),
-    height 240ms var(--lg-ease),
-    padding 200ms var(--lg-ease);
   width: var(--lg-pill-h);
   /* 화살표도 탭 기호처럼 한 자리(세로로 긴 알약)를 차지한다 (사용자 요청) */
   height: calc(var(--lg-wg-bh, 0px) + (var(--lg-pill-h) + 6px) * 2 + 4px);
@@ -2350,7 +2440,7 @@ body.lg-wg-bar:not(.is-mobile) .workspace-split.lg-tab-widget {
 
 /* 넓게 모드의 버튼 줄 (플러그인 .lg-nav-row): ··· 메뉴 대신 지금 보기의 버튼을 펼친다 (사용자 요청).
    눌러서 실행하는 버튼은 알약 하나(.lg-nav-run)로 묶어 패널 바깥 가장자리 쪽에, 토글·메뉴 버튼은 단독 원형 버튼(.lg-nav-rest)으로
-   편집창 쪽에 둔다. 왼쪽·오른쪽 패널은 좌우 대칭. 맨 위 묶음은 닫기 버튼이 있는 첫 줄에, 아래 묶음은 탭 알약 밑 둘째 줄에 놓는다.
+   편집창 쪽에 둔다. 왼쪽·오른쪽 패널은 좌우 대칭. 어느 묶음이든 탭 알약 밑 둘째 줄에 놓는다.
    탭이 하나뿐인 묶음은 원래대로 ··· 을 쓴다. 탭이 하나뿐인지(.lg-one)·버튼이 없는지(.lg-nav-none)는 플러그인이 알린다.
    부모 선택자(has) 로 직접 보면 파일 탐색기에서 끌 때 판정이 계속 돌아 끊겼다(추정) */
 .lg-nav-row {
@@ -2402,7 +2492,7 @@ body.lg-wg-bar:not(.is-mobile) .workspace-split.lg-tab-widget {
   margin-inline-end: auto;
 }
 
-/* 왼쪽 패널 첫 줄: [버튼 줄] [닫기] */
+/* 왼쪽 패널 맨 위 묶음 첫 줄 끝의 닫기 (탭 알약은 그 앞, 버튼 줄은 둘째 줄) */
 :is(body.lg-tab-wide .mod-left-split, .mod-left-split.lg-tab-list) .workspace-tabs.mod-top:not(.lg-one) > .workspace-tab-header-container > .lg-panel-toggle:not(#lg) {
   order: 1;
 }
@@ -2958,9 +3048,11 @@ body.lg-show-path:not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked) {
 
 /* 오른쪽 패널이 위젯이면(플러그인 body.lg-wg-r) 창 제어 알약이 창 끝까지 늘어난 툴바 위에 놓인다: 띠가 창 끝까지 가면 창 제어 자리까지 끌기 영역이 되어
    버튼에 호버가 가지 않았다 (사용자 지적, 측정: 띠 598~2049px 이 창 제어 1990~2040px 을 덮음). 원래는 오른쪽 패널 탭 줄에 Obsidian 이 둔
-   끌기 제외(::after)가 막았는데, 위젯에서는 그 탭 줄이 툴바 아래로 내려가 없다. 띠를 창 제어 자리만큼 비운다 */
+   끌기 제외(::after)가 막았는데, 위젯에서는 그 탭 줄이 툴바 아래로 내려가 없다. 띠를 창 제어 자리만큼 비운다.
+   비우는 폭은 커졌을 때의 알약 폭이다(탭 줄 끌기 제외 칸과 같다): 작게 모드의 작은 폭(--frame-right-space)만 비우면, 호버로 커진 알약의
+   최소화 버튼과 그 옆 틈이 끌기 영역 위에 놓여 최소화·최대화 사이를 지날 때 호버가 풀렸다 (사용자 지적) */
 body.lg-wg-bar.lg-wg-r.is-hidden-frameless:not(.is-fullscreen) .mod-root .workspace-tabs.mod-top:is(.lg-wg-full, .lg-wg-fr, .lg-wg-xr):not(.lg-mini) > .workspace-tab-header-container > .lg-drag-band:not(#lg) {
-  right: var(--frame-right-space, 0px);
+  right: calc(var(--lg-gap) + var(--lg-wc-w));
 }
 
 /* 메뉴가 열려 있는 동안(플러그인 body.lg-menu-open)은 끌기 영역을 끈다: 끌기 영역은 눌러도 문서에 클릭이 가지 않아, 편집창 첫 줄 알약 사이를 눌러도 메뉴가 닫히지 않았다 (사용자 지적) */
@@ -2968,15 +3060,16 @@ body.lg-wg-bar.lg-wg-r.is-hidden-frameless:not(.is-fullscreen) .mod-root .worksp
   -webkit-app-region: no-drag;
 }
 
-/* 떠 있는 헤더만큼 스크롤 영역 안쪽 여백을 준다 */
-body:not(.lg-ui) .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container,
+/* 떠 있는 헤더만큼 스크롤 영역 안쪽 여백을 준다.
+   파일 목록·검색 줄은 자식(>)이 아니라 자손으로 찾는다: Obsidian 1.16.2 부터 .view-content 안에 들어 있고, 그 전에는 보기 바로 밑이다 */
+body:not(.lg-ui) .workspace-leaf-content[data-type="file-explorer"] .nav-files-container,
 body:not(.lg-ui) .workspace-leaf-content[data-type="outline"] > .view-content {
   padding-top: calc(var(--lg-nav-h) + 4px);
 }
 
 /* 사이드바: 목록이 탭 줄 아래로 지나가게 스크롤 영역 안쪽을 탭 줄 높이만큼 비운다.
    검색창 등 헤더가 보이는 뷰, 검색 탭, 그래프는 탭 줄 높이만큼 통째로 내린다 */
-.lg-ui .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container {
+.lg-ui .workspace-leaf-content[data-type="file-explorer"] .nav-files-container {
   padding-top: calc(var(--header-height) + 4px);
 }
 
@@ -3011,6 +3104,7 @@ body:not(.lg-ui) .workspace-leaf-content[data-type="outline"] > .view-content {
 
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content:not(#lg),
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .tag-container:not(#lg),
+.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .tag-container:not(#lg),
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .backlink-pane,
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .outgoing-link-pane {
   padding-top: calc(var(--header-height) + 4px);
@@ -3089,13 +3183,14 @@ body:not(.is-mobile).lg-ui .workspace-split:is(.mod-left-split, .mod-right-split
     rgb(var(--lg-frost-rgb)) calc(var(--lg-haze-a) * 100%));
 }
 
-/* 백링크·나가는 링크는 안쪽 목록이 스크롤한다 */
-.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head:is([data-type="backlink"], [data-type="outgoing-link"]) > .view-content:not(#lg) {
+/* 백링크·나가는 링크·태그(Obsidian 1.16.2 부터 .view-content 안)는 안쪽 목록이 스크롤한다 */
+.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head:is([data-type="backlink"], [data-type="outgoing-link"], [data-type="tag"]) > .view-content:not(#lg) {
   padding-top: 0;
 }
 
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content::-webkit-scrollbar-track,
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .tag-container::-webkit-scrollbar-track,
+.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .tag-container::-webkit-scrollbar-track,
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .backlink-pane::-webkit-scrollbar-track,
 .lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not([data-type="file-explorer"]):not([data-type="localgraph"]):not([data-type="search"]).lg-bare-head > .view-content > .outgoing-link-pane::-webkit-scrollbar-track {
   margin-top: var(--header-height);
@@ -3111,7 +3206,7 @@ body:not(.is-mobile).lg-ui .workspace-split:is(.mod-left-split, .mod-right-split
 }
 
 /* 스크롤바가 떠 있는 헤더·보관함 전환 밑으로 들어가지 않게 */
-.lg-ui .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container::-webkit-scrollbar-track {
+.lg-ui .workspace-leaf-content[data-type="file-explorer"] .nav-files-container::-webkit-scrollbar-track {
   margin-top: var(--header-height);
 }
 
@@ -3279,6 +3374,11 @@ body.theme-dark {
 /* 좌우 패널 투명을 켜면 라이트 줄무늬를 옅게 (사용자 요청): 70% 흰 막대가 패널(70%) 위에 얹히면 그 줄은 약 91% 불투명이라 거의 비치지 않았다 */
 body.lg-acrylic:not(.theme-dark) {
   --lg-stripe: rgb(255 255 255 / 0.35);
+}
+
+/* 위젯 패널(라이트): 틀 바탕이 흰색이라 흰 막대가 보이지 않았다 (사용자 지적). 패널 바탕색 막대로 뒤집는다: 원래 회색 패널 위 흰 막대와 같은 대비 */
+body:not(.theme-dark):not(.is-mobile) .workspace-split.lg-tab-widget {
+  --lg-stripe: color-mix(in srgb, var(--lg-panel-solid) 70%, transparent);
 }
 
 /* 하단 볼트 전환 */
@@ -3601,7 +3701,7 @@ body.lg-vib-nudge.is-translucent .app-container:not(#lg):not(#lg) {
   backdrop-filter: var(--lg-slab-filter);
   box-shadow:
     inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) var(--lg-slab-edge),
-    0 var(--lg-px) 0 color-mix(in srgb, var(--lg-gray) 8%, transparent),
+    /* 밑 외곽선은 없다: 하이라이트와 나란히 띠 끝 위아래에 선이 둘로 보였다 (사용자 요청: 하이라이트만 남긴다) */
     0 6px 24px rgb(0 0 0 / 0.04);
   transition: background-color 300ms ease;
 }
@@ -3690,6 +3790,9 @@ body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view
 .lg-web-pop {
   --lg-glass-fill: color-mix(in oklab, var(--lg-web-tint), var(--lg-web-ink) 14%);
   --lg-menu-bg: var(--lg-glass-fill);
+  /* 호버 유리는 회색 대신 그 색과 같은 색상: 알약 색을 글자색 쪽(밝은 색은 어둡게, 어두운 색은 밝게)으로 명도 0.3 민 같은 색상(채도 1.2배)을 25% 로 얹는다: 알약에서 살짝만 어두워진 정도 (기본 회색 호버 17% 와 같은 방식에 색상만 알약 색)
+     (사용자 요청: 초록 탭 줄 위 회색 호버가 따로 놀았다. 채도 두 배는 너무 초록, 알약 색 그대로 85% 는 거의 티가 나지 않았다) */
+  --lg-hover-glass: oklch(from var(--lg-web-tint) calc(l + 0.3 - 0.6 * clamp(0, (l - 0.65) * 1000, 1)) calc(c * 1.2) h / 0.25);
   --lg-hl: var(--lg-web-ink);
   --lg-gray: var(--lg-web-ink);
   --text-normal: var(--lg-web-ink);
@@ -3716,7 +3819,7 @@ body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view
 body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container:not(#lg),
 body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container :is(.view-header-nav-buttons, .lg-nav-run, .lg-path-pill, .lg-tab-nav, .lg-tab-tools, .titlebar-button-container.mod-right, .sidebar-toggle-button .clickable-icon, .view-actions .clickable-icon, .lg-nav-rest > .clickable-icon, .lg-nav-more, .lg-panel-toggle, .lg-rib-menu, .lg-tab-mode):not(#lg) {
   --lg-sheen-c: transparent;
-  --lg-hover-glass: var(--lg-hover-base);
+  --lg-hover-glass: oklch(from var(--lg-web-tint) calc(l + 0.3 - 0.6 * clamp(0, (l - 0.65) * 1000, 1)) calc(c * 1.2) h / 0.25);
   --lg-hl: var(--lg-web-ink);
   --lg-gray: var(--lg-web-ink);
   --text-normal: var(--lg-web-ink);
@@ -3735,7 +3838,9 @@ body .mod-root .workspace-tabs.lg-folder-tinted > .workspace-tab-header-containe
   --lg-tint-p: 0%;
   --lg-gray-mix: transparent 0%;
   --lg-sheen-c: transparent;
-  --lg-hover-glass: var(--lg-hover-base);
+  /* 호버 유리는 알약 채움(폴더 색)과 같은 색상: 알약 색을 글자색 쪽(밝은 색은 어둡게, 어두운 색은 밝게)으로 명도 0.3 민 같은 색상(채도 1.2배)을 25% 로 얹는다: 알약에서 살짝만 어두워진 정도 (기본 회색 호버 17% 와 같은 방식에 색상만 알약 색)
+     (사용자 요청: 초록 탭 줄 위 회색 호버가 따로 놀았다. 채도 두 배는 너무 초록, 알약 색 그대로 85% 는 거의 티가 나지 않았다) */
+  --lg-hover-glass: oklch(from var(--lg-folder-fill, #888) calc(l + 0.3 - 0.6 * clamp(0, (l - 0.65) * 1000, 1)) calc(c * 1.2) h / 0.25);
   --lg-hl: rgb(var(--lg-ink));
   --lg-gray: rgb(var(--lg-gray-rgb));
   --lg-rim-out: var(--lg-rim-out-plain);
@@ -3872,6 +3977,17 @@ body.lg-show-path:not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked) > .
   row-gap: var(--lg-gap);
 }
 
+/* 태블릿: 경로 알약과 탭 줄 사이, 탭 줄과 유리판 아래 끝 사이를 가장자리 간격(--lg-edge-gap, 10px)과 같게 (사용자 요청: 12px 를 거쳐 10px). 위쪽은 그대로 --lg-gap */
+body.is-tablet.lg-show-path .mod-root .workspace-tabs:not(.mod-stacked) {
+  --header-height: calc(var(--lg-pill-h) + var(--lg-tab-track-h) + var(--lg-gap) + var(--lg-edge-gap) * 2);
+}
+
+body.is-tablet.lg-show-path .mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container:not(#lg):not(#lg) {
+  row-gap: var(--lg-edge-gap);
+  align-content: flex-start;
+  padding-top: var(--lg-gap);
+}
+
 /* 왼쪽 패널이 닫히면 Obsidian 이 탭 줄 맨 앞으로 옮기는 왼쪽 패널 토글은 높이가 탭 줄 높이(--header-height)라,
    두 줄일 땐 첫 줄을 그만큼 키워 탭 알약 줄이 아래로 밀려났다. 버튼 높이로 묶는다 */
 body.lg-show-path:not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container > .sidebar-toggle-button:not(#lg):not(#lg) {
@@ -3900,6 +4016,11 @@ body.lg-show-path:not(.is-phone) .mod-root .workspace-tabs:not(.mod-stacked) > .
   gap: var(--lg-gap-in);
   height: var(--lg-pill-h);
   -webkit-app-region: no-drag;
+}
+
+/* 좌우 어느 패널이든 위젯 방식이면(플러그인 body.lg-wg-bar, 툴바가 창 끝까지) 기본 길이를 늘린다 (사용자 요청) */
+body.lg-wg-bar .lg-path-pill {
+  min-width: min(var(--lg-path-wg-w), 100%);
 }
 
 .lg-path-text {
@@ -5058,6 +5179,67 @@ body.lg-wc-compact .titlebar-button-container.mod-right:not(:hover) .titlebar-bu
   }
 }
 
+/* 창 제어 작게를 끄면(body.lg-wc-compact 없음) 맥 신호등처럼 작은 원 세 개 (사용자 요청, 색은 따르지 않는다):
+   묶음 알약 유리·링은 걷고, 최소화·최대화는 옅은 회색 원(회색 단계 진함 --lg-wc-a: 라이트 18%·다크 15%), 닫기는 빨간 원. 지름 --lg-wc-d, 원 사이 --lg-gap.
+   원마다 유리 알약과 같은 테두리(양옆 선·외곽선, 요소 자체 유리라 안쪽)와 위아래 하이라이트를 둔다 (사용자 요청).
+   호버 유리는 원보다 커서 쓰지 않고, 기호는 맥처럼 묶음에 커서를 올렸을 때만 보인다 */
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact) {
+  --lg-wc-d: 16px;
+  --lg-wc-a: 18%;
+  --lg-wc-hi: 60%;
+  --lg-wc-w: calc(var(--lg-wc-d) * 3 + var(--lg-gap) * 2 + var(--lg-pad) * 2);
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg) {
+  gap: var(--lg-gap);
+  align-items: center;
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg)::after,
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg)::before {
+  display: none;
+}
+
+body.theme-dark:is(.mod-windows, .mod-linux):not(.lg-wc-compact) {
+  --lg-wc-a: 15%;
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg) {
+  width: var(--lg-wc-d);
+  height: var(--lg-wc-d);
+  background-color: color-mix(in srgb, var(--lg-gray) var(--lg-wc-a), transparent);
+  background-image: var(--lg-cres-img), var(--lg-sheen);
+  background-clip: border-area, padding-box;
+  border: var(--lg-cres-bd);
+  /* 하이라이트는 알약과 같은 식에 색만 --lg-wc-hi 배로 옅게 (사용자 요청: 작은 원에서는 진해 보였다) */
+  box-shadow:
+    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-wc-hi), transparent),
+    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-hi-b-c) var(--lg-wc-hi), transparent);
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg)::before {
+  display: none;
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button.mod-close:not(#lg):not(#lg) {
+  background-color: #e5484d;
+  color: #fff;
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button.mod-close:not(#lg):not(#lg) :is(svg, path) {
+  color: #fff;
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg) > svg {
+  width: calc(var(--lg-wc-d) * 0.6);
+  height: calc(var(--lg-wc-d) * 0.6);
+  transition: opacity 180ms var(--lg-ease);
+}
+
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(:hover) .titlebar-button:not(#lg):not(#lg) > svg {
+  opacity: 0;
+}
+
 /* ---------- 그래프 뷰 버튼 (설정·애니메이션): 원형 유리 ---------- */
 .graph-controls.is-close,
 .workspace-split:not(.mod-root) .graph-controls.is-close {
@@ -5371,7 +5553,7 @@ body.is-mobile .modal.mod-settings {
    설정 창은 Obsidian 이 이미 상태 표시줄 아래에 띄운 창이라 빼고 Obsidian 값(위 12px)을 쓴다 (사용자 지적: 안전 영역만큼 더 내려
    X 위에 여백이 남았다) */
 body.is-phone .modal.mod-community-modal .community-modal-details:not(#lg) {
-  --modal-header-height: calc(var(--safe-area-inset-top) + var(--size-4-12) + var(--lg-safe-gap));
+  --modal-header-height: calc(var(--safe-area-inset-top) + var(--lg-pbtn, 44px) + 4px + var(--lg-safe-gap));
 }
 
 body.is-phone .modal.mod-community-modal .community-modal-details .modal-header-button:not(#lg),
@@ -5380,8 +5562,8 @@ body.is-phone .modal.mod-community-modal .community-modal-details .modal-close-b
 }
 
 /* ---- 커뮤니티 테마·플러그인 찾기 창: 설정 창처럼 (사용자 요청) ----
-   창 모서리·닫기(X) 유리 원은 설정 창과 같고, 검색창은 유리 알약. 정렬 바꾸기 메뉴는 그래프 뷰 설정처럼 버튼에서 넓어져 나온다(플러그인).
-   목록 카드·스크린샷은 알약보다 작은 곡률: 카드는 설정 항목 묶음과 같은 22px, 카드 안 스크린샷은 버튼·줄과 같은 --lg-row-radius.
+   창 모서리는 다른 대화상자와 같은 26px 둥근 사각형(--lg-r-l, 설정 창은 xl 알약 곡률이라 다르다), 닫기(X) 유리 원은 설정 창과 같고, 검색창은 유리 알약. 정렬 바꾸기 메뉴는 그래프 뷰 설정처럼 버튼에서 넓어져 나온다(플러그인).
+   목록 카드·스크린샷은 알약보다 작은 곡률: 카드는 설정 항목 묶음과 같은 곡률(--lg-r-m 20px), 카드 안 스크린샷은 버튼·줄과 같은 --lg-row-radius.
    모바일은 Obsidian 이 검색창·X 를 떠 있는 버튼(.mod-raised)으로 그려 이미 유리 알약·원이라 검색창·X 는 데스크톱만 */
 .modal.mod-community-modal {
   --modal-radius: var(--lg-r-l);
@@ -5653,8 +5835,12 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-s
   z-index: -1;
   pointer-events: none;
   background-color: var(--lg-hover-glass);
-  background-image: var(--lg-hover-sheen);
-  box-shadow: var(--lg-hover-rim);
+  /* 하이라이트·가장자리 선은 버튼 알약 유리와 같다 (사용자 요청: 예전 호버 전용 하이라이트(0.5px 에 1px 번짐, 위 85%·아래 60%)와 0.5px 고리가 알약과 달랐다).
+     가장자리 선(테두리 칸)은 알약처럼 유리 바깥에 놓인다. 칠한 탭 줄에서는 그 탭 줄의 하이라이트 진하기·선 색을 따른다 */
+  border: var(--lg-cres-bd);
+  background-image: var(--lg-cres-img), var(--lg-hover-sheen);
+  background-clip: border-area, padding-box;
+  box-shadow: var(--lg-rim-in);
   /* 뒤 필터(굴절·채도·밝기, 흐림 없음)는 보일 때(호버)만 건다 (최적화, 검토 지적): 평소엔 투명한데도 필터를 달고 있어
      앱 전체 아이콘 버튼마다 필터 층이 생겼다. 아래 @media (hover: hover) 의 호버 규칙에서 건다 */
   opacity: 0;
@@ -5807,6 +5993,10 @@ body .sidebar-toggle-button.mod-right .clickable-icon:not(#lg) > svg {
 .titlebar-button-container.mod-right .titlebar-button.mod-close::before {
   background-color: #e5484d;
   background-image: none;
+  /* 호버 유리의 알약 가장자리 선(테두리 칸·border-area)을 쓰지 않는다: 그림 층이 없으면 바탕색이 마지막 칸 기준(border-area)으로 잘려
+     빨간 채움이 테두리 칸에만 칠해져 보이지 않았다 (사용자 지적) */
+  border: none;
+  background-clip: border-box;
   box-shadow:
     inset 0 2.5px 1px -2px rgb(255 255 255 / 0.8),
     inset 0 -2.5px 1px -2px rgb(255 255 255 / 0.45),
@@ -5912,6 +6102,7 @@ body:not(.lg-rm):not(.is-phone) .graph-controls:not(.is-close):not(#lg) {
   background-image: var(--lg-cres-img), var(--lg-sheen);
 }
 
+body.is-phone .menu[role="menu"].lg-layer-still:not(.mod-sheet):not(#lg),
 body:not(.lg-rm):not(.is-phone) .menu.lg-layer-still:not(#lg) {
   background-image: var(--lg-cres-img), var(--lg-sheen);
   background-clip: border-area, border-box;
@@ -5993,10 +6184,12 @@ body.lg-ui.is-tablet .menu:not(.lg-menu-ready):not(.lg-menu-ghost):not(#lg) {
 }
 
 /* 보관함 전환 메뉴: 플러그인이 버튼에서 넓어지게 하므로 커지는 애니메이션은 끄고, 버튼은 메뉴 밑에 숨긴다 */
+body.is-phone .menu[role="menu"].lg-menu-morph:not(.mod-sheet):not(#lg),
 body:not(.is-phone) .menu.lg-menu-morph:not(#lg) {
   animation: none;
 }
 
+body.is-phone .menu.lg-menu-morph:not(.lg-menu-ready),
 body:not(.is-phone) .menu.lg-menu-morph:not(.lg-menu-ready) {
   opacity: 0;
 }
@@ -6500,7 +6693,7 @@ body.theme-dark {
 
 /* ---- 검색 탭: 검색 설정 버튼은 ··· 메뉴로 옮겼다 (데스크톱: 탭 줄 ···, 모바일: 서랍 아래 보관함 줄 ···) ----
    검색창 유리는 입력칸이 아니라 틀(::after)에 그려, 검색 제안이 뜨면 그 높이만큼 아래로 늘어난다 */
-body.lg-ui .workspace-leaf-content[data-type="search"] > .search-row > .clickable-icon {
+body.lg-ui .workspace-leaf-content[data-type="search"] .search-row > .clickable-icon {
   display: none;
 }
 
@@ -6513,15 +6706,21 @@ body.is-mobile .workspace-drawer .workspace-leaf-content[data-type="search"] .se
   height: var(--lg-pill-h);
 }
 
-.lg-ui .workspace-leaf-content[data-type="search"] > .search-row {
+.lg-ui .workspace-leaf-content[data-type="search"] .search-row {
   position: relative;
   z-index: 3;
 }
 
 /* 패널 검색창 자리 (데스크톱): 탭 줄(아래 여백 --lg-gap 포함) 바로 밑에 붙여 탭 알약과 --lg-gap 만큼, 좌우는 패널 끝에서 --lg-gap.
    검색 탭은 Obsidian 기본 여백(위·좌우 12px)이라 탭 알약과 22px 떨어졌고, 개요·북마크 등의 머리 줄 검색창도 위 여백이 더해져 같았다 */
-body.lg-ui:not(.is-mobile) .workspace-leaf-content[data-type="search"] > .search-row:not(#lg) {
+body.lg-ui:not(.is-mobile) .workspace-leaf-content[data-type="search"] .search-row:not(#lg) {
   margin: 0 var(--lg-gap) 8px;
+}
+
+/* 위젯에서 탭 이름이 버튼 줄로 올라가면 내용은 이름 밑 8px 에서 시작해 오른쪽 위 버튼 줄(틀 위 8px + 36px)보다 위다.
+   맨 위에 놓이는 검색창은 그 버튼에 닿았다 (사용자 지적): 버튼 줄 밑 8px 로 내린다 */
+body.lg-ui:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs .workspace-leaf.lg-wg-leaf-up .workspace-leaf-content[data-type="search"] .search-row:not(#lg):not(#lg) {
+  margin-top: calc(var(--lg-wg-m) + var(--lg-pill-h) + 8px - var(--header-height));
 }
 
 body.lg-ui:not(.is-mobile) :is(.mod-left-split, .mod-right-split) .workspace-leaf-content:not(.lg-bare-head) > .nav-header:not(#lg) {
@@ -6710,20 +6909,62 @@ body:not(.is-mobile):not(#lg) .bases-kanban-column-content::-webkit-scrollbar-tr
   margin-block: 4px;
 }
 
-/* 휴대폰·태블릿 스크롤바 (사용자 요청): 시스템 기본은 가는 선이라, 컴퓨터보다는 가늘게 막대 8px + 양쪽 투명 테두리 2px,
+/* 태블릿 서랍 위아래 나누기 (체험, 플러그인 .lg-dsplit-on·.lg-dsplit): 위 칸은 고른 보기(서랍 원래 자리), 아래 칸은 ··· 메뉴에서 고른 보기.
+   서랍 탭 칸 안에서 위아래 반씩 나누고, 아래 칸 위에 그 보기 이름을 적는다 */
+body.is-tablet .workspace-drawer.lg-dsplit-on .workspace-drawer-active-tab-container:not(#lg) {
+  bottom: 50%;
+  height: auto;
+}
+
+body.is-tablet .lg-dsplit {
+  display: none;
+}
+
+body.is-tablet .workspace-drawer.lg-dsplit-on .lg-dsplit:not(#lg) {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  border-top: var(--lg-px) solid var(--lg-divider);
+}
+
+body.is-tablet .lg-dsplit > .lg-dsplit-title {
+  flex: none;
+  padding: var(--size-4-2) var(--size-4-4) 0;
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+body.is-tablet .lg-dsplit > .workspace-leaf {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 아래 칸 보기의 머리 줄(모바일 보기 헤더)은 위 칸처럼 숨긴다: 이름은 아래 칸 제목이 맡는다 */
+body.is-tablet .lg-dsplit > .workspace-leaf > .workspace-leaf-content > .view-header:not(#lg) {
+  display: none;
+}
+
+/* 휴대폰·태블릿 스크롤바 (사용자 요청): 막대 2px(--lg-sb-bar, 예전 8px 의 4분의 1) + 양쪽 투명 테두리,
    끝은 둥글게, 색은 조금 진하게. 스크롤하는 동안만 보이는 것은 컴퓨터와 같다(--lg-sb).
-   Obsidian 은 모바일에서 스크롤바를 꾸미지 않아(styled-scrollbars 없음) 여기서 모양을 모두 정한다. 태블릿도 같게 (사용자 요청: 두껍게) */
+   Obsidian 은 모바일에서 스크롤바를 꾸미지 않아(styled-scrollbars 없음) 여기서 모양을 모두 정한다. 태블릿도 같게 */
 body.is-mobile {
   --scrollbar-thumb-bg: rgb(var(--lg-ink) / 0.42);
 }
 
-/* 모바일 스크롤바: 막대(8px)는 스크롤바 자리(--lg-sb-w) 가운데. 양옆 투명 테두리가 같아 둥근 끝이 반원으로 유지된다.
+/* 모바일 스크롤바: 막대(2px)는 스크롤바 자리(--lg-sb-w) 가운데. 양옆 투명 테두리가 같아 둥근 끝이 반원으로 유지된다.
    Obsidian 은 모바일 스크롤바를 꾸미지 않아 기본 스크롤바가 글 위에 떠 있었는데, 꾸미면 스크롤바가 자리를 따로 차지해
    글 칸 오른쪽 여백 옆에 스크롤바 자리가 더해져 글과 막대 사이가 넓었다 (사용자 지적).
    그래서 아래 스크롤 칸들은 오른쪽 여백을 없애고 그 폭을 스크롤바 자리로 쓴다. 스크롤할 게 없어도 자리는 늘 비워 둬(scrollbar-gutter)
    보이는 오른쪽 여백은 원래와 같다. 막대는 글과 화면 끝 사이 가운데에 온다 (사용자 요청). 그 밖의 스크롤 칸은 10px 자리 */
 body.is-mobile {
   --lg-sb-w: 10px;
+  --lg-sb-bar: 2px;
 }
 
 body.is-mobile:not(#lg) ::-webkit-scrollbar {
@@ -6733,7 +6974,7 @@ body.is-mobile:not(#lg) ::-webkit-scrollbar {
 }
 
 body.is-mobile:not(#lg) ::-webkit-scrollbar-thumb {
-  border: calc((var(--lg-sb-w) - 8px) / 2) solid transparent;
+  border: calc((var(--lg-sb-w) - var(--lg-sb-bar)) / 2) solid transparent;
   background-clip: padding-box;
   border-radius: 999px;
   min-height: 40px;
@@ -6927,6 +7168,9 @@ body {
   top: calc(var(--lg-tg-pp) + var(--lg-tg-th) * (1 - var(--lg-tg-ky)) / 2);
   left: 0;
   margin: 0;
+  /* Obsidian 1.16.2 부터 손잡이를 translate·scale 속성으로 옮기고 키운다. 우리 transform 과 겹쳐 렌즈가 어긋나 끈다 */
+  translate: none;
+  scale: none;
   width: calc(var(--lg-tg-thumb) * var(--lg-tg-kx));
   height: calc(var(--lg-tg-th) * var(--lg-tg-ky));
   border-radius: calc(calc(var(--lg-tg-th) * var(--lg-tg-ky)) * var(--lg-pill-rx)) / calc(calc(var(--lg-tg-th) * var(--lg-tg-ky)) / 2);
@@ -7011,7 +7255,7 @@ input[type="range"]:not(#lg) {
   border-radius: calc(var(--lg-sl-h) * var(--lg-pill-rx)) / calc(var(--lg-sl-h) / 2);
   corner-shape: var(--lg-pill-shape);
   /* 채움 끝(손잡이 가운데)은 반원으로 둥글게: 끝 직전까지 직사각형 + 끝에 지름 --lg-sl-h 원 */
-  --lg-sl-x: calc(var(--lg-sl-tw) / 2 + (100% - var(--lg-sl-tw)) * var(--lg-sl-n, 0) - var(--lg-sl-h) / 2);
+  --lg-sl-x: calc(var(--lg-sl-tw) / 2 + (100% - var(--lg-sl-tw)) * var(--lg-sl-n, var(--slider-fill-ratio, 0)) - var(--lg-sl-h) / 2); /* 뒤 값은 Obsidian 1.16.2 부터 넣어 주는 비율: 플러그인이 없어도 채워진다 */
   background-color: var(--lg-tg-off);
   background-image:
     radial-gradient(circle calc(var(--lg-sl-h) / 2) at var(--lg-sl-x) 50%,
@@ -7091,6 +7335,7 @@ input[type="range"].lg-sl-pressed:not(#lg)::-webkit-slider-thumb {
    (편집 모드는 백틱·글자 조각마다 바깥 모서리만). 코드 블록은 위에서 20px 로 따로 정해 이 값의 영향을 받지 않는다 */
 body {
   --code-radius: var(--lg-row-radius);
+  --code-inline-radius: var(--lg-row-radius); /* Obsidian 1.16.2 부터 인라인 코드는 이 변수를 쓴다 */
 }
 
 .markdown-rendered :not(pre) > code:not(#lg),
@@ -7368,7 +7613,12 @@ input[type=checkbox].task-list-item-checkbox:not(#lg)::before {
   z-index: -1;
   border-radius: 50%;
   background-color: var(--lg-hover-glass);
-  box-shadow: var(--lg-hover-rim);
+  /* 하이라이트·가장자리 선은 버튼 알약 유리와 같다 (사용자 요청: 예전 호버 전용 하이라이트(0.5px 에 1px 번짐, 위 85%·아래 60%)와 0.5px 고리가 알약과 달랐다).
+     가장자리 선(테두리 칸)은 알약처럼 유리 바깥에 놓인다. 칠한 탭 줄에서는 그 탭 줄의 하이라이트 진하기·선 색을 따른다 */
+  border: var(--lg-cres-bd);
+  background-image: var(--lg-cres-img), var(--lg-hover-sheen);
+  background-clip: border-area, padding-box;
+  box-shadow: var(--lg-rim-in);
   /* 뒤 필터는 보일 때(호버)만 건다 (최적화, 검토 지적). 아래 호버 규칙 */
   opacity: 0;
   pointer-events: none;
@@ -7506,12 +7756,51 @@ body.is-phone.auto-full-screen {
 }
 
 /* 서랍 안: 머리(위)를 같은 만큼 띄운다. 아래 여백은 0 이다(보관함 줄이 서랍 맨 아래 줄에 겹친다. 예전 아래 여백 식은 늘 덮여 뺐다, 검토 지적) */
-body.is-phone .workspace-drawer-inner:not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-inner:not(#lg) {
   padding-top: max(calc(var(--safe-area-inset-top) + var(--lg-safe-gap)), var(--size-4-2));
+}
+
+/* ---- 휴대폰 버튼 크기 ----
+   단독 버튼·버튼 묶음은 모두 한 크기 56px, 기호 24px (사용자 요청: 서랍 보기 전환 알약(64px)보다 살짝 작게.
+   44px 는 누르는 영역의 기본값이라 보기에는 작았다). 글자가 있는 서랍 보기 전환 알약과 입력 칸은 따로다 */
+body.is-phone:not(:where(.has-native-chrome)):not(#lg) {
+  --lg-pbtn: 56px;
+  --lg-picon: 24px;
+  --view-header-height: var(--lg-pbtn);
+  /* 그 자리에 뜨는 메뉴의 곡률을 버튼(반지름 28px)과 같게 보이게 (사용자 요청). 항목 40px 이면 메뉴 곡률 식(항목 ÷ 2 + 여백 8px, 스퀘어클 보정 × 1.268)이
+     28 × 1.268 ≈ 35.5px 이 되고, 항목 알약도 창 모서리와 나란하다 */
+  --lg-menu-item-h: calc(var(--lg-pbtn) - var(--lg-menu-pad) * 2);
+}
+
+body.is-phone:not(:where(.has-native-chrome)).is-floating-nav:not(.has-native-bar):not(#lg) {
+  --navbar-height: var(--lg-pbtn);
+}
+
+body.is-phone:not(:where(.has-native-chrome)) :is(.view-header .view-action, .sidebar-toggle-button, .mobile-navbar-actions, .mobile-tab-switcher-menubar, .workspace-drawer-header-icon, .workspace-drawer-tab-menu, .modal-header-button, .modal-close-button, .modal-setting-back-button):not(#lg) {
+  --icon-size: var(--lg-picon);
+}
+
+body.is-phone:not(:where(.has-native-chrome)) :is(.workspace-drawer-header-icon, .modal-header-button, .modal-close-button, .modal-setting-back-button).mod-raised:not(#lg):not(#lg) {
+  width: var(--lg-pbtn);
+  height: var(--lg-pbtn);
+}
+
+/* 창 머리는 커진 버튼(위아래 4px 씩)에 맞춰 높인다. 제목은 버튼 가운데 높이 */
+body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-layout:not(#lg) {
+  --modal-header-height: calc(var(--modal-header-inset-top) + var(--lg-pbtn) + 4px);
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-layout :is(.setting-screen-title, .setting-page-titlebar):not(#lg) {
+  padding-bottom: 22px;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .modal.mod-closes-from-header > .modal-header:not(#lg) {
+  padding-inline: calc(var(--page-side-padding) + var(--lg-pbtn) + var(--size-4-2));
 }
 
 /* ---- 유리 ---- */
 body.is-mobile .mod-raised:not(#lg),
+body.is-mobile .workspace-drawer-tab-menu:not(#lg), /* 서랍 ··· (Obsidian 1.16.2 부터) */
 body.is-mobile .workspace-drawer-tab-select .workspace-tab-header-inner:not(#lg),
 body.is-mobile .mobile-toolbar-floating-options:not(#lg) {
   background-color: var(--lg-glass-fill);
@@ -7546,6 +7835,7 @@ body.is-mobile .bases-toolbar-menu .search-input-container.mod-raised:not(#lg):n
 
 /* 원 */
 body.is-mobile :is(.sidebar-toggle-button, .workspace-drawer-header-icon, .modal-close-button, .modal-header-button, .modal-setting-back-button).mod-raised:not(#lg),
+body.is-mobile .workspace-drawer-tab-menu:not(#lg),
 body.is-mobile .mobile-toolbar-floating-options:not(#lg) {
   border-radius: 50%;
 }
@@ -7612,7 +7902,7 @@ body.is-phone .workspace-leaf-content[data-type="markdown"] .markdown-reading-vi
 
 /* ---- 서랍(사이드바) ---- */
 /* 파일 목록 위 여백: 데스크톱의 탭 줄 높이 대신 작게 */
-body.is-mobile .workspace-drawer .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container:not(#lg) {
+body.is-mobile .workspace-drawer .workspace-leaf-content[data-type="file-explorer"] .nav-files-container:not(#lg) {
   padding-top: var(--size-4-2);
 }
 
@@ -7650,7 +7940,7 @@ body.is-mobile.lg-ui .workspace-drawer .workspace-leaf-content.lg-bare-head > .n
 }
 
 /* 떠 있는 버튼 줄 자리로 비워 둔 목록 아래 여백(96px)을 줄인다 */
-body.is-mobile.lg-ui .workspace-drawer .workspace-leaf-content .nav-header ~ div:last-child:not(#lg) {
+body.is-mobile.lg-ui:not(:where(.is-phone.has-native-chrome)) .workspace-drawer .workspace-leaf-content .nav-header ~ div:last-child:not(#lg) {
   padding-bottom: var(--size-4-4);
 }
 
@@ -7754,7 +8044,7 @@ body.is-phone .workspace-drawer-tab-options-list > .workspace-tab-header:not(#lg
   padding: 0;
   margin: 0;
   font-size: 10px;
-  font-weight: 400; /* 탭 이름은 레귤러 (사용자 요청, 예전 600) */
+  font-weight: 600; /* 사용자 요청으로 다시 굵게 (그전 400) */
   line-height: 1.1;
   text-align: center;
   white-space: nowrap;
@@ -7814,6 +8104,15 @@ body.is-mobile .workspace-drawer-tab-options.lg-seg-moving .workspace-tab-header
   background-color: transparent;
 }
 
+/* 꾹 눌러 끄는 동안: 강조색은 렌즈 안에만 있고(플러그인이 렌즈 안 복사본에 칠한다) 원래 탭들은 모두 보통 글자색 */
+body.is-phone .workspace-drawer-tab-options.lg-seg-held .workspace-tab-header.is-active:not(:only-child):not(#lg) :is(.workspace-tab-header-inner-icon, .workspace-tab-header-inner-title):not(#lg) {
+  color: var(--text-normal);
+}
+
+body.is-phone .workspace-drawer-tab-options.lg-seg-held .workspace-tab-header.mobile-tap:not(#lg):not(#lg) .workspace-tab-header-inner {
+  background-color: transparent;
+}
+
 /* 서랍 안 층들을 불투명한 패널색으로 채운다. 폰에서는 유리가 뒤 화면을 떠 올 때 서랍 안쪽 층에서 끊겨
    (Obsidian 은 서랍 안 문서 칸 바탕을 투명하게 둔다) 투명 바탕 위 글자만 떠 오고, 굴절된 복사본이 원래 글자를 덮지 못해
    글자가 두 번 보였다(추정). 층마다 바탕이 있으면 어디서 끊겨도 떠 온 화면에 바탕이 들어가 덮을 수 있다 */
@@ -7836,29 +8135,32 @@ body.is-phone {
   --lg-dtab-area: calc(var(--lg-dtab-h) + var(--lg-pad) * 2 + var(--size-4-2) + var(--lg-dtab-below));
 }
 
+/* 1.16.2 부터 안드로이드·iOS 휴대폰은 보관함 이름·보기 전환·설정 버튼을 앱이 직접 그린다(body.has-native-chrome).
+   그때는 이 배치를 쓰지 않는다. :where() 는 우선순위를 올리지 않으려고 쓴다. 네이티브 배치는 아래 "휴대폰 네이티브 화면" */
 /* 서랍 안을 세 줄 격자로 겹친다 (Obsidian 구조: 서랍 안 > 보관함 줄(머리), 탭 칸 > 지금 보기 칸 > [보기 전환, 목록]).
    탭 칸·지금 보기 칸은 상자를 없애(display: contents) 보기 전환과 목록이 바로 격자에 놓이게 하고,
    목록은 세 줄을 모두 차지해 서랍 끝까지, 보기 전환은 둘째 줄, 보관함 줄은 맨 아래 줄에 목록 위로 겹친다.
    그래서 보기 전환 알약은 늘 보관함 줄 바로 위에 있고, 목록은 둘 다의 뒤로 지나간다 (사용자 지적: 보관함 줄 높이를 재어 띄우던
    예전 방식은 휴대폰에서 알약이 보관함 줄과 겹쳤다) */
-body.is-phone .workspace-drawer-inner:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-inner:not(#lg):not(#lg) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto auto;
 }
 
-body.is-phone .workspace-drawer-inner > .workspace-drawer-tab-container:not(#lg),
-body.is-phone .workspace-drawer-tab-container > .workspace-drawer-active-tab-container:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-inner > .workspace-drawer-tab-container:not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-tab-container > .workspace-drawer-active-tab-container:not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-tab-bar:not(#lg) { /* 1.16.2 부터: 알약과 ··· 를 묶은 줄 */
   display: contents;
 }
 
-body.is-phone .workspace-drawer-active-tab-container > .workspace-drawer-active-tab-content:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-active-tab-container > .workspace-drawer-active-tab-content:not(#lg):not(#lg) {
   grid-row: 1 / 4;
   grid-column: 1;
   min-height: 0;
 }
 
-body.is-phone .workspace-drawer-tab-options:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-tab-options:not(#lg):not(#lg) {
   position: relative;
   grid-row: 2;
   grid-column: 1;
@@ -7867,22 +8169,22 @@ body.is-phone .workspace-drawer-tab-options:not(#lg):not(#lg) {
   pointer-events: none;
 }
 
-body.is-phone .workspace-drawer-tab-options .workspace-drawer-tab-options-list:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-tab-options .workspace-drawer-tab-options-list:not(#lg):not(#lg) {
   pointer-events: auto;
 }
 
 /* 목록 끝이 알약 위까지 올라올 수 있게 아래 여백: 알약 자리 + 보관함 줄 높이(플러그인이 잰 값, 없으면 어림값) */
-body.is-phone .workspace-drawer:not(#lg) {
-  --lg-dhead: var(--lg-dhead-h, calc(var(--size-4-3) + 44px + max(calc(var(--safe-area-inset-bottom) + var(--lg-safe-gap)), var(--size-4-4))));
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer:not(#lg) {
+  --lg-dhead: var(--lg-dhead-h, calc(var(--size-4-3) + var(--lg-pbtn) + max(calc(var(--safe-area-inset-bottom) + var(--lg-safe-gap)), var(--size-4-4))));
 }
 
-body.is-phone .workspace-drawer .workspace-leaf-content > :last-child:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > :last-child:not(#lg):not(#lg) {
   padding-bottom: calc(var(--lg-dtab-area) + var(--size-4-2) + var(--lg-dhead));
 }
 
 /* 스크롤바: 위는 목록 맨 위까지(컴퓨터의 떠 있는 탭 줄 자리 여백은 서랍에 없다), 아래는 보기 전환 알약 위에서 끝난다 (사용자 지적:
    위에 한참 비고, 아래는 띠까지 내려갔다) */
-body.is-phone .workspace-drawer :not(#lg)::-webkit-scrollbar-track {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer :not(#lg)::-webkit-scrollbar-track {
   margin-top: 0;
   margin-bottom: calc(var(--lg-dtab-area) + var(--lg-dhead));
 }
@@ -7892,17 +8194,17 @@ body.is-phone .workspace-drawer :not(#lg)::-webkit-scrollbar-track {
    보기 전환 알약은 띠 위에 떠 있다 (사용자 요청: 알약 자리까지 덮지 않는다). 띠는 서랍 아래 여백(홈 바 자리)까지 덮는다.
    Obsidian 의 떠 있는 탐색 막대 모드 그라데이션(목록 칸 ::after)은 끈다 */
 
-body.is-phone .workspace-drawer .workspace-leaf-content:not(#lg)::after {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content:not(#lg)::after {
   content: none;
 }
 
-body.is-phone .workspace-drawer-inner:not(#lg):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-inner:not(#lg):not(#lg) {
   padding-bottom: 0;
 }
 
 /* 보관함 줄은 격자 맨 아래 줄에서 목록 위로 겹쳐 목록이 그 뒤로 지나간다 (사용자 지적: 줄이 자리를 차지해 띠 뒤가 서랍 바탕으로 막혀
    불투명하게 보였다) */
-body.is-phone .workspace-drawer-inner > .workspace-drawer-header:not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-inner > .workspace-drawer-header:not(#lg) {
   position: relative;
   grid-row: 3;
   grid-column: 1;
@@ -7911,7 +8213,7 @@ body.is-phone .workspace-drawer-inner > .workspace-drawer-header:not(#lg) {
   background-color: transparent;
 }
 
-body.is-phone .workspace-drawer-header:not(#lg)::before {
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-header:not(#lg)::before {
   content: "";
   position: absolute;
   left: 0;
@@ -7991,10 +8293,10 @@ body.is-tablet {
      (사용자 요청. 예전 가장자리 16px, 버튼 사이 8px) */
   --lg-edge-gap: 10px;
   --lg-btn-gap: 12px;
-  /* 상태 표시줄 밑 위 여백 2px (사용자 요청): 맨 위 줄 탭 묶음과 서랍 보기 전환 알약을 --lg-gap(8px)에서 이만큼 올린다.
+  /* 상태 표시줄 밑 위 여백 1px (사용자 요청, 2px → 1px): 맨 위 줄 탭 묶음과 서랍 보기 전환 알약을 --lg-gap(8px)에서 이만큼 올린다.
      아이패드 창 모드 스크린샷에서 우리 경로 알약이 사파리 주소창보다 12px(약 6pt) 아래였다. iPadOS 가 앱 창 위에 창 조절 버튼(•••) 자리까지
      안전 영역으로 주기 때문으로 보인다(추정, 사파리는 그 버튼을 툴바 줄 안에 둔다). 안전 영역이 0이면(안드로이드 등) 0 이라 8px 그대로 */
-  --lg-top-cut: clamp(0px, var(--safe-area-inset-top, 0px) * 1000, calc(var(--lg-gap) - 2px));
+  --lg-top-cut: clamp(0px, var(--safe-area-inset-top, 0px) * 1000, calc(var(--lg-gap) - 1px));
   /* 서랍 보기 전환 알약 자리: 위 간격 + 알약 높이 + 아래 간격 */
   --lg-dtab-area: calc(var(--lg-dtab-h) + var(--lg-pad) * 2 + var(--lg-gap) * 2);
 }
@@ -8104,12 +8406,224 @@ body.is-tablet .workspace-drawer-active-tab-container:not(#lg)::before {
 }
 
 /* 목록은 알약 밑으로 지나가게: 파일 목록은 스크롤 칸 안쪽을, 나머지 보기는 통째로 알약 자리만큼 내린다 */
-body.is-tablet .workspace-drawer .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container:not(#lg):not(#lg) {
+body.is-tablet .workspace-drawer .workspace-leaf-content[data-type="file-explorer"] .nav-files-container:not(#lg):not(#lg) {
   padding-top: calc(var(--lg-dtab-area) + 4px);
 }
 
 body.is-tablet .workspace-drawer .workspace-leaf-content:not([data-type="file-explorer"]):not(#lg) {
   padding-top: var(--lg-dtab-area);
+}
+
+/* 태블릿 위젯 (탭 전환 효과 "위젯", 체험, 사용자 요청. 플러그인 .lg-dwg, widget-tablet.ts): 서랍 안 보기를 데스크톱 위젯처럼 둥근 유리 틀 하나로.
+   서랍은 편집창 툴바 밑에서 시작해 툴바가 화면 끝까지 보인다(데스크톱 위젯 툴바와 같다, 플러그인이 툴바 아래 끝을 --lg-dwg-top 으로 잰다).
+   보기 전환 알약은 숨기고, 틀 안 왼쪽 위에 지금 보기 이름, 틀 밑에 가로로 점만 둔다(화살표·펼치기 없음).
+   틀 위에서 좌우로 밀거나 가로로 휠을 돌리면 탭을 넘기고 위아래는 스크롤한다(touch-action: pan-y). 틀 둘레 여백은 8px.
+   틀 모서리는 44px 알약을 8px 여백으로 감싼 곡률(30px)의 보통 둥근 사각형이다(사용자 요청: 아이패드는 곡률 모양 corner-shape 을 쓰지 않는다) */
+body.is-tablet .workspace-drawer.lg-dwg {
+  --lg-dwg-m: 8px;
+  --lg-dwg-r: calc(44px / 2 + 8px); /* 44px 알약을 8px 여백으로 감싼 둘레의 곡률 (알약 곡률 22px + 여백 8px = 30px, 데스크톱 위젯과 같은 식) */
+  --lg-dwg-title-h: 22px;
+  /* 서랍 맨 아래 보관함 줄이 탭 칸 아래로 겹친 높이 (보관함 줄 64px 중 탭 칸 밑으로 나온 부분을 뺀 값) */
+  --lg-dwg-under: 30px;
+  /* 점 줄: 틀 밑 8px, 점 6px, 보관함 줄 위 8px */
+  --lg-dwg-dots-h: calc(var(--lg-dwg-m) * 2 + 6px);
+  /* 내용은 이름 밑 8px 에서 시작한다 (틀 위 8px + 이름 줄 22px, 글자는 줄 안 위아래 2px 안쪽) */
+  --lg-dtab-area: calc(var(--lg-dwg-m) + var(--lg-dwg-title-h) + 6px);
+}
+
+/* 떠 있는 서랍은 툴바 밑에서 시작한다. 상태 표시줄 자리(안전 영역)는 툴바가 이미 비워 두므로 서랍 위 여백은 없앤다 */
+body.is-tablet .workspace-drawer.lg-dwg:not(.is-pinned):not(#lg) {
+  top: var(--lg-dwg-top, 0px);
+  bottom: 0;
+  height: auto;
+}
+
+body.is-tablet .workspace-drawer.lg-dwg:not(.is-pinned) > .workspace-drawer-inner:not(#lg):not(#lg) {
+  padding-top: 0;
+}
+
+/* 위젯 서랍의 바탕(틀 밖): 고정한 서랍은 편집창 바탕색 (사용자 요청, 데스크톱 위젯 패널과 같다), 떠 있는 서랍은 투명이라 틀이 편집창 위에 떠 있다
+   (사용자 요청: 서랍 바탕 때문에 몰입감이 떨어졌다). 안쪽 층은 비워 서랍 바탕이 보이게 하고, 틀 그림자가 잘리지 않게 넘침을 보인다 (사용자 지적: 그림자가 서랍에서 잘렸다) */
+body.is-tablet .workspace-drawer.lg-dwg:not(#lg) {
+  background-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+  /* Obsidian 은 서랍에 contain: content(그리기 가두기)를 걸어, 서랍 밖으로 넓힌 흐림 층·틀 그림자가 서랍 끝에서 잘렸다 (사용자 지적).
+     그리기 가두기만 푼다 */
+  contain: layout style;
+  /* 서랍 끝 테두리선은 없앤다 (사용자 요청) */
+  border: none;
+}
+
+/* 떠 있는 서랍 뒤: 흐림 3px (사용자 요청). 서랍 뒤 전체는 그대로 흐리고, 서랍 끝 너머 편집창 쪽으로 --lg-dwg-fade 만큼 옅어진다
+   (흐림 층을 서랍 밖으로 그만큼 넓히고 마스크로 지운다) */
+body.is-tablet .workspace-drawer.lg-dwg {
+  --lg-dwg-fade: 80px;
+}
+
+body.is-tablet .workspace-drawer.lg-dwg:not(.is-pinned):not(#lg)::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--lg-dwg-fade) * -1) 0 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--lg-dwg-fade)), transparent);
+}
+
+body.is-tablet .workspace-drawer.mod-right.lg-dwg:not(.is-pinned):not(#lg)::before {
+  inset: 0 0 0 calc(var(--lg-dwg-fade) * -1);
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--lg-dwg-fade)), transparent);
+}
+
+body.is-tablet .workspace-drawer.lg-dwg.is-pinned:not(#lg) {
+  background-color: var(--background-primary);
+}
+
+/* 떠 있는 서랍은 틀 뒤로 편집창이 비치므로 틀을 흐린다: 흐림이 없으면 뒤 글자가 그대로 비쳐 목록이 읽히지 않았다(측정).
+   알약 흐림(--lg-pill-blur)은 유리 투명도 단계에 따라 0 이라 따로 24px 로 흐린다 */
+body.is-tablet .workspace-drawer.lg-dwg:not(.is-pinned) .workspace-drawer-active-tab-content:not(#lg):not(#lg) {
+  -webkit-backdrop-filter: blur(24px) var(--lg-pill-tone);
+  backdrop-filter: blur(24px) var(--lg-pill-tone);
+}
+
+body.is-tablet .workspace-drawer.lg-dwg :is(.workspace-drawer-inner, .workspace-drawer-tab-container, .workspace-drawer-active-tab-container):not(#lg):not(#lg) {
+  background-color: transparent;
+  overflow: visible;
+  contain: layout style;
+}
+
+/* 고정한 위젯 서랍은 상태 표시줄 자리까지 차지한다: 편집창처럼 맨 위 탭 줄 색을 그 높이에만 깐다 (플러그인 statusTint, 사용자 지적: 편집창 폭에만 색이 들어갔다) */
+body.is-tablet .workspace-drawer.lg-dwg.is-pinned.lg-status-tinted:not(#lg) {
+  background-image: linear-gradient(color-mix(in srgb, var(--lg-status-tint) 88%, transparent), color-mix(in srgb, var(--lg-status-tint) 88%, transparent));
+  background-size: 100% var(--safe-area-inset-top);
+  background-repeat: no-repeat;
+}
+
+/* 고정한 서랍은 편집창 옆에 붙어(Obsidian .is-pinned) 화면 위에서 아래까지다: 서랍은 그대로 두고 안쪽만 툴바 밑에서 시작한다
+   (사용자 지적: 서랍째 내리면 아래 보관함 줄이 화면 밖으로 밀렸다). 툴바는 이 서랍 위까지 늘어난다(아래) */
+body.is-tablet .workspace-drawer.lg-dwg.is-pinned > .workspace-drawer-inner:not(#lg):not(#lg) {
+  padding-top: var(--lg-dwg-top, 0px);
+}
+
+/* 고정한 위젯 서랍 쪽으로 편집창 툴바를 화면 끝까지 (플러그인 .lg-dwg-fl·.lg-dwg-fr, 데스크톱 위젯 툴바와 같은 방식):
+   툴바를 화면 기준으로 고정해 서랍 쪽은 화면 끝, 반대쪽은 편집창 끝(앵커)에 맞춘다 */
+body.is-tablet .workspace-split.mod-root {
+  anchor-name: --lg-dwg-root;
+}
+
+body.is-tablet .mod-root > .workspace-tabs:is(.lg-dwg-fl, .lg-dwg-fr):not(#lg) {
+  overflow: visible;
+}
+
+body.is-tablet .mod-root .workspace-tabs:is(.lg-dwg-fl, .lg-dwg-fr) > .workspace-tab-header-container:not(#lg):not(#lg):not(#lg) {
+  position: fixed;
+  top: var(--lg-dwg-y, 0px);
+  left: anchor(--lg-dwg-root left);
+  right: anchor(--lg-dwg-root right);
+  width: auto;
+  /* 고정한 서랍(z 5)과 같은 층: 문서 순서상 서랍 뒤라 서랍 위에 그려지고, 떠 있는 서랍을 열 때 까는 어두운 막(z 5, 툴바 뒤 순서)에는 덮인다.
+     6 이면 막 위로 올라와 툴바만 어두워지지 않았다 (사용자 지적) */
+  z-index: 5;
+}
+
+body.is-tablet .mod-root .workspace-tabs.lg-dwg-fl > .workspace-tab-header-container:not(#lg):not(#lg):not(#lg) {
+  left: 0;
+}
+
+body.is-tablet .mod-root .workspace-tabs.lg-dwg-fr > .workspace-tab-header-container:not(#lg):not(#lg):not(#lg) {
+  right: 0;
+}
+
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-tab-options:not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-container:not(#lg)::before {
+  display: none;
+}
+
+/* 틀: 지금 보기 칸. 아래는 점 줄 위에서 끝난다 */
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-content:not(#lg):not(#lg) {
+  position: relative;
+  margin: var(--lg-dwg-m) var(--lg-dwg-m) calc(var(--lg-dwg-under) + var(--lg-dwg-dots-h));
+  border-radius: var(--lg-dwg-r);
+  corner-shape: round;
+  border: var(--lg-cres-bd);
+  background-color: var(--lg-band-fill, var(--lg-glass-fill));
+  background-image: var(--lg-cres-img), var(--lg-sheen);
+  background-clip: border-area, padding-box;
+  box-shadow:
+    inset 0 var(--lg-hi-y) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi, rgb(255 255 255 / 0.5)),
+    inset 0 calc(var(--lg-hi-y) * -1) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi, rgb(255 255 255 / 0.5)),
+    var(--lg-shadow-sm);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+body.theme-dark.is-tablet .workspace-drawer.lg-dwg {
+  --lg-wg-hi: rgb(255 255 255 / 0.2);
+}
+
+/* 틀 안 보기 칸들의 바탕은 비워 유리 틀이 보이게 */
+body.is-tablet .workspace-drawer.lg-dwg :is(.workspace-leaf, .workspace-leaf-content, .workspace-leaf-content > .view-content, .nav-files-container):not(#lg):not(#lg) {
+  background-color: transparent;
+}
+
+/* 넘기는 동안 두 보기는 각자 카드 (플러그인 .lg-dwg-card, 데스크톱 위젯 카드와 같다): 유리 채움 바탕과 그림자로 서로·틀과 구별된다
+   (사용자 지적: 보기 칸이 투명해 넘어가는 카드가 바탕과 구별되지 않았다) */
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-content > .workspace-leaf.lg-dwg-card:not(#lg):not(#lg) {
+  background-color: var(--lg-band-fill, var(--lg-glass-fill));
+  box-shadow: var(--lg-rim-in), 0 4px 18px rgb(0 0 0 / 0.14);
+  overflow: hidden;
+}
+
+/* 넘기는 동안 다시 붙인 옛 보기는 틀 위에 겹쳐 둔다 */
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-content > .workspace-leaf.lg-dwg-old:not(#lg) {
+  position: absolute;
+  inset: 0;
+}
+
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-content > .workspace-leaf {
+  border-radius: var(--lg-dwg-r);
+}
+
+/* 틀 안 왼쪽 위 탭 이름 (데스크톱 .lg-wg-title 모양, 자리만 서랍 틀에 맞춘다) */
+body.is-tablet .workspace-drawer.lg-dwg .lg-dwg-title:not(#lg) {
+  --lg-wg-title-sh: 22px;
+  --lg-wg-title-h: var(--lg-dwg-title-h);
+  z-index: 3;
+  top: calc(var(--lg-dwg-m) * 2 - var(--lg-wg-title-sh));
+  left: calc(var(--lg-dwg-m) + 16px - var(--lg-wg-title-sh));
+  right: calc(var(--lg-dwg-m) + 16px - var(--lg-wg-title-sh));
+}
+
+/* 점: 틀 밑 가운데에 가로로 (화살표 없음) */
+body.is-tablet .workspace-drawer.lg-dwg .lg-dwg-dots:not(#lg) {
+  position: absolute;
+  top: auto;
+  bottom: calc(var(--lg-dwg-under) + var(--lg-dwg-m));
+  left: 50%;
+  right: auto;
+  z-index: 3;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  translate: -50% 0;
+}
+
+body.is-tablet .workspace-drawer.lg-dwg .lg-dwg-dots.lg-dwg-one:not(#lg) {
+  display: none;
+}
+
+body.is-tablet .lg-dwg-title {
+  display: block;
+}
+
+body:not(.is-tablet) .lg-dwg-title,
+body:not(.is-tablet) .lg-dwg-dots {
+  display: none;
 }
 
 /* 태블릿 목록 (탭 전환 효과 "목록", 사용자 요청): 서랍 위에 떠 있는 보기 전환 알약 대신, 데스크톱 목록처럼
@@ -8248,6 +8762,29 @@ body.is-tablet .workspace-drawer-header-left:not(#lg) {
   backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
 }
 
+/* 태블릿 서랍 아래 보관함 줄의 보관함 이름 알약·버튼 원: 데스크톱 단독 버튼처럼 링 그림자 (사용자 요청: 모바일의 옅은 바깥·안쪽 그림자 대신).
+   유리가 요소 자체에 그려져, 요소가 층을 묶고(isolation) ::before 고리를 유리 위·내용 아래(-1)에 둔다. 테두리만 있는 고리를 아래로 내려 흐린다 */
+body.is-tablet .workspace-drawer-header :is(.workspace-drawer-header-left, .workspace-drawer-header-icon.mod-raised):not(#lg):not(#lg) {
+  position: relative;
+  isolation: isolate;
+  box-shadow: var(--lg-rim-in);
+}
+
+body.is-tablet .workspace-drawer-header :is(.workspace-drawer-header-left, .workspace-drawer-header-icon.mod-raised):not(#lg):not(#lg)::before {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: var(--lg-ring-in-y, 0) var(--lg-ring-in, 0);
+  z-index: -1;
+  pointer-events: none;
+  border: var(--lg-ring);
+  border-radius: inherit;
+  corner-shape: inherit;
+  background: none;
+  transform: translateY(var(--lg-ring-y));
+  filter: blur(var(--lg-ring-blur));
+}
+
 body.is-tablet .workspace-drawer-header-name:not(#lg) {
   align-items: center;
   line-height: 1.2;
@@ -8278,6 +8815,11 @@ body.is-mobile .mobile-tab-switcher-menubar:not(#lg) {
   padding-bottom: calc(max(var(--size-4-2), var(--safe-area-inset-bottom)) + var(--lg-gap));
   padding-left: calc(max(var(--safe-area-inset-left), var(--size-4-4)) + var(--lg-gap));
   padding-right: calc(max(var(--safe-area-inset-right), var(--size-4-4)) + var(--lg-gap));
+}
+
+/* 휴대폰은 다른 버튼과 같은 크기 (사용자 요청) */
+body.is-phone .mobile-tab-switcher-menubar:not(#lg):not(#lg) {
+  --lg-tabsw-h: var(--lg-pbtn, var(--touch-size-m));
 }
 
 body.is-mobile .mobile-tab-switcher-menubar .mobile-tab-switcher-menu-spacer > .clickable-icon:not(#lg),
@@ -8437,18 +8979,151 @@ body.is-phone .menu .menu-item::after {
 
 /* 휴대폰 메뉴 시트(아래에서 올라오는 메뉴 모두): 시트 바탕은 편집창 바탕(라이트 흰색), 항목 묶음은 패널 회색 카드 (사용자 요청, 다크도 묶음은 회색) */
 body.is-phone .menu:not(#lg) .menu-group {
-  margin-inline: var(--size-4-3);
+  margin-inline: var(--size-4-4);
   /* 시트 모서리와 같은 중심의 곡률(시트 곡률 - 여백)·같은 모양 (사용자 요청: 곡률·여백 맞추기) */
-  border-radius: calc(var(--touch-radius-s) - var(--size-4-3));
+  border-radius: calc(var(--touch-radius-s) - var(--size-4-4));
   corner-shape: var(--lg-rect-shape);
   background-color: var(--lg-panel-bg);
   overflow: clip;
 }
 
-/* 카드와 시트 가장자리 사이를 옆·아래 모두 같은 여백(--size-4-3)으로: Obsidian 의 목록 칸 좌우 여백(16px)이 카드 여백에 더해져 옆 28.8px, 아래 34.8px 였다 (측정) */
+/* 카드와 시트 가장자리 사이를 위·옆·아래 모두 같은 여백(--size-4-4, 16px)으로 (사용자 요청): Obsidian 의 목록 칸 좌우 여백(16px)이 카드 여백에 더해져 옆 28.8px, 아래 34.8px 였다 (측정).
+   위는 손잡이 자리(위 5px + 두께 5px)와 목록 칸 위 여백 6px 을 합해 16px */
 body.is-phone .menu:not(#lg) > .menu-scroll {
   padding-inline: 0;
-  padding-bottom: calc(var(--size-4-3) + var(--safe-area-inset-bottom));
+  padding-bottom: calc(var(--size-4-4) + var(--safe-area-inset-bottom));
+}
+
+body.is-phone .menu.mod-sheet:not(#lg) > .menu-scroll {
+  padding-top: 6px;
+}
+
+/* 손잡이: 아이폰 시트처럼 36×5px, 위 끝에서 5px (사용자 요청. iOS 26 화면을 잰 공개 자료 기준, 애플 공식 치수는 아니다) */
+body.is-phone .menu.mod-sheet:not(#lg) > .menu-grabber {
+  width: 36px;
+  height: 5px;
+  margin: 5px auto 0;
+}
+
+/* 휴대폰에서 시트가 아니라 그 자리에 뜨는 목록 메뉴 (Obsidian 1.16.2 가 select 를 여는 방식. 서랍의 보관함 이름): 위 시트 모양 대신
+   컴팩트 모드를 끈 메뉴와 같은 떠 있는 유리 (사용자 요청: 드롭다운 메뉴처럼. 휴대폰은 컴팩트 모드가 없다).
+   원에서 펼쳐지는 것은 플러그인(phonePop)이 한다 */
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) {
+  --interactive-normal: transparent;
+  --interactive-hover: color-mix(in srgb, var(--lg-gray) 12%, transparent);
+  border-radius: var(--lg-menu-radius);
+  background-color: var(--lg-glass-fill);
+  background-image: var(--lg-sheen);
+  background-clip: border-box;
+  border: var(--lg-cres-w) solid;
+  border-color: var(--lg-ol-c) var(--lg-cres-c);
+  box-shadow: var(--lg-menu-rim), var(--lg-menu-glow);
+  -webkit-backdrop-filter: blur(var(--lg-menu-blur)) var(--lg-menu-tone);
+  backdrop-filter: blur(var(--lg-menu-blur)) var(--lg-menu-tone);
+}
+
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) > .menu-scroll {
+  padding: var(--lg-menu-pad);
+}
+
+/* 넘쳐서 스크롤될 때: 막대 자리를 오른쪽 안쪽 여백(8px)으로 써 항목 좌우 여백이 같고, 위아래는 창 모서리 곡선을 피해
+   곡률의 절반만큼 띄운다 (사용자 지적: 막대가 모서리에 잘려 보였다). iOS 는 스크롤바를 꾸미지 못해 뺀다 */
+body.is-phone:not(.is-ios) .menu[role="menu"]:not(.mod-sheet):not(#lg) > .menu-scroll {
+  --lg-sb-w: var(--lg-menu-pad);
+  padding-right: 0;
+  scrollbar-gutter: stable;
+}
+
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) > .menu-scroll::-webkit-scrollbar-track {
+  margin-block: calc(var(--lg-menu-radius) / 2);
+}
+
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) .menu-group {
+  margin-inline: 0;
+  border-radius: 0;
+  background-color: transparent;
+}
+
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) .menu-item {
+  gap: 10px;
+  padding: 6px 12px;
+  min-height: var(--lg-menu-item-h);
+  border-radius: var(--lg-menu-item-r);
+}
+
+/* 묶음 사이 구분선: 데스크톱·태블릿 메뉴와 같다 (휴대폰 시트는 카드 사이 빈 줄) */
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) .menu-separator {
+  margin: 4px 10px;
+  border-bottom: 1px solid var(--lg-divider);
+}
+
+/* 하위 메뉴가 열린 동안 부모 메뉴는 살짝 작아지고 어두워진다 (사용자 요청, 플러그인 phoneRowSubmenu) */
+body.is-phone .menu:is(.lg-row-menu, .lg-more-menu):not(.mod-sheet):not(#lg) {
+  transition: scale 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-phone .menu:is(.lg-row-menu, .lg-more-menu).lg-sub-open:not(.mod-sheet):not(#lg) {
+  scale: 0.94;
+}
+
+.lg-sub-shield {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-menu);
+}
+
+.lg-sub-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-color: rgb(0 0 0 / 0.14);
+}
+
+/* 꾹 눌러 연 메뉴와 서랍 ··· 메뉴는 최소 폭 250px (컴팩트 모드를 끈 메뉴와 같다). 넘치면 안에서 스크롤 */
+body.is-phone .menu:is(.lg-row-menu, .lg-more-menu):not(.mod-sheet):not(#lg),
+body.is-phone .menu.lg-row-submenu:not(.mod-sheet):not(#lg) {
+  min-width: 250px;
+}
+
+/* 메뉴를 처음부터 따로 그린 층으로 둔다: 열거나 끌어서 늘일 때마다 새 크기로 다시 그리다 늦으면
+   글자 없는 빈 판이 한두 프레임 보여 깜빡였다 (사용자 지적, 휴대폰 녹화 확인) */
+body.is-phone .menu:is(.lg-row-menu, .lg-row-submenu, .lg-menu-morph):not(.mod-sheet):not(#lg) {
+  will-change: transform, scale, translate;
+}
+
+/* 창이 펼쳐지고 줄어드는 동안: 제자리에 있는 목록을 창 모양으로 자른다 (플러그인 scaleBox) */
+body.is-phone .menu.lg-win:not(.mod-sheet):not(#lg) {
+  overflow: hidden;
+}
+
+body.is-phone .menu.lg-win:not(.mod-sheet):not(#lg) > .menu-scroll {
+  will-change: transform, opacity;
+}
+
+/* 끝까지 스크롤하면 시스템 늘어남 대신 메뉴가 통째로 말랑하게 늘어난다 (플러그인 softMenu) */
+body.is-phone .menu.lg-row-menu:not(.mod-sheet):not(#lg) > .menu-scroll {
+  overscroll-behavior: none;
+}
+
+/* 날짜·개수는 흐린 회색 대신 항목과 같은 글자색 (사용자 요청) */
+body.is-phone .menu.lg-row-menu:not(.mod-sheet):not(#lg) .menu-item.is-label .menu-item-desc {
+  padding-top: 0;
+  color: var(--text-normal);
+}
+
+/* 누른 줄이 메뉴 바로 위에 떠 있으므로 맨 위 이름은 빼고 날짜·개수만 남긴다 (사용자 요청) */
+body.is-phone .menu.lg-row-menu:not(.mod-sheet):not(#lg) .menu-item.is-label .menu-item-title > div:not(.menu-item-desc):not(:only-child) {
+  display: none;
+}
+
+/* 열자마자 Obsidian 이 지금 고른 항목을 선택 상태로 둔다: 다른 드롭다운처럼 체크 표시만 */
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) .menu-item.selected:not(.mobile-tap) {
+  background-color: transparent;
+}
+
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg) .menu-item::after {
+  display: none;
 }
 
 /* 패널 목록 글자색: Obsidian 기본은 흐린 회색(--text-muted)이라, 본문 글자색과 같게 (사용자 요청) */
@@ -8760,7 +9435,7 @@ body.lg-ficon-line .nav-folder-title > .nav-folder-title-content:not(#lg):not(#l
    목록 왼쪽 여백 12px 에 7.7px(측정)를 더한다. 줄 하이라이트·줄무늬는 플러그인이 줄마다 목록 왼쪽 끝까지 늘려 그대로다.
    여백은 화면 픽셀 배수로 반올림한다(--lg-dpx: 플러그인이 주는 화면 한 픽셀 길이): 125% 화면에서 들여쓰기 세로줄(1px = 화면 1.25칸)이
    픽셀 경계에서 더 어긋나 두껍게 번져 보였다 (사용자 지적) */
-body.lg-ficon-line .workspace-leaf-content[data-type="file-explorer"] > .nav-files-container:not(#lg):not(#lg) {
+body.lg-ficon-line .workspace-leaf-content[data-type="file-explorer"] .nav-files-container:not(#lg):not(#lg) {
   padding-inline-start: round(27.1px, var(--lg-dpx, 1px));
 }
 
@@ -8892,6 +9567,13 @@ body.is-phone .bases-toolbar .bases-toolbar-item.bases-toolbar-views-menu:not(#l
 body.is-mobile .bases-header,
 body.is-mobile .bases-kanban-column-footer {
   --lg-btn: var(--touch-size-m);
+}
+
+/* 태블릿: 전용 버튼(Bases 툴바·검색 줄·칸반 열 아래 버튼, Kanban 보드 버튼 줄·검색 칸)은 xl 컨트롤 36px (사용자 요청: 손가락 크기 44px 는 컸다.
+   데스크톱 xl 과 같은 높이). 휴대폰은 손가락 크기 그대로 */
+body.is-tablet :is(.bases-header, .bases-search-row, .bases-kanban-column-footer, .workspace-leaf-content[data-type="kanban"] > .view-header, .kanban-plugin__search-wrapper):not(#lg):not(#lg) {
+  --lg-btn: 36px;
+  --lg-pill-h: 36px;
 }
 
 /* 그림자는 다른 유리 버튼과 같은 링 그림자 (유리 아래 ::before) */
@@ -9123,7 +9805,7 @@ body.theme-dark {
 body {
   /* 설정 창 왼쪽 칸·좌우 패널과 같은 회색 (사용자 요청, 설정 창 묶음 색 #fafafa 는 너무 옅었다) */
   --lg-board-card: var(--lg-panel-bg);
-  /* 묶음 곡률: 컴퓨터는 둥근 사각형 14px, 휴대폰·태블릿은 알약 (사용자 요청) */
+  /* 묶음 곡률: 컴퓨터는 둥근 사각형 --lg-r-m(20px), 휴대폰·태블릿은 알약 (사용자 요청) */
   --lg-board-r: var(--lg-r-m);
   --lg-board-shape: var(--lg-rect-shape);
   /* 묶음의 맨 위·맨 아래 여백: 카드 사이 가로선 위아래 틈(4px)과 같게 묶음을 위아래로 늘린다 (사용자 지적: 맨 위·아래 카드가 모서리에 붙어 보였다) */
@@ -9164,7 +9846,7 @@ body.is-mobile {
 }
 
 /* 목록 아래 추가 버튼: 묶음 왼쪽 끝에 맞춘 원. 툴바의 원형 버튼(검색·새 항목)과 같은 유리 알약 그대로 (사용자 요청):
-   유리는 ::after, 링 그림자는 ::before, 호버 유리·굴절은 플러그인이 툴바 버튼과 같이 붙인다. 기호는 검정, 글자 "추가"는 숨긴다 */
+   유리는 ::after, 링 그림자는 ::before, 호버 유리·굴절은 플러그인이 툴바 버튼과 같이 붙인다. 기호는 본문 글자색(--text-normal), 글자 "추가"는 숨긴다 */
 .bases-kanban-column-footer > .text-icon-button:not(#lg):not(#lg) {
   position: relative;
   isolation: isolate;
@@ -10105,7 +10787,7 @@ body.is-phone:not(.lg-ui) {
   --lg-pnav-h: calc(var(--touch-size-s) + var(--lg-pad) * 2);
 }
 
-body.is-phone:not(.lg-ui) .workspace-drawer .nav-header .nav-buttons-container:not(#lg):not(#lg) {
+body.is-phone:not(.lg-ui):not(:where(.has-native-chrome)) .workspace-drawer .nav-header .nav-buttons-container:not(#lg):not(#lg) {
   position: absolute;
   top: auto;
   left: 0;
@@ -10120,7 +10802,7 @@ body.is-phone:not(.lg-ui) .workspace-drawer .nav-header .nav-buttons-container:n
 }
 
 /* 목록 끝이 버튼 줄 위까지 올라올 수 있게 아래 여백을 그만큼 더 준다. 아래 그라데이션도 버튼 줄까지 덮게 늘린다 */
-body.is-phone:not(.lg-ui) .workspace-drawer .workspace-leaf-content > .nav-header ~ :last-child:not(#lg):not(#lg) {
+body.is-phone:not(.lg-ui):not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > .nav-header ~ :last-child:not(#lg):not(#lg) {
   /* 기본 규칙(알약 자리 + 보관함 줄)을 덮어쓰므로 보관함 줄 높이(--lg-dhead)도 넣는다 (빠져 있어 목록 끝이 보관함 줄 밑에 숨었다, 검토 지적) */
   padding-bottom: calc(var(--lg-dtab-area) + var(--size-4-2) + var(--lg-dhead) + var(--lg-pnav-h) + 8px);
 }
@@ -10459,6 +11141,7 @@ body.theme-dark {
 
 /* 메뉴창·캔버스 색 고르기 팝오버: 가운데 정렬 일반 그림자(--lg-menu-glow)에 알약과 같은 링 그림자를 더한다 (사용자 요청).
    메뉴는 뒤 흐림으로 쌓임 맥락이 생겨 z-index -1 고리가 메뉴 바탕 위·항목 아래에 그려진다 (알약과 같다) */
+body.is-phone .menu[role="menu"]:not(.mod-sheet):not(#lg)::before,
 body:not(.is-phone) .menu:not(#lg)::before,
 body:not(.is-phone) .canvas-menu > .canvas-submenu.lg-menu-arrow:not(#lg)::before {
   content: "";
@@ -10479,6 +11162,7 @@ body:not(.is-phone) .canvas-menu > .canvas-submenu.lg-menu-arrow:not(#lg)::befor
    - 처음부터 고리를 합성하면 필터 메뉴를 열 때마다 고리가 깜빡였다 (추정: 작게 시작할 때 그린 고리)
    - 메뉴 전체를 합성하면 작게 시작할 때 그린 그림을 늘려 써 글자가 흐렸다 (측정: 선명도 75 → 98)
    그래서 여는 애니메이션이 끝난 직후 플러그인이 붙이는 .lg-layer-still 때 고리 층에만 건다. 고리는 원래 흐린 선이라 흐려질 것이 없다 */
+body.is-phone .menu[role="menu"].lg-layer-still:not(.mod-sheet):not(#lg)::before,
 body:not(.is-phone) .menu.lg-layer-still:not(#lg)::before,
 body:not(.is-phone) .canvas-menu > .canvas-submenu.lg-menu-arrow.lg-layer-still:not(#lg)::before {
   will-change: transform;
@@ -10509,4 +11193,116 @@ body:not(.is-phone) .mod-root .workspace-leaf-content.has-editing-toolbar .markd
 
 body:not(.is-phone) .workspace-leaf-content[data-type="markdown"].has-editing-toolbar .view-content > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller:not(#lg) {
   padding-top: calc(var(--header-height) + 36px + var(--file-margins-y));
+}
+
+/* ---- 휴대폰 서랍, Obsidian 1.16.2 부터의 구조 (네이티브 화면을 끈 상태) ----
+   보기 전환과 새 ··· 버튼이 .workspace-drawer-tab-bar 한 줄로 묶였고, 목록은 .view-content 안으로 들어갔다.
+   위의 겹쳐 놓기 배치를 이 구조에 맞춘다: 묶인 줄이 둘째 줄, 아래 여백은 실제로 스크롤하는 안쪽 목록에 */
+/* 묶인 줄의 상자를 없애(위 display: contents) 알약과 ··· 를 따로 놓는다 (사용자 요청): 알약은 둘째 줄을 좌우 끝까지, ··· 는 맨 아래 보관함 줄의
+   설정(왼쪽 서랍)·동기화(오른쪽 서랍) 버튼 왼쪽. 옛 버전에서 플러그인이 달던 .lg-drawer-more 와 같은 자리다 */
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-tab-bar > .workspace-drawer-tab-menu:not(#lg):not(#lg) {
+  grid-row: 3;
+  grid-column: 1;
+  z-index: 3;
+  align-self: center;
+  justify-self: end;
+  width: var(--lg-pbtn);
+  height: var(--lg-pbtn);
+  /* 위아래는 보관함 줄 안쪽 여백과 같게 두어 옆 버튼과 가운데를 맞추고, 오른쪽은 옆 버튼 하나와 간격만큼 비운다 */
+  margin: var(--size-4-3) calc(var(--size-4-4) + var(--lg-pbtn) + var(--size-4-2)) calc(max(calc(var(--safe-area-inset-bottom) + var(--lg-safe-gap)), var(--size-4-4)) - var(--keyboard-height)) 0;
+  pointer-events: auto;
+}
+
+/* 보관함 이름이 ··· 밑으로 들어가지 않게 그 자리를 비운다 */
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-header > .workspace-drawer-header-left:not(#lg) {
+  margin-inline-end: calc(var(--lg-pbtn) + var(--size-4-2));
+}
+
+/* 추가 옵션이 빈 보기: ··· 를 숨기고 이름 자리를 돌려준다 (플러그인 phoneMoreSync, 사용자 요청) */
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer.lg-no-more .workspace-drawer-tab-bar > .workspace-drawer-tab-menu:not(#lg):not(#lg) {
+  display: none;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer.lg-no-more .workspace-drawer-header > .workspace-drawer-header-left:not(#lg) {
+  margin-inline-end: 0;
+}
+
+/* 옛 버전: 플러그인의 ··· 가 줄 안에서 스스로 자리를 차지하므로 비운 만큼 되돌린다 */
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-header > .workspace-drawer-header-left + .lg-drawer-more:not(#lg) {
+  margin-inline-start: calc((var(--lg-pbtn) + var(--size-4-2)) * -1);
+}
+
+/* 다섯째 보기가 밀려 안 보이지 않게: 항목이 폭을 고르게 나눠 갖고, 56px 보다 좁아질 때만 가로로 민다 */
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-tab-bar .workspace-drawer-tab-options-list > .workspace-tab-header:not(#lg):not(#lg):not(#lg) {
+  flex: 1 1 0;
+  min-width: 56px;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-tab-bar .workspace-drawer-tab-options-list > .workspace-tab-header:not(#lg):not(#lg):not(#lg) .workspace-tab-header-inner {
+  padding: 0 2px;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-drawer-tab-bar .workspace-drawer-tab-options-list > .workspace-tab-header:not(#lg):not(#lg):not(#lg) .workspace-tab-header-inner-title {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="file-explorer"] > .view-content:not(#lg):not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="tag"] > .view-content:not(#lg):not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="search"] > .view-content:not(#lg):not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="backlink"] > .view-content:not(#lg):not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="outgoing-link"] > .view-content:not(#lg):not(#lg):not(#lg) {
+  padding-bottom: 0;
+}
+
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > .view-content .nav-files-container:not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > .view-content .tag-container:not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content[data-type="search"] > .view-content .search-result-container:not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > .view-content .backlink-pane:not(#lg):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer .workspace-leaf-content > .view-content .outgoing-link-pane:not(#lg):not(#lg) {
+  padding-bottom: calc(var(--lg-dtab-area) + var(--size-4-2) + var(--lg-dhead));
+}
+
+/* =========================================================
+   휴대폰 네이티브 화면 (Obsidian 1.16.2 부터, body.has-native-chrome)
+   위 버튼·아래 막대·메뉴·검색창은 앱이 웹 화면 위에 직접 그려 테마가 닿지 않는다(색만 강조색·바탕색 변수에서 가져간다).
+   서랍은 따로 뜬 웹 화면(body.is-sidebar-web-view)이고, 자리와 여백은 Obsidian 것을 그대로 쓴다
+   ========================================================= */
+/* 화면 전체 폭 서랍이라 Obsidian 이 안쪽 끝에 준 둥근 모서리는 뺀다 */
+body.has-native-chrome.is-phone .workspace-drawer:not(#lg) {
+  border-radius: 0;
+}
+
+/* 스크롤바는 아래 네이티브 막대 위에서 끝난다 (막대 자리 72px 은 Obsidian 이 목록 여백에 쓰는 값) */
+body.has-native-chrome.is-phone .workspace-drawer :not(#lg)::-webkit-scrollbar-track {
+  margin-top: 0;
+  margin-bottom: calc(var(--safe-area-inset-bottom) + 72px);
+}
+
+/* 왼쪽 서랍 목록은 보관함 이름 밑에서 뚝 잘리지 않고 옅어지며 사라진다 (Obsidian 도 iOS 에서는 이렇게 한다) */
+body.has-native-chrome.is-phone.is-android .workspace-drawer.mod-primary .workspace-drawer-active-tab-content:not(#lg) {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 12px);
+  mask-image: linear-gradient(to bottom, transparent, #000 12px);
+}
+
+/* 안드로이드 머리 줄: Obsidian 의 불투명한 띠 대신 위에서 아래로 옅어지는 바탕색. 글이 버튼 뒤에서 서서히 사라진다.
+   버튼 줄까지는 불투명해 글이 버튼과 겹치지 않는다.
+   띠만 두면 상태 표시줄 자리(띠 위)로 글이 비어져 나왔다 */
+body.has-native-chrome.is-phone.is-android .mod-root .workspace-leaf-content > .view-header:not(#lg):not(#lg) {
+  background-color: transparent;
+}
+
+body.has-native-chrome.is-phone.is-android .mod-root .workspace-leaf-content > .view-header:not(#lg):not(#lg)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--safe-area-inset-top) * -1) 0 -16px;
+  height: auto;
+  pointer-events: none;
+  background: linear-gradient(to top, transparent, color-mix(in srgb, var(--background-primary) 60%, transparent) 14px, color-mix(in srgb, var(--background-primary) 92%, transparent) 26px, var(--background-primary) 34px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }

@@ -703,6 +703,25 @@ body.lg-fc-sorting * {
 
 .lg-seg-text > div {
   position: absolute;
+  transform-origin: 0 0;
+}
+
+/* 렌즈가 떠 있는 동안 (플러그인 SegmentLens.outside): 원래 탭은 숨기고, 렌즈 밖은 이 층이 그린다 */
+.lg-seg-text:not(.lg-seg-out) {
+  transform-origin: 0 0;
+}
+
+.lg-seg-out {
+  inset: 0;
+  overflow: visible;
+}
+
+.lg-seg-out > div {
+  inset: 0;
+}
+
+.lg-seg-out-on > :is(.workspace-drawer-tab-options-list, .workspace-tab-header-container-inner) > .workspace-tab-header > .workspace-tab-header-inner:not(#lg) {
+  opacity: 0;
 }
 
 .lg-seg-text .workspace-tab-header:not(#lg):not(#lg) {
@@ -915,7 +934,48 @@ body:not(.is-phone) .lg-menu-arrow.lg-arrow-down:not(#lg):not(#lg) {
   stroke: var(--lg-cres-c); /* 메뉴 테두리와 같은 알약 진한 색 */
 }
 
+/* ---- 휴대폰 파일 탐색기에서 꾹 누른 줄 (phone-row-menu.ts): 뒤를 어둡게 덮고 줄 사본을 흰 알약에 올려 띄운다. 메뉴 바로 아래 층 ---- */
+.lg-lift {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--layer-menu) - 1);
+}
+
+.lg-lift > .lg-lift-dim {
+  position: absolute;
+  inset: 0;
+  background-color: rgb(0 0 0 / 0.2);
+}
+
+/* 닫히는 동안에는 뒤 화면을 누를 수 있게 */
+.lg-lift > .lg-lift-off {
+  pointer-events: none;
+}
+
+.lg-lift > .lg-lift-plate {
+  position: absolute;
+  border-radius: 999px;
+  background-color: var(--background-primary);
+  box-shadow: var(--lg-menu-glow, 0 0 24px rgb(0 0 0 / 0.12));
+}
+
+/* 다크는 편집창 바탕이 패널보다 어두워 떠 보이지 않는다: 밝은 회색으로 */
+.theme-dark .lg-lift > .lg-lift-plate {
+  background-color: var(--color-base-30);
+}
+
+.lg-lift .lg-lift-row:not(#lg):not(#lg):not(#lg):not(#lg) {
+  position: fixed;
+  margin: 0;
+  pointer-events: none;
+}
+
+.lg-lifted:not(#lg) {
+  opacity: 0;
+}
+
 /* 위아래 하이라이트를 그리는 메뉴(플러그인 menuHi, .lg-has-hi): 상자 그림자에는 옆면 옅은 선과 그림자만 */
+body.is-phone .menu[role="menu"].lg-has-hi:not(.mod-sheet):not(#lg),
 body:not(.is-phone) :is(.menu, .lg-mdemo-menu).lg-has-hi:not(#lg) {
   box-shadow:
     inset 1px 0 0 0 color-mix(in srgb, var(--lg-hi-t-c, rgb(255 255 255 / 0.7)) 40%, transparent),
