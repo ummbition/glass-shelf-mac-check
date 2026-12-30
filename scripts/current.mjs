@@ -45,7 +45,7 @@ await step("window", async () => {
   await ev(`const w = require("electron").remote.getCurrentWindow(); if (w.isFullScreen()) w.setFullScreen(false); const d = require("electron").remote.screen.getPrimaryDisplay().workArea; w.setBounds({ x: d.x + 120, y: d.y + 40, width: d.width - 160, height: d.height - 80 }); w.show(); w.focus(); require("electron").remote.app.focus({ steal: true }); app.workspace.leftSplit.expand(); app.workspace.rightSplit.expand();`);
   await sleep(2000);
   note("window", await ev(`const R = (e) => { if (!e) return null; const b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(Math.round); }; const w = require("electron").remote.getCurrentWindow();
-    return { app: navigator.userAgent.match(/obsidian\/[\d.]+/), traffic: w.getWindowButtonPosition && w.getWindowButtonPosition(), wcBtns: document.querySelectorAll(".titlebar-button-container.mod-right .titlebar-button").length, wcVar: getComputedStyle(document.body).getPropertyValue("--lg-wc-d"), translucent: document.body.classList.contains("is-translucent"), leftToggle: R(document.querySelector(".sidebar-toggle-button.mod-left")), left: R(document.querySelector(".mod-left-split")), corner: getComputedStyle(document.querySelector(".clickable-icon")).cornerShape, xscroll: document.documentElement.scrollWidth - innerWidth };`));
+    return { app: navigator.userAgent.match(/obsidian[/][0-9.]+/), traffic: w.getWindowButtonPosition && w.getWindowButtonPosition(), wcBtns: document.querySelectorAll(".titlebar-button-container.mod-right .titlebar-button").length, wcVar: getComputedStyle(document.body).getPropertyValue("--lg-wc-d"), translucent: document.body.classList.contains("is-translucent"), leftToggle: R(document.querySelector(".sidebar-toggle-button.mod-left")), left: R(document.querySelector(".mod-left-split")), corner: getComputedStyle(document.querySelector(".clickable-icon")).cornerShape, xscroll: document.documentElement.scrollWidth - innerWidth };`));
 });
 for (const th of ["moonstone", "obsidian"]) {
   const t = th === "obsidian" ? "dark" : "light";
@@ -58,7 +58,7 @@ for (const th of ["moonstone", "obsidian"]) {
   await step("bases-" + t, async () => {
     await ev(`const f = app.vault.getAbstractFileByPath("basecheck.base"); await app.workspace.getLeaf(false).openFile(f);`); await sleep(2000);
     note(t + "-bases-btn", await clickSel(".bases-toolbar-views-menu .text-icon-button, .bases-toolbar-views-menu")); await sleep(1000);
-    const c = await ev(`const m = document.querySelector(".bases-toolbar-menu"); if (!m) return null; const cand = [...m.querySelectorAll(".clickable-icon, .bases-toolbar-menu-item-icon, .suggestion-item .mod-aux, svg")].filter((e) => e.getBoundingClientRect().width); const e = cand.filter((x) => x.closest(".suggestion-item, .bases-toolbar-menu-item")).pop(); const b = e && e.getBoundingClientRect(); return { html: m.outerHTML.replace(/<svg.*?<\/svg>/g, "<svg/>").slice(0, 1500), p: b && [b.left + b.width / 2, b.top + b.height / 2] };`);
+    const c = await ev(`const m = document.querySelector(".bases-toolbar-menu"); if (!m) return null; const cand = [...m.querySelectorAll(".clickable-icon, .bases-toolbar-menu-item-icon, .suggestion-item .mod-aux, svg")].filter((e) => e.getBoundingClientRect().width); const e = cand.filter((x) => x.closest(".suggestion-item, .bases-toolbar-menu-item")).pop(); const b = e && e.getBoundingClientRect(); return { html: m.outerHTML.replace(/<svg.*?<[/]svg>/g, "<svg/>").slice(0, 1500), p: b && [b.left + b.width / 2, b.top + b.height / 2] };`);
     note(t + "-bases-menu", c);
     if (c && c.p) { await click(c.p[0], c.p[1]); await sleep(1000); }
     const p = await ev(`const i = document.querySelector(".bases-toolbar-menu-form input[type=text]"); if (!i) return null; const b = i.getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2];`);
@@ -71,6 +71,25 @@ await step("toggle", async () => {
   await ev(`app.setting.open(); app.setting.openTabById("editor");`); await sleep(1800);
   note("toggle", await ev(`const d = (app.setting.popout && app.setting.popout.win && app.setting.popout.win.document) || document; return [true, false].map((on) => { const c = [...d.querySelectorAll(".checkbox-container")].find((x) => x.classList.contains("is-enabled") === on && x.getBoundingClientRect().width); if (!c) return null; const s = d.defaultView.getComputedStyle(c, "::after"), b = c.getBoundingClientRect(); return { on, box: [b.width, b.height], thumb: [s.width, s.height], translate: s.translate, transform: s.transform, left: s.left, top: s.top, margin: s.margin }; });`));
   shot("toggle"); await ev(`app.setting.openTabById("glass-shelf");`); await sleep(1800); shot("settings"); await ev(`app.setting.close();`);
+});
+await step("diag", async () => {
+  await ev(`app.changeTheme("moonstone"); app.workspace.rightSplit.collapse();`); await sleep(1200);
+  await ev(`await app.workspace.openLinkText("B1", "", false);`); await sleep(600);
+  const nav = `return [...document.querySelectorAll(".mod-root .workspace-tab-header-container .clickable-icon, .mod-root .view-header .clickable-icon")].filter((e) => e.getBoundingClientRect().width).map((e) => { const s = e.querySelector("svg"), b = e.getBoundingClientRect(); return [e.className.replace("clickable-icon", "").trim().slice(0, 50), e.getAttribute("aria-label"), Math.round(b.left), !!s, s && getComputedStyle(s).opacity, getComputedStyle(e).opacity, s && Math.round(s.getBoundingClientRect().width)]; });`;
+  note("nav-0", await ev(nav)); shot("d1-nav"); await sleep(3000); note("nav-3s", await ev(nav)); shot("d2-nav-3s");
+  await ev(`window.__w = []; const t0 = performance.now(); const f = () => { const r = document.querySelector(".mod-right-split"); window.__w.push([Math.round(performance.now() - t0), Math.round(r.getBoundingClientRect().width)]); if (performance.now() - t0 < 3000) requestAnimationFrame(f); }; app.workspace.rightSplit.expand(); requestAnimationFrame(f);`); await sleep(3300);
+  note("right", await ev(`const w = window.__w; return { frames: w.length, last: w[w.length - 1], keep: w.filter((_, i) => i % Math.ceil(w.length / 20) === 0) };`));
+  for (const rm of ["off", "pc"]) {
+    await ev(`const pl = app.plugins.plugins["glass-shelf"]; pl.settings.reduceMotion = "${rm}"; await pl.saveSettings(); pl.applyBodyState(document); const v = app.workspace.getMostRecentLeaf().view; if (!v.__t) { v.__t = 1; for (let i = 0; i < 7; i++) v.addAction("star", "시험 " + i, () => {}); } pl.requestRefresh();`); await sleep(1500);
+    for (let n = 1; n <= 3; n++) {
+      await ev(`window.__m = []; const t0 = performance.now(); const f = () => { const m = [...document.querySelectorAll(".menu:not(.lg-menu-ghost)")].pop(); const b = m && m.getBoundingClientRect(); window.__m.push([Math.round(performance.now() - t0), b ? Math.round(b.width) + "x" + Math.round(b.height) : 0, m ? getComputedStyle(m).opacity : 0]); if (performance.now() - t0 < 2500) requestAnimationFrame(f); }; requestAnimationFrame(f);`);
+      note(rm + n + "-more-at", await clickSel(".mod-root .lg-act-more")); await sleep(800); if (n === 1) shot("d3-more-" + rm + "-800"); await sleep(1900); if (n === 1) shot("d4-more-" + rm + "-2700");
+      note(rm + n + "-more", await ev(`const w = window.__m; return { frames: w.length, last: w[w.length - 1], keep: w.filter((x, i) => !i || x[1] !== w[i - 1][1]).filter((_, i, a) => i % Math.ceil(a.length / 16) === 0 || i === a.length - 1) };`));
+      await esc(); await sleep(700);
+    }
+  }
+  await ev(`for (const p of ["B2", "B3", "시험"]) { await app.workspace.openLinkText(p, "", false); await new Promise((r) => setTimeout(r, 500)); }`); await sleep(2500); shot("d5-list");
+  const cs = await send("Page.captureScreenshot", { format: "png" }); if (cs.result) writeFileSync(OUT + "/d5-list-cdp.png", Buffer.from(cs.result.data, "base64"));
 });
 note("errors", errs);
 save();
