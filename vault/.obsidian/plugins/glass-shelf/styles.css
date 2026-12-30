@@ -146,8 +146,7 @@ body.lg-ui.is-tablet .workspace-drawer {
    - 리본 상자·배경은 움직이지 않고 알약만 옮긴다 (--lg-rib-up = 토글 한 칸 + 간격)
    - 닫힐 때: 알약 유리가 위 끝은 그대로 둔 채 아래로 길어지며 내용만 내려가는 동안 비운 윗자리에 토글 기호가 나타나고,
      다 길어지기 전부터 알약 위 끝이 내려와 토글 원과 알약으로 나뉜다(세 단계가 겹친다). 열릴 때는 그 반대
-   - 여닫는 순간 플러그인이 리본에 잠깐 붙이는 .lg-rib-anim 아래에서만 애니메이션한다 (첫 화면·평소엔 돌지 않게).
-     body 에 붙이면 패널을 여닫는 첫 프레임에 화면 전체 스타일을 다시 계산했다(트레이스: 약 8ms)
+   - 여닫는 순간 플러그인이 잠깐 붙이는 body.lg-rib-anim 아래에서만 애니메이션한다 (첫 화면·평소엔 돌지 않게)
    - 토글 버튼과 기호는 고유한 표시(.lg-rib-tgl, 플러그인이 리본 토글 버튼에 붙인다)와 기호 클래스로 고른다. 맨 끝이 태그(svg)나
      흔한 클래스(.clickable-icon)면 패널을 여닫을 때(.workspace 의 is-left-sidedock-open)마다 브라우저가 화면의 모든 svg·아이콘 버튼
      스타일을 다시 계산해 휴대폰 서랍 닫기가 약 10ms 느렸다(130개 요소, 트레이스로 확인) */
@@ -165,36 +164,36 @@ body.lg-ui.is-tablet .workspace-drawer {
 }
 
 /* 닫힐 때 (합쳐진 채 내려와 나뉜다) */
-.lg-ui .workspace:not(.is-left-sidedock-open) .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .side-dock-actions {
+.lg-ui.lg-rib-anim .workspace:not(.is-left-sidedock-open) .workspace-ribbon:is(.mod-left, .mod-primary) .side-dock-actions {
   animation: lg-rib-down 480ms linear both;
 }
 
-.lg-ui .workspace:not(.is-left-sidedock-open) .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .side-dock-actions::after {
+.lg-ui.lg-rib-anim .workspace:not(.is-left-sidedock-open) .workspace-ribbon:is(.mod-left, .mod-primary) .side-dock-actions::after {
   animation: lg-rib-down-glass 480ms linear both;
 }
 
-.lg-ui .workspace:not(.is-left-sidedock-open) .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl > .sidebar-toggle-button-icon {
+.lg-ui.lg-rib-anim .workspace:not(.is-left-sidedock-open) .workspace-ribbon:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl > .sidebar-toggle-button-icon {
   animation: lg-rib-tgl-icon-in 480ms both;
 }
 
-.lg-ui .workspace:not(.is-left-sidedock-open) .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl::after {
+.lg-ui.lg-rib-anim .workspace:not(.is-left-sidedock-open) .workspace-ribbon:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl::after {
   animation: lg-rib-tgl-glass-in 480ms both;
 }
 
 /* 열릴 때 (토글이 알약에 합쳐진 뒤 알약이 올라간다) */
-.lg-ui .workspace.is-left-sidedock-open .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .side-dock-actions {
+.lg-ui.lg-rib-anim .workspace.is-left-sidedock-open .workspace-ribbon:is(.mod-left, .mod-primary) .side-dock-actions {
   animation: lg-rib-up 480ms linear both;
 }
 
-.lg-ui .workspace.is-left-sidedock-open .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl {
+.lg-ui.lg-rib-anim .workspace.is-left-sidedock-open .workspace-ribbon:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl {
   opacity: 1;
 }
 
-.lg-ui .workspace.is-left-sidedock-open .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl > .sidebar-toggle-button-icon {
+.lg-ui.lg-rib-anim .workspace.is-left-sidedock-open .workspace-ribbon:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl > .sidebar-toggle-button-icon {
   animation: lg-rib-tgl-out 480ms linear both;
 }
 
-.lg-ui .workspace.is-left-sidedock-open .workspace-ribbon.lg-rib-anim:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl::after {
+.lg-ui.lg-rib-anim .workspace.is-left-sidedock-open .workspace-ribbon:is(.mod-left, .mod-primary) .sidebar-toggle-button.mod-left .lg-rib-tgl::after {
   animation: lg-rib-tgl-out 480ms linear both;
 }
 
@@ -372,8 +371,7 @@ body.lg-ui.is-tablet .workspace-drawer {
 body:not(.theme-dark) .lg-seg-lens {
   box-shadow: var(--lg-rim-in-plain, var(--lg-rim-in));
   /* 외곽선(22%)은 가장자리 선(40%)과 함께 테두리 칸에 칠한다 */
-  background-image: linear-gradient(var(--lg-cres-dir, to right), rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.4) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / 0.4) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / 0.22)),
-    var(--lg-hi-img-plain, none), var(--lg-hi-img-plain, none);
+  background-image: linear-gradient(var(--lg-cres-dir, to right), rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.4) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / 0.4) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / 0.22)), none;
 }
 
 /* 렌즈 링 그림자 (사용자 요청): 바깥·안쪽 그림자로 흉내 내지 않고 테두리만 있는 고리를 흐려 깐다. 다른 알약처럼 채움(회색 층·렌즈 유리)
@@ -403,18 +401,12 @@ body:not(.theme-dark) .lg-seg-lens {
   opacity: var(--lg-g);
   /* 가장자리 선: 알약과 같이 투명 테두리 자리에만 칠하는 그라데이션 층 (테마 토큰). 안쪽은 투명 그대로 */
   border: var(--lg-cres-bd, 0px solid transparent);
-  /* 위아래 가운데 빛 층(--lg-hi-img-plain)은 테마 유리와 같은 하이라이트 */
-  background-color: transparent;
-  background-image: var(--lg-cres-img-plain, none), var(--lg-hi-img-plain, none), var(--lg-hi-img-plain, none);
-  background-clip: border-area, padding-box, padding-box;
-  background-size: var(--lg-hi-size, auto);
-  background-position: var(--lg-hi-pos, 0 0);
-  background-repeat: var(--lg-hi-rep, repeat);
+  background: var(--lg-cres-img-plain, none) border-area, transparent;
   /* 틴트는 받지 않는다: 원래 테두리 (사용자 요청) */
   /* 외곽선은 가장자리 선과 함께 테두리 칸에 칠한다(--lg-cres-img-plain), 그림자에는 위아래 하이라이트만 */
   box-shadow: var(--lg-rim-in-plain, var(--lg-rim-in));
-  -webkit-backdrop-filter: var(--lg-refract,);
-  backdrop-filter: var(--lg-refract,);
+  -webkit-backdrop-filter: var(--lg-refract,) var(--lg-bright,);
+  backdrop-filter: var(--lg-refract,) var(--lg-bright,);
 }
 
 /* 그래프 설정창이 열리는 동안 토글을 반올림 없이 그리는 장치 (플러그인이 붙였다가 완전히 멈춘 뒤 뗀다).
@@ -448,8 +440,7 @@ body.lg-menu-snap .menu:not(.lg-menu-ghost):not(#lg):not(#lg) {
   --nav-collapse-icon-color-collapsed: var(--lg-fc);
 }
 
-.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) .collapse-icon:not(lg-none),
-.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) .collapse-icon svg {
+.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) :is(.collapse-icon, .collapse-icon svg) {
   color: var(--lg-fc);
 }
 
@@ -711,25 +702,6 @@ body.lg-fc-sorting * {
 
 .lg-seg-text > div {
   position: absolute;
-  transform-origin: 0 0;
-}
-
-/* 렌즈가 떠 있는 동안 (플러그인 SegmentLens.outside): 원래 탭은 숨기고, 렌즈 밖은 이 층이 그린다 */
-.lg-seg-text:not(.lg-seg-out) {
-  transform-origin: 0 0;
-}
-
-.lg-seg-out {
-  inset: 0;
-  overflow: visible;
-}
-
-.lg-seg-out > div {
-  inset: 0;
-}
-
-.lg-seg-out-on > :is(.workspace-drawer-tab-options-list, .workspace-tab-header-container-inner) > .workspace-tab-header > .workspace-tab-header-inner:not(#lg) {
-  opacity: 0;
 }
 
 .lg-seg-text .workspace-tab-header:not(#lg):not(#lg) {
@@ -942,48 +914,7 @@ body:not(.is-phone) .lg-menu-arrow.lg-arrow-down:not(#lg):not(#lg) {
   stroke: var(--lg-cres-c); /* 메뉴 테두리와 같은 알약 진한 색 */
 }
 
-/* ---- 휴대폰 파일 탐색기에서 꾹 누른 줄 (phone-row-menu.ts): 뒤를 어둡게 덮고 줄 사본을 흰 알약에 올려 띄운다. 메뉴 바로 아래 층 ---- */
-.lg-lift {
-  position: fixed;
-  inset: 0;
-  z-index: calc(var(--layer-menu) - 1);
-}
-
-.lg-lift > .lg-lift-dim {
-  position: absolute;
-  inset: 0;
-  background-color: rgb(0 0 0 / 0.2);
-}
-
-/* 닫히는 동안에는 뒤 화면을 누를 수 있게 */
-.lg-lift > .lg-lift-off {
-  pointer-events: none;
-}
-
-.lg-lift > .lg-lift-plate {
-  position: absolute;
-  border-radius: 999px;
-  background-color: var(--background-primary);
-  box-shadow: var(--lg-menu-glow, 0 0 24px rgb(0 0 0 / 0.12));
-}
-
-/* 다크는 편집창 바탕이 패널보다 어두워 떠 보이지 않는다: 밝은 회색으로 */
-.theme-dark .lg-lift > .lg-lift-plate {
-  background-color: var(--color-base-30);
-}
-
-.lg-lift .lg-lift-row:not(#lg):not(#lg):not(#lg):not(#lg) {
-  position: fixed;
-  margin: 0;
-  pointer-events: none;
-}
-
-.lg-lifted:not(#lg) {
-  opacity: 0;
-}
-
 /* 위아래 하이라이트를 그리는 메뉴(플러그인 menuHi, .lg-has-hi): 상자 그림자에는 옆면 옅은 선과 그림자만 */
-body.is-phone .menu[role="menu"].lg-has-hi:not(.mod-sheet):not(#lg),
 body:not(.is-phone) :is(.menu, .lg-mdemo-menu).lg-has-hi:not(#lg) {
   box-shadow:
     inset 1px 0 0 0 color-mix(in srgb, var(--lg-hi-t-c, rgb(255 255 255 / 0.7)) 40%, transparent),
@@ -1142,9 +1073,7 @@ body:not(.is-phone) :is(.menu, .lg-mdemo-menu).lg-has-hi:not(#lg) {
   gap: var(--lg-gap, 8px);
 }
 
-.lg-gdemo-bar > .lg-tab-nav,
-.lg-gdemo-bar > .lg-path-pill,
-.lg-gdemo-bar > .lg-tab-mode {
+.lg-gdemo-bar > :is(.lg-tab-nav, .lg-path-pill, .lg-tab-mode) {
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1333,14 +1262,4 @@ body:not(.is-phone) :is(.menu, .lg-mdemo-menu).lg-has-hi:not(#lg) {
 /* 버튼·드롭다운에서 넓어지는 메뉴는 플러그인이 고정 폭을 준다. 테마 최소 폭(250px)이 남으면 오른쪽으로 열리고 오른쪽으로 사라졌다 */
 .menu.lg-morph-w:not(#lg):not(#lg) {
   min-width: 0;
-}
-
-/* 왼쪽 패널 플러그인 보기와 보관함 줄 (vault-clear.ts): 바닥에 닿은 스크롤 칸은 안쪽 끝을 보관함 줄만큼 비워 목록이 그 밑으로 비치며 지나가고,
-   스크롤되지 않는 바닥 영역은 그만큼 위로 올린다. --lg-vault-gap 은 보기 칸이 보관함 줄과 겹치는 높이, --lg-vault-pb·mb 는 원래 여백 */
-.lg-vault-pad:not(#lg):not(#lg) {
-  padding-bottom: calc(var(--lg-vault-pb, 0px) + var(--lg-vault-gap, 0px));
-}
-
-.lg-vault-lift:not(#lg):not(#lg) {
-  margin-bottom: calc(var(--lg-vault-mb, 0px) + var(--lg-vault-gap, 0px));
 }

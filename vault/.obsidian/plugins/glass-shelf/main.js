@@ -23,10 +23,196 @@ __export(main_exports, {
   default: () => GlassShelfCompanion
 });
 module.exports = __toCommonJS(main_exports);
-var import_obsidian21 = require("obsidian");
+var import_obsidian16 = require("obsidian");
 
 // src/core.ts
 var import_obsidian5 = require("obsidian");
+
+// src/web-page.ts
+var isWebView = (v) => !!v && typeof v.getViewType === "function" && v.getViewType() === "webviewer";
+var WEB_KEYS_PASS = /* @__PURE__ */ new Set(["Enter", "Escape", "ArrowUp", "ArrowDown", "Tab"]);
+var WEB_CARD_K = 2;
+var WEB_PAGE_SCRIPT = `(() => {
+  const prevX = window.__lgInset;
+  window.__lgInset = __LG_INSET__;
+  // \uACE0\uC815 \uC694\uC18C\uAC00 \uC0C8 \uC790\uB9AC\uB85C \uC6C0\uC9C1\uC774\uB294 \uC2DC\uAC04(ms). \uD0ED \uC904\uC744 \uC811\uACE0 \uD3BC \uB54C \uB760\uC640 \uAC19\uC774 \uC6C0\uC9C1\uC774\uAC8C \uD55C\uB2E4. \uC774\uBC88\uC5D0 \uB9DE\uCD9C \uB54C\uB9CC \uC4F4\uB2E4
+  window.__lgAnim = __LG_ANIM__;
+  // \uD50C\uB7EC\uADF8\uC778\uC774 \uBCF4\uB0B8 \uC2DC\uAC01. \uD398\uC774\uC9C0\uC5D0 \uB2FF\uAE30\uAE4C\uC9C0 \uAC78\uB9B0 \uC2DC\uAC04\uB9CC\uD07C \uC6C0\uC9C1\uC784\uC744 \uC55E\uB2F9\uACA8 \uB760\uC640 \uB9DE\uCD98\uB2E4: \uADF8\uB9CC\uD07C \uB9C9\uB300\uAC00 \uB760\uBCF4\uB2E4 \uB2A6\uAC8C \uCD9C\uBC1C\uD588\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
+  window.__lgLate = Math.max(0, Date.now() - __LG_SENT__);
+  // \uB2E4\uC2DC \uB123\uC744 \uB54C(\uD0ED \uC904 \uCD95\uC18C\uB85C \uB760 \uB192\uC774\uAC00 \uBC14\uB01C) \uC704 \uC5EC\uBC31\uC774 \uBC14\uB010 \uB9CC\uD07C \uC2A4\uD06C\uB864\uC744 \uC62E\uACA8, \uC77D\uB358 \uB0B4\uC6A9\uC774 \uC81C\uC790\uB9AC\uC5D0 \uC788\uAC8C \uD55C\uB2E4
+  if (window.__lgGS) { window.__lgGS(); window.__lgAnim = 0; if (prevX != null && scrollY > 0) scrollBy(0, window.__lgInset - prevX); return; }
+  const root = document.documentElement;
+  // \uD654\uBA74 \uC704\uCABD\uC5D0 \uBD99\uB294 \uACE0\uC815\xB7\uC2A4\uD2F0\uD0A4 \uC694\uC18C\uB97C \uC5EC\uBC31\uB9CC\uD07C \uB0B4\uB9B0\uB2E4. \uACE0\uC815 \uC694\uC18C\uB294 \uD0ED \uC904 \uC544\uB798 FIX_BAND(px)\uAE4C\uC9C0 \uCC3E\uB294\uB2E4: \uB9E8 \uC704 \uB760\uB9CC \uBCF4\uBA74
+  // \uC720\uD29C\uBE0C\uCC98\uB7FC \uC0C1\uB2E8 \uBC14 \uBC11\uC5D0 \uBD99\uB294 \uACE0\uC815 \uC694\uC18C(\uC67C\uCABD \uBA54\uB274\xB7\uCE69 \uC904)\uAC00 \uC81C\uC790\uB9AC\uC5D0 \uB0A8\uC544 \uB0B4\uB824\uC628 \uC0C1\uB2E8 \uBC14\uC640 \uACB9\uCCE4\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801).
+  // \uD398\uC774\uC9C0 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uC9C1\uC811 \uC790\uB9AC\uB97C \uC815\uD558\uB294 \uC694\uC18C(\uC778\uB77C\uC778 top, \uD234\uD301\xB7\uD31D\uC5C5)\uB294 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294\uB2E4. \uC2A4\uD2F0\uD0A4\uB294 \uD654\uBA74 \uB9E8 \uC704\uC5D0 \uBD99\uC740 \uAC83\uB9CC
+  const FIX_BAND = 300;
+  // \uC694\uC18C e \uC758 top \uC744 v \uB85C \uC62E\uAE34\uB2E4. \uB760\uC640 \uAC19\uC774 \uC6C0\uC9C1\uC77C \uB54C(__lgAnim)\uB294 \uC7A0\uAE50 top \uC804\uD658\uC744 \uAC74\uB2E4(\uC6D0\uB798 \uC778\uB77C\uC778 \uC804\uD658\uC740 \uB05D\uB098\uBA74 \uB418\uB3CC\uB9B0\uB2E4).
+  // \uD398\uC774\uC9C0 \uD2C0(lgPage)\uC740 \uC2A4\uD06C\uB864 \uBCF4\uC815\uACFC \uD568\uAED8 \uBC14\uB85C \uC62E\uAE34\uB2E4: \uCC9C\uCC9C\uD788 \uC62E\uAE30\uBA74 \uBCF4\uC815\uC73C\uB85C \uD55C \uBC88, \uD2C0\uC774 \uC6C0\uC9C1\uC5EC \uB610 \uD55C \uBC88 \uB0B4\uC6A9\uC774 \uB35C\uCEF9\uAC70\uB838\uB2E4 (\uC720\uD29C\uBE0C).
+  // \uCC98\uC74C \uC62E\uAE38 \uB54C(fresh)\uB3C4 \uC0AC\uC774\uD2B8\uAC00 top \uC5D0 \uAC78\uC5B4 \uB454 \uC804\uD658\uC744 \uC7A0\uAE50 \uAEBC \uBC14\uB85C \uC62E\uAE34\uB2E4: \uC0C8 \uD398\uC774\uC9C0\uB9C8\uB2E4 \uB9C9\uB300\uAC00 \uB9E8 \uC704\uC5D0\uC11C \uBBF8\uB044\uB7EC\uC838 \uB0B4\uB824\uC654\uB2E4 (obsidian.md)
+  const put = (e, v, fresh) => {
+    const ms = window.__lgAnim || 0;
+    const page = e.dataset.lgPage !== undefined;
+    if (ms && !page) {
+      if (e.dataset.lgTr === undefined) {
+        e.dataset.lgTr = e.style.getPropertyValue("transition");
+        e.style.setProperty("transition", "top " + ms + "ms cubic-bezier(0.2, 0.8, 0.2, 1) -" + (window.__lgLate || 0) + "ms", "important");
+        setTimeout(() => {
+          if (e.dataset.lgTr === undefined) return;
+          if (e.dataset.lgTr) e.style.setProperty("transition", e.dataset.lgTr); else e.style.removeProperty("transition");
+          delete e.dataset.lgTr;
+        }, ms + 50);
+      }
+      e.style.setProperty("top", v, "important");
+    } else if (fresh || page) {
+      const tr = e.style.getPropertyValue("transition");
+      const pr = e.style.getPropertyPriority("transition");
+      e.style.setProperty("transition", "none", "important");
+      e.style.setProperty("top", v, "important");
+      void e.offsetTop;
+      if (tr) e.style.setProperty("transition", tr, pr); else e.style.removeProperty("transition");
+    } else e.style.setProperty("top", v, "important");
+  };
+  const pageCB = () => getComputedStyle(document.body).position === "static" && getComputedStyle(root).position === "static";
+  // quick: \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB9CC \uB9DE\uCD98\uB2E4 (\uBB38\uC11C\uAC00 \uBC14\uB010 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBD80\uB978\uB2E4)
+  const fixTop = (reset, quick) => {
+    const X = window.__lgInset || 0;
+    if (reset) {
+      document.querySelectorAll("[data-lg-top]").forEach((e) => { e.style.removeProperty("top"); delete e.dataset.lgTop; delete e.dataset.lgPage; });
+      return;
+    }
+    if (!X) return;
+    const seen = new Set();
+    // \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB294 \uC9C0\uAE08 \uC790\uB9AC\uC640 \uC0C1\uAD00\uC5C6\uC774 \uC0C8 \uC5EC\uBC31\uC73C\uB85C \uC62E\uAE34\uB2E4. \uCC0D\uC5B4 \uCC3E\uAE30\uB9CC \uD558\uBA74 \uC5EC\uBC31\uC774 \uCEE4\uC9C8 \uB54C(\uD0ED \uC904\uC744 \uD3BC \uB54C) \uB0AE\uC740 \uC0C1\uB2E8 \uBC14\uAC00
+    // \uCC0D\uB294 \uC790\uB9AC \uC704\uC5D0 \uC788\uC5B4 \uAC78\uB9AC\uC9C0 \uC54A\uC558\uB2E4 (\uC720\uD29C\uBE0C, \uC0AC\uC6A9\uC790 \uC9C0\uC801)
+    for (const e of document.querySelectorAll("[data-lg-top]")) {
+      seen.add(e);
+      // \uC2A4\uD06C\uB864\uC5D0 \uB530\uB77C \uACE0\uC815\uACFC \uC77C\uBC18 \uBC30\uCE58\uB97C \uC624\uAC00\uB294 \uC694\uC18C(\uC720\uD29C\uBE0C \uBD84\uB958 \uCE69 \uC904)\uB294 \uACE0\uC815\uC77C \uB54C\uB9CC \uB0B4\uB9B0\uB2E4. \uC77C\uBC18 \uBC30\uCE58\uB85C \uB3CC\uC544\uC654\uC744 \uB54C top \uC774 \uB0A8\uC544 \uC788\uC73C\uBA74
+      // \uC774\uBBF8 \uB0B4\uB824\uAC04 \uD398\uC774\uC9C0 \uD2C0 \uC548\uC5D0\uC11C \uD55C \uBC88 \uB354 \uB0B4\uB824\uAC14\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
+      const pos = getComputedStyle(e).position;
+      if (e.dataset.lgPage !== undefined ? pos !== "absolute" : pos !== "fixed" && pos !== "sticky") {
+        if (e.style.getPropertyValue("top")) e.style.removeProperty("top");
+        continue;
+      }
+      const v = (parseFloat(e.dataset.lgTop) + X) + "px";
+      if (e.style.getPropertyValue("top") === v && e.style.getPropertyPriority("top") === "important") continue;
+      put(e, v, false);
+    }
+    if (quick) return;
+    const w = window.innerWidth;
+    const ys = [1, Math.max(1, X - 1)];
+    for (let y = X + 4; y < X + FIX_BAND && y < window.innerHeight; y += 24) ys.push(y);
+    for (const fx of [0.02, 0.15, 0.3, 0.5, 0.7, 0.85, 0.98]) {
+      for (const y of ys) {
+        for (const el of document.elementsFromPoint(w * fx, y)) {
+          for (let e = el; e && e !== root && e !== document.body; e = e.parentElement) {
+            if (seen.has(e)) break;
+            seen.add(e);
+            const cs = getComputedStyle(e);
+            const fixed = cs.position === "fixed";
+            // \uBB38\uC11C \uAE30\uC900 \uC808\uB300 \uC704\uCE58 \uD2C0(body \uBC14\uB85C \uC544\uB798, \uC704\uCE58 \uC7A1\uD78C \uC870\uC0C1 \uC5C6\uC74C)\uC740 html \uC704 \uC5EC\uBC31\uC744 \uB530\uB974\uC9C0 \uC54A\uC544 \uB0B4\uC6A9\uC774 \uD0ED \uC904 \uB4A4\uC5D0 \uB0A8\uC558\uB2E4
+            // (\uC720\uD29C\uBE0C ytd-app, \uC0AC\uC6A9\uC790 \uC9C0\uC801). \uACE0\uC815 \uC694\uC18C\uCC98\uB7FC top \uC5D0 \uC5EC\uBC31\uC744 \uB354\uD55C\uB2E4
+            const page = cs.position === "absolute" && e.parentElement === document.body && pageCB();
+            if (!fixed && !page && cs.position !== "sticky") continue;
+            let fresh = false;
+            if (e.dataset.lgTop === undefined) {
+              if (e.style.top) continue;
+              if (!fixed && !page && y > X) continue;
+              const t = parseFloat(cs.top);
+              if (!isFinite(t)) continue;
+              e.dataset.lgTop = String(t);
+              if (page) e.dataset.lgPage = "";
+              fresh = true;
+            }
+            const v = (parseFloat(e.dataset.lgTop) + X) + "px";
+            // \uAC19\uC740 \uAC12\uC774\uBA74 \uB2E4\uC2DC \uC4F0\uC9C0 \uC54A\uB294\uB2E4 (\uC4F0\uBA74 \uBB38\uC11C \uBCC0\uD654 \uAC10\uC2DC\uAC00 \uB2E4\uC2DC \uBD88\uB824 \uB05D\uC5C6\uC774 \uB3C8\uB2E4)
+            if (e.style.getPropertyValue("top") !== v || e.style.getPropertyPriority("top") !== "important") {
+              put(e, v, fresh);
+            }
+          }
+        }
+      }
+    }
+  };
+  let raf = 0;
+  let timer = 0;
+  const tick = () => { raf = 0; fixTop(false); };
+  const soon = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  const later = () => { clearTimeout(timer); timer = setTimeout(tick, 250); };
+  addEventListener("scroll", soon, { passive: true, capture: true });
+  addEventListener("resize", soon);
+  // \uD398\uC774\uC9C0\uB97C \uADF8\uB9AC\uB294 \uC911(webEarly \uB85C \uC77C\uCC0D \uB123\uC5C8\uC744 \uB54C)\uC5D0\uB294 \uB2E4\uC74C \uD654\uBA74 \uC804\uC5D0 \uBC14\uB85C \uB9DE\uCD98\uB2E4: \uBBF8\uB8E8\uBA74 \uACE0\uC815 \uB9C9\uB300\uAC00 \uB9E8 \uC704\uC5D0 \uADF8\uB824\uC84C\uB2E4\uAC00 \uB0B4\uB824\uC654\uB2E4
+  // \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB294 \uBB38\uC11C\uAC00 \uBC14\uB010 \uADF8 \uC790\uB9AC(\uB2E4\uC74C \uD654\uBA74 \uC804)\uC5D0\uC11C \uBC14\uB85C \uB9DE\uCD98\uB2E4: \uC0AC\uC774\uD2B8\uAC00 \uACE0\uC815\uC744 \uD480\uAC70\uB098 \uB2E4\uC2DC \uAC78\uBA74 \uD55C \uD654\uBA74 \uB3D9\uC548 \uC5C9\uB6B1\uD55C \uC790\uB9AC\uC5D0 \uADF8\uB824\uC84C\uB2E4 (\uC720\uD29C\uBE0C \uBD84\uB958 \uCE69 \uC904).
+  // \uACE0\uC815\uC744 \uBC14\uAFB8\uB294 \uC18D\uC131\uC740 \uC0AC\uC774\uD2B8\uB9C8\uB2E4 \uB2EC\uB77C(class, style \uC678 \uC0AC\uC6A9\uC790 \uC815\uC758 \uC18D\uC131) \uBAA8\uB4E0 \uC18D\uC131 \uBCC0\uD654\uB97C \uBCF8\uB2E4
+  new MutationObserver(() => { if (window.__lgInset) fixTop(false, true); if (document.readyState === "loading") soon(); else later(); }).observe(root, { childList: true, subtree: true, attributes: true });
+  // \uD398\uC774\uC9C0 \uC2A4\uD06C\uB864\uBC14\uAC00 \uD0ED \uC904 \uB4A4\uAE4C\uC9C0 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uAC8C \uC704 \uB05D\uC744 \uC5EC\uBC31\uB9CC\uD07C \uB0B4\uB9B0\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801). \uC2A4\uD06C\uB864\uBC14 \uC704\uCE58\uB294 \uAE30\uBCF8 \uC2A4\uD06C\uB864\uBC14\uC5D0\uC120 \uBABB \uBC14\uAFD4,
+  // \uC0AC\uC774\uD2B8\uAC00 \uB530\uB85C \uAFB8\uBBF8\uC9C0 \uC54A\uC558\uC73C\uBA74 \uC587\uC740 \uBC18\uD22C\uBA85 \uC2A4\uD06C\uB864\uBC14\uB85C \uBC14\uAFBC\uB2E4(:where \uB77C \uC0AC\uC774\uD2B8 \uAFB8\uBC08\uC774 \uC774\uAE34\uB2E4)
+  const sheet = () => {
+    let st = document.getElementById("lg-gs-style");
+    if (!st) { st = document.createElement("style"); st.id = "lg-gs-style"; (document.head || root).appendChild(st); }
+    const X = window.__lgInset || 0;
+    st.textContent = X ? ":where(html)::-webkit-scrollbar{width:12px;height:12px;background:transparent}" +
+      ":where(html)::-webkit-scrollbar-thumb{background-color:rgba(128,128,128,.45);border:3px solid transparent;background-clip:padding-box;border-radius:8px}" +
+      ":where(html)::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.7)}" +
+      ":where(html)::-webkit-scrollbar-track,:where(html)::-webkit-scrollbar-corner{background:transparent}" +
+      "html::-webkit-scrollbar-track{margin-top:" + X + "px !important}" : "";
+  };
+  window.__lgGS = (reset) => {
+    const X = window.__lgInset || 0;
+    if (X) {
+      root.style.setProperty("padding-top", X + "px", "important");
+      root.style.setProperty("scroll-padding-top", X + "px", "important");
+    } else {
+      root.style.removeProperty("padding-top");
+      root.style.removeProperty("scroll-padding-top");
+    }
+    sheet();
+    // \uC5EC\uBC31\uC774 \uB0A8\uC544 \uC788\uC73C\uBA74 \uCC98\uC74C \uAE30\uC5B5\uD55C \uC6D0\uB798 top \uC5D0 \uC0C8 \uC5EC\uBC31\uB9CC \uB354\uD55C\uB2E4. \uC9C0\uC6B0\uACE0 \uB2E4\uC2DC \uC77D\uC73C\uBA74 \uC0AC\uC774\uD2B8\uAC00 top \uC5D0 \uC804\uD658\uC744 \uAC78\uC5B4 \uB454 \uACBD\uC6B0
+    // \uC544\uC9C1 \uB0B4\uB824\uAC00 \uC788\uB294 \uAC12\uC744 \uC6D0\uB798 \uAC12\uC73C\uB85C \uC77D\uC5B4, \uD0ED \uC904\uC744 \uC811\uACE0 \uD3BC \uB54C\uB9C8\uB2E4 \uACE0\uC815 \uB9C9\uB300\uAC00 \uC810\uC810 \uB0B4\uB824\uAC14\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
+    if (!X || reset) fixTop(true);
+    if (!reset) tick();
+  };
+  window.__lgGS();
+  window.__lgAnim = 0;
+})();`;
+var WEB_MOUSE_SCRIPT = `(() => {
+  if (window.__lgMouse) return;
+  window.__lgMouse = true;
+  addEventListener("mouseup", (e) => {
+    if (e.button === 3) { e.preventDefault(); window.__lgNavReq = "back"; }
+    else if (e.button === 4) { e.preventDefault(); window.__lgNavReq = "forward"; }
+  }, true);
+})();`;
+var WEB_SCROLL_SCRIPT = "(() => { const n = window.__lgNavReq || ''; window.__lgNavReq = ''; return [(document.scrollingElement || document.documentElement).scrollTop, n]; })()";
+var WEB_MINI_POLL_MS = 120;
+var WEB_COLOR_SCRIPT = `(() => {
+  const root = document.documentElement;
+  // \uBC18\uD22C\uBA85 \uBC30\uACBD\uC740 \uAC74\uB108\uB6F4\uB2E4: \uADF8 \uC0C9\uC744 \uC4F0\uBA74 \uD0ED \uC904 \uBC84\uD2BC\xB7\uAE00\uC790 \uC0C9\uAE4C\uC9C0 \uBC18\uD22C\uBA85\uD574\uC838 \uB9E8 \uC704\uB85C \uC62C\uB838\uC744 \uB54C \uC0AC\uB77C\uC84C\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
+  const alpha = (c) => {
+    const m = /\\/\\s*([\\d.]+)(%?)\\s*\\)$/.exec(c) || /^rgba\\([^)]*,\\s*([\\d.]+)(%?)\\s*\\)$/.exec(c);
+    return m ? parseFloat(m[1]) / (m[2] ? 100 : 1) : 1;
+  };
+  const clear = (bg) => !bg || bg === "transparent" || alpha(bg) < 0.95;
+  // \uD398\uC774\uC9C0 \uBC30\uACBD\uC0C9: html, \uC5C6\uC73C\uBA74 body \uBC30\uACBD (\uC0AC\uC6A9\uC790 \uC694\uCCAD: \uB300\uD45C \uC0C9(theme-color)\uBCF4\uB2E4 \uC790\uC5F0\uC2A4\uB7FD\uB2E4).
+  // \uB458 \uB2E4 \uD22C\uBA85\uC774\uBA74 \uBE0C\uB77C\uC6B0\uC800 \uAE30\uBCF8 \uBC14\uD0D5(\uB77C\uC774\uD2B8 \uD770\uC0C9, \uB2E4\uD06C \uC0C9 \uCCB4\uACC4\uBA74 Chromium \uAE30\uBCF8 #121212)
+  for (const el of [root, document.body]) {
+    const bg = el && getComputedStyle(el).backgroundColor;
+    if (!clear(bg)) return bg;
+  }
+  const dark = /dark/.test(getComputedStyle(root).colorScheme) && matchMedia("(prefers-color-scheme: dark)").matches;
+  return dark ? "#121212" : "#ffffff";
+})()`;
+var WEB_TINT_POLL_MS = 1e3;
+var webHost = (view) => {
+  const url = view && view.url;
+  try {
+    const u = new URL(url);
+    if (/^https?:$/.test(u.protocol) && u.hostname) return u.hostname.replace(/^www\./, "");
+  } catch {
+  }
+  return view && typeof view.getDisplayText === "function" && view.getDisplayText() || "";
+};
+var WEB_DARK_DIM = 0.5;
+var WEB_DARK_DIM_FROM = 0.6;
 
 // src/util.ts
 var import_obsidian = require("obsidian");
@@ -57,7 +243,6 @@ var strs = (list) => Array.from(list);
 var menuKey = function(t) {
   return t.closest(".tree-item-self, .nav-file-title, .nav-folder-title, .workspace-tab-header, .metadata-property, .cm-line, .clickable-icon, a, .internal-link") || t;
 };
-var laidOut = (el) => !!el && el.isConnected && el.offsetWidth > 0 && el.getClientRects().length > 0;
 var layoutBottom = function(el) {
   const r = el.getBoundingClientRect();
   return r.top + r.height / 2 + el.offsetHeight / 2;
@@ -73,19 +258,16 @@ var tgPad = (cs, win) => {
   return Math.round(p * r) / r;
 };
 var THEME_NAME = "Glass Shelf";
-var unscaled = (r, k) => new DOMRect(r.left + (r.width - r.width / k) / 2, r.top + (r.height - r.height / k) / 2, r.width / k, r.height / k);
 
 // src/settings.ts
 var DEFAULTS = {
   // 유리 투명도 0~10 단계 (클수록 덜 투명). 0 = 맑은 유리.
-  // 1~5: 유리 뒤를 바탕색 쪽으로 바래게 (--lg-fade 0.45~0.7125). 6~10: 바램을 조금 낮추고 유리 뒤를 흐리게 (--lg-pill-blur 4~8px, 메뉴 흐림도 같이).
-  // 계산은 applyBodyState
+  // 1~5: 유리 뒤를 바탕색 쪽으로 바래게 (--lg-fade 0.45~0.8). 6~10: 다 바랜 채로 채움을 더해 뿌옇게 (예전 뿌연 정도 1~5).
+  // 흐림 세기는 테마에 고정(--lg-blur-k)
   glassLevel: 5,
   // 탭 줄 첫 줄에 지금 문서의 "폴더 / 파일" 경로를 보이고, 탭은 둘째 줄로 내린다
   showPath: true,
   webTint: true,
-  // 편집창 탭 줄을 지금 문서가 든 폴더의 색(Notebook Navigator 가 보이면 그 폴더 배경색)으로 옅게 칠한다
-  folderTint: true,
   // 편집창을 아래로 스크롤하면 탭 줄을 접고 문서 제목만 작게 남긴다 (사파리식)
   miniBar: true,
   // Obsidian 팝업(대화상자·명령 팔레트·미리보기·알림 등): false = 메뉴만큼 비침, true = 꽉 채움
@@ -115,17 +297,15 @@ var DEFAULTS = {
   folderColorCustom: "#5fb0eb",
   // 창 제어 버튼(최소화·최대화·닫기)을 평소엔 작은 점으로, 올리면 제 크기로 (Windows·Linux)
   compactWindowControls: true,
-  // 패널 탭 전환 효과, 왼쪽·오른쪽 패널 따로 (사용자 요청): "lens" = 렌즈가 옮겨 간다, "none" = 효과 없이 선택한 탭이 강조색 알약,
-  // "list" = 탭을 한 줄에 하나씩 세로로 늘어놓는다(휴대폰은 렌즈), "widget" = 탭 묶음마다 둥근 카드(데스크톱만, 그 밖은 렌즈)
-  tabAnimLeft: "lens",
-  tabAnimRight: "lens",
+  // 패널 탭 전환 효과: "lens" = 렌즈가 옮겨 간다, "none" = 효과 없이 선택한 탭이 강조색 알약,
+  // "list" = 탭을 한 줄에 하나씩 세로로 늘어놓는다(tabListSides 의 패널만, 나머지 패널은 렌즈)
+  tabAnim: "lens",
+  // 목록 방식을 쓸 패널: "left" | "right" | "both"
+  tabListSides: "both",
   // 패널 탭 알약을 좌우 끝까지 넓게 (맨 위 묶음은 한 줄 내려서)
   tabWide: true,
-  // 패널 탭 표시 방법 (사용자 요청): "icon" = 기호만, "both" = 기호 오른쪽에 이름, "name" = 이름만.
-  // 탭이 하나뿐이면 설정과 상관없이 이름이 붙는다. 렌즈·심플 패널에만 쓰인다(목록·위젯은 제 방식)
-  tabLabel: "both",
-  // 태블릿 서랍 아래 칸에 함께 볼 보기 종류, 서랍마다 (체험, 사용자 요청, drawer-split.ts)
-  drawerBottom: {},
+  // 패널 탭 기호 오른쪽에 이름 (탭이 하나뿐이면 설정과 상관없이 붙는다)
+  tabNames: true,
   // 제목(h1~h6) 밑 가로줄 (CSS: body.lg-hrule)
   headingRule: false,
   // 파일 탐색기 줄무늬
@@ -139,21 +319,6 @@ var DEFAULTS = {
 };
 var OLD_DEVICE_KEYS = ["liquid-glass-device-only", "liquid-glass-device-settings"];
 var OBSIDIAN_PURPLE = "hsl(258 88% 66%)";
-var migrateTabAnim = function(o) {
-  if (o.tabAnimLeft == null && typeof o.tabAnim === "string") {
-    const anim = o.tabAnim;
-    const sides = typeof o.tabListSides === "string" ? o.tabListSides : "both";
-    const of = (side) => anim !== "list" ? anim : sides === "both" || sides === side ? "list" : "lens";
-    o.tabAnimLeft = of("left");
-    o.tabAnimRight = of("right");
-  }
-  delete o.tabAnim;
-  delete o.tabListSides;
-};
-var migrateTabLabel = function(o) {
-  if (o.tabLabel == null && typeof o.tabNames === "boolean") o.tabLabel = o.tabNames ? "both" : "icon";
-  delete o.tabNames;
-};
 var migrateGlassLevel = function(o) {
   if (o.glassLevel == null && typeof o.frostLevel === "number") {
     o.glassLevel = Math.min(10, 5 + Math.max(0, Math.round(o.frostLevel)));
@@ -171,9 +336,7 @@ var HOVER_GLASS = [
   ".bases-kanban-column-footer > .text-icon-button",
   ".mod-left-split .workspace-tab-header",
   ".mod-right-split .workspace-tab-header",
-  // 위젯 조절 표시를 펼쳤을 때의 위아래 화살표 (탭 기호처럼 한 자리)
-  ".lg-wg-open > .lg-wg-dots > .lg-wg-arrow",
-  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button",
+  ".titlebar-button-container.mod-right .titlebar-button",
   "input.task-list-item-checkbox"
 ].join(", ");
 var PRESS_POP = [
@@ -195,15 +358,12 @@ var PRESS_POP = [
 var MORPH_DASH = 30;
 var BASES_MENU_BTN = ":is(.bases-toolbar-views-menu, .bases-toolbar-result-count, .bases-toolbar-sort-menu, .bases-toolbar-group-menu, .bases-toolbar-filter-menu, .bases-toolbar-properties-menu) > .text-icon-button";
 var PRESS_ABORT_RATE = 2;
+var HOLD_RETURN_MS = 260;
 var HOLD_EASE_SPAN = 0.14;
-var PRESS_POP_K = 1.2;
-var PRESS_GROW_K = 0.6;
 var PRESS_SLOP = 10;
 var MORPH_OVERSHOOT = 5;
 var MORPH_NUDGE = 3;
 var MENU_DROP = 6;
-var PHONE_VAULT = ".workspace-drawer-header-left";
-var PHONE_MORE = ".workspace-drawer-tab-menu";
 var ACT_MAX = 5;
 var NAV_SEARCH_MAX = 240;
 var NAV_SEARCH_MIN = 120;
@@ -234,7 +394,7 @@ var PRESS_RIPPLE = [
   ".lg-path-pill .clickable-icon",
   ".side-dock-actions .side-dock-ribbon-action",
   ".side-dock-settings .side-dock-ribbon-action",
-  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button"
+  ".titlebar-button-container.mod-right .titlebar-button"
 ].join(", ");
 var PRESS_PILL = ".lg-kb-group, .lg-tab-tools, .lg-tab-nav, .lg-nav-run, .lg-path-pill, .side-dock-actions, .side-dock-settings, .workspace-tab-header-container-inner, .titlebar-button-container.mod-right, .workspace-drawer-vault-switcher";
 var PRESS_GROUP = ".lg-kb-group, .lg-tab-tools, .lg-tab-nav, .lg-nav-run, .lg-path-pill";
@@ -247,7 +407,7 @@ var PRESS_SCALE = [
   ".lg-path-pill .clickable-icon",
   ".side-dock-actions .side-dock-ribbon-action",
   ".side-dock-settings .side-dock-ribbon-action",
-  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button",
+  ".titlebar-button-container.mod-right .titlebar-button",
   ".mod-left-split .workspace-tab-header-container .workspace-tab-header",
   ".mod-right-split .workspace-tab-header-container .workspace-tab-header",
   ".workspace-drawer-vault-switcher"
@@ -255,7 +415,6 @@ var PRESS_SCALE = [
 var MOBILE_PRESS_POP = [
   ".sidebar-toggle-button.mod-raised",
   ".workspace-drawer-header-icon.mod-raised",
-  ".workspace-drawer-tab-menu",
   ".modal-close-button.mod-raised",
   ".modal-header-button.mod-raised",
   ".modal-setting-back-button.mod-raised",
@@ -287,14 +446,9 @@ var HOST_DOM = [
   ".workspace-leaf-content .view-header .view-actions"
 ];
 var MAGNET_COMPACT = 0.6;
-var PANEL_ANIM_MS = 300;
-var FIT_SETTLE_MS = 150;
-var STARTUP_QUIET_MS = 5e3;
 
 // src/refract.ts
 var import_obsidian2 = require("obsidian");
-var FILTER_PAD = 4;
-var FILTER_SLACK_W = 2e3;
 var REFRACT_TARGETS = [
   [".lg-nav-more, .lg-nav-rest > .clickable-icon, .lg-panel-toggle, .lg-tab-mode, .lg-rib-menu", 32],
   [".mod-root .workspace-tab-header-new-tab .clickable-icon, .mod-root .workspace-tab-header-tab-list .clickable-icon", 32],
@@ -314,7 +468,7 @@ var REFRACT_TARGETS = [
 var REFRACT_TARGETS_MOBILE = [
   [".mobile-navbar.mod-raised, .view-header .view-actions.mod-raised, .mobile-toolbar-options-list-container.mod-raised", 26],
   [".workspace-drawer-tab-options-list", 26],
-  [".view-header .sidebar-toggle-button.mod-raised, .workspace-drawer-header-icon.mod-raised, .workspace-drawer-tab-menu, .modal-close-button.mod-raised, .modal-header-button.mod-raised", 32]
+  [".view-header .sidebar-toggle-button.mod-raised, .workspace-drawer-header-icon.mod-raised, .modal-close-button.mod-raised, .modal-header-button.mod-raised", 32]
 ];
 var CAN_REFRACT = !import_obsidian2.Platform.isIosApp;
 var REFRACT_SPREAD = 0.6;
@@ -345,14 +499,11 @@ var LENS_TOGGLE = { minify: 1.2, flat: 0.9, edge: 0.1, reach: 0.86, shape: 1 };
 var LENS_SLIDER = { minify: 1, flat: 0.9, edge: 0.2, reach: 0.55, shape: 1 };
 var MAP_CACHE = 200;
 var WARM_MAX = 40;
-var SHADE_SLACK = 12;
-var SHADE_PAD = 40;
 var LENS_SHADE = 0.04;
 var LENS_TAB = { minify: 1.2, flat: 0.94, edge: 2, reach: 1.1, shape: 1, line: true, box: true };
 var LENS_TAB_PC = { ...LENS_TAB, minify: 1.25 };
 var LENS_TAB_TEXT = { minify: 1, flat: 0.6, edge: 0.2, reach: 0.9, shape: 1 };
 var PRESS_WHITE = "var(--lg-press)";
-var FILTER_CACHE = import_obsidian2.Platform.isMobile ? 80 : 160;
 var PRESS_IMG = "var(--lg-cres-img), none";
 var Refractor = class {
   constructor() {
@@ -362,8 +513,6 @@ var Refractor = class {
     this.warm = [];
     this.warmIO = null;
     this.warmTimer = 0;
-    this.bakeQueue = /* @__PURE__ */ new Set();
-    this.bakeIdle = 0;
     this.stores = /* @__PURE__ */ new Map();
     this.maps = /* @__PURE__ */ new Map();
     this.resizeObs = new ResizeObserver((entries) => {
@@ -495,9 +644,7 @@ var Refractor = class {
     }
     this.update(el);
   }
-  // now 가 아니면 아직 없는 지도는 그 자리에서 굽지 않고 쉬는 틈에 굽는다(그동안은 굴절 없이 또는 예전 크기 지도로 둔다).
-  // 시작할 때 화면을 처음 맞추며 모든 유리 버튼의 지도를 한꺼번에 굽느라 첫 화면이 늦었다 (사용자 지적, 측정: 한 번에 약 290ms 중 대부분)
-  update(el, now = false) {
+  update(el) {
     if (this.paused) {
       el.lgRfStale = true;
       return;
@@ -511,42 +658,9 @@ var Refractor = class {
     const w = o.w || Math.round(el.offsetWidth);
     const h = o.h || Math.round(el.offsetHeight);
     if (w < 4 || h < 4) return;
-    if (!now && !this.maps.has(this.mapKeyOf(w, h, o.outward, o.look ? o.look.bezel : BEZEL_RATIO, o.look ? o.look.spread : REFRACT_SPREAD, o.look && o.look.lens || LENS_DEFAULT, BEZEL_MAX))) {
-      this.queueBake(el);
-      return;
-    }
     const id = this.filterFor(w, h, o.strength, o.chroma, o.outward, el.ownerDocument, o.look ? o.look.bezel : BEZEL_RATIO, o.look ? o.look.spread : REFRACT_SPREAD, o.look && o.look.lens);
     const v = `url(#${id})`;
     if (el.style.getPropertyValue("--lg-refract") !== v) el.style.setProperty("--lg-refract", v);
-  }
-  // 쉬는 틈에 구워 건다 (한 번에 쉬는 시간 안에서만, 남으면 다음 쉬는 틈에)
-  queueBake(el) {
-    this.bakeQueue.add(el);
-    if (this.bakeIdle) return;
-    const win = el.ownerDocument.defaultView || window;
-    const idle = (fn) => win.requestIdleCallback ? win.requestIdleCallback(fn, { timeout: 1e3 }) : win.setTimeout(fn, 50);
-    const run = (dl) => {
-      this.bakeIdle = 0;
-      if (!this.enabled) return this.bakeQueue.clear();
-      const t0 = performance.now();
-      for (const e of this.bakeQueue) {
-        if (dl && (dl.didTimeout ? performance.now() - t0 > 6 : dl.timeRemaining() < 4)) break;
-        this.bakeQueue.delete(e);
-        if (e.lgRefract && this.tracked.has(e)) this.update(e, true);
-      }
-      if (this.bakeQueue.size) this.bakeIdle = 1;
-      if (this.bakeQueue.size) idle(run);
-    };
-    this.bakeIdle = 1;
-    idle(run);
-  }
-  // 지도 캐시 키 (filterFor 와 같은 규칙)
-  mapKeyOf(w, h, outward, bezel, spread, lens, bezelMax) {
-    if (outward) {
-      const lensTag = lens === LENS_DEFAULT ? "lens" : `lens-${[lens.minify, lens.flat, lens.edge, lens.reach, lens.shape || 2].join("-").replace(/\./g, "p")}${lens.line ? "-ln" : ""}${lens.box ? "-bx" : ""}`;
-      return `${w}x${h}-${lensTag}`;
-    }
-    return `${w}x${h}-b${Math.round(bezel * 100)}-s${Math.round(spread * 100)}-m${Math.round(bezelMax * 10)}`;
   }
   // bezel: 굴절이 일어나는 가장자리 폭 (반지름 대비 비율)
   // 지도가 없는 곳은 무변위(회색 128) 바탕으로 채워, 필터 결과에 투명한 곳이 생기지 않게 한다 (안전장치)
@@ -559,7 +673,7 @@ var Refractor = class {
     const lensTag = lens === LENS_DEFAULT ? "lens" : `lens-${[lens.minify, lens.flat, lens.edge, lens.reach, lens.shape || 2].join("-").replace(/\./g, "p")}${lens.line ? "-ln" : ""}${lens.box ? "-bx" : ""}`;
     const bm = Math.round(bezelMax * 10);
     const shade = outward && !chroma && shadeTag ? shadeTag : "";
-    const mapKey = this.mapKeyOf(w, h, outward, bezel, spread, lens, bezelMax);
+    const mapKey = outward ? `${w}x${h}-${lensTag}` : `${w}x${h}-b${bz}-s${sp}-m${bm}`;
     let baked = this.maps.get(mapKey);
     if (baked) this.maps.delete(mapKey);
     else {
@@ -572,18 +686,13 @@ var Refractor = class {
     if (outward) strength = baked.scale;
     const key = outward ? `lg-rf-${w}x${h}-${lensTag}${shade ? `-sh${shade}` : ""}` : `lg-rf-${w}x${h}-${String(strength).replace(/\./g, "p")}${chroma ? "c" : ""}-b${bz}-s${sp}-m${bm}`;
     const st = this.store(doc);
-    const kept = st.filters.get(key);
-    if (kept) {
-      st.filters.delete(key);
-      st.filters.set(key, kept);
-      return key;
-    }
+    if (st.filters.has(key)) return key;
     const f = doc.createElementNS(SVG_NS, "filter");
     f.setAttribute("id", key);
     f.setAttribute("x", "0");
     f.setAttribute("y", "0");
-    f.setAttribute("width", String(w + FILTER_PAD + FILTER_SLACK_W));
-    f.setAttribute("height", String(h + FILTER_PAD));
+    f.setAttribute("width", String(w));
+    f.setAttribute("height", String(h));
     f.setAttribute("filterUnits", "userSpaceOnUse");
     f.setAttribute("color-interpolation-filters", "sRGB");
     const flood = doc.createElementNS(SVG_NS, "feFlood");
@@ -606,9 +715,9 @@ var Refractor = class {
     comp.setAttribute("operator", "over");
     comp.setAttribute("result", "map");
     f.appendChild(comp);
-    const disp = (scale, result, input = "SourceGraphic") => {
+    const disp = (scale, result) => {
       const d = doc.createElementNS(SVG_NS, "feDisplacementMap");
-      d.setAttribute("in", input);
+      d.setAttribute("in", "SourceGraphic");
       d.setAttribute("in2", "map");
       d.setAttribute("scale", String(scale));
       d.setAttribute("xChannelSelector", "R");
@@ -643,21 +752,6 @@ var Refractor = class {
       keep("db", 2, "b");
       blend("r", "g", "rg");
       blend("rg", "b");
-    } else if (shade && import_obsidian2.Platform.isPhone) {
-      const ci = doc.createElementNS(SVG_NS, "feImage");
-      ci.setAttribute("preserveAspectRatio", "none");
-      ci.setAttribute("result", "cimg");
-      ci.setAttribute("data-lg-shade", "1");
-      f.setAttribute("data-lg-w", String(w));
-      f.setAttribute("data-lg-h", String(h));
-      f.appendChild(ci);
-      const c = doc.createElementNS(SVG_NS, "feComposite");
-      c.setAttribute("in", "cimg");
-      c.setAttribute("in2", "SourceGraphic");
-      c.setAttribute("operator", "over");
-      c.setAttribute("result", "dark");
-      f.appendChild(c);
-      disp(strength, "out", "dark");
     } else if (shade) {
       disp(strength, "out");
       const ci = doc.createElementNS(SVG_NS, "feImage");
@@ -702,28 +796,14 @@ var Refractor = class {
     }
     st.defs.appendChild(f);
     st.filters.set(key, f);
-    if (st.filters.size > FILTER_CACHE) this.pruneFilters(doc, st, key);
+    if (st.filters.size > 80) this.pruneFilters(doc, st, key);
     return key;
   }
   // 렌즈 그늘 필터의 알약 모양 그림을 지금 자리로 (렌즈 좌표). 같은 값이면 쓰지 않는다 (쓰면 필터를 다시 계산한다)
-  // bar: 찌그러뜨리기 전 알약 크기 (휴대폰은 이 크기의 그림 하나를 늘려 쓴다: 그림이 바뀌지 않아 다시 읽지 않는다)
-  shadeAt(doc, id, x, y, w, h, rx, bar) {
+  shadeAt(doc, id, x, y, w, h, rx) {
     const f = this.store(doc).filters.get(id);
     const ci = f && f.querySelector('[data-lg-shade="1"]');
     if (!ci) return;
-    if (import_obsidian2.Platform.isPhone) {
-      const M = SHADE_PAD, bw = bar.width, bh = bar.height, n = (v) => v.toFixed(2);
-      const r = Math.min(bw / 2, rx * bw / w);
-      const lw = parseFloat(f.getAttribute("data-lg-w")), lh = parseFloat(f.getAttribute("data-lg-h"));
-      const top = Math.round((lh - h) / 2 * 2) / 2;
-      const ky = (lh - top * 2) / bh;
-      const mid = x + rx < -SHADE_SLACK && x + w - rx > lw + SHADE_SLACK;
-      const kx = mid ? 1 : w / bw;
-      const left = mid ? (lw - bw) / 2 : x;
-      const at = { href: this.shadePic(bw, bh, r), x: n(left - M * kx), y: n(top - M * ky), width: n((bw + M * 2) * kx), height: n((bh + M * 2) * ky) };
-      for (const [k, v] of Object.entries(at)) if (ci.getAttribute(k) !== v) ci.setAttribute(k, v);
-      return;
-    }
     const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
     const R = Math.min(W / 2, Math.round(rx)), Ry = H / 2;
     const href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${R}" ry="${Ry}" fill="#fff"/></svg>`)}`;
@@ -736,42 +816,14 @@ var Refractor = class {
     set("width", String(W));
     set("height", String(H));
   }
-  // 휴대폰 그늘 그림: 알약 자리만 비운 옅은 검정. 벡터(SVG)로 두면 필터 값이 바뀌는 프레임마다 다시 그려 느려서, 한 번 그린 PNG 로 둔다
-  shadePic(w, h, r) {
-    const key = [w, h, r].map((v) => v.toFixed(1)).join("x");
-    const pics = this.shadeImg = this.shadeImg || /* @__PURE__ */ new Map();
-    const had = pics.get(key);
-    if (had) return had;
-    const M = SHADE_PAD, k = 2;
-    const cv = createEl("canvas");
-    cv.width = Math.round((w + M * 2) * k);
-    cv.height = Math.round((h + M * 2) * k);
-    const ctx = cv.getContext("2d");
-    ctx.scale(cv.width / (w + M * 2), cv.height / (h + M * 2));
-    ctx.fillStyle = `rgb(0 0 0 / ${LENS_SHADE})`;
-    ctx.beginPath();
-    ctx.rect(0, 0, w + M * 2, h + M * 2);
-    ctx.moveTo(M + w - r, M);
-    ctx.ellipse(M + w - r, M + h / 2, r, h / 2, 0, -Math.PI / 2, Math.PI / 2);
-    ctx.ellipse(M + r, M + h / 2, r, h / 2, 0, Math.PI / 2, Math.PI * 3 / 2);
-    ctx.closePath();
-    ctx.fill("evenodd");
-    const url = cv.toDataURL();
-    if (pics.size >= 4) pics.delete(pics.keys().next().value);
-    pics.set(key, url);
-    return url;
-  }
-  // 필터가 많이 쌓이면 지금 어떤 요소도 쓰지 않는 것을 오래된 것부터 지운다 (예전엔 안 쓰는 것을 모두 지워, 미리 만들어 둔 탭 렌즈 필터를
-  // 전환 중에 다시 만들었다)
+  // 필터가 많이 쌓이면 지금 어떤 요소도 쓰지 않는 것을 지운다
   pruneFilters(doc, st, keep) {
     const inUse = /* @__PURE__ */ new Set([keep]);
     doc.querySelectorAll('[style*="lg-rf-"]').forEach((el) => {
       const m = (el.getAttribute("style") || "").match(/lg-rf-[^)\s;]+/g);
       if (m) m.forEach((id) => inUse.add(id));
     });
-    if (this.held) for (const v of this.held.values()) (v.match(/lg-rf-[^)\s;]+/g) || []).forEach((id) => inUse.add(id));
     for (const [id, node] of st.filters) {
-      if (st.filters.size <= FILTER_CACHE * 0.75) break;
       if (inUse.has(id)) continue;
       node.remove();
       st.filters.delete(id);
@@ -781,7 +833,7 @@ var Refractor = class {
     const cv = createEl("canvas");
     cv.width = w;
     cv.height = h;
-    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const ctx = cv.getContext("2d");
     const img = ctx.createImageData(w, h);
     const d = img.data;
     const r = Math.min(w, h) / 2;
@@ -898,7 +950,7 @@ var Refractor = class {
     const cv = createEl("canvas");
     cv.width = w;
     cv.height = h;
-    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    const ctx = cv.getContext("2d");
     const img = ctx.createImageData(w, h);
     const d = img.data;
     for (let j = 0; j < w * h; j++) {
@@ -912,6 +964,9 @@ var Refractor = class {
     return { url: cv.toDataURL(), scale: +(max * 2).toFixed(2) };
   }
 };
+
+// src/settings-tab.ts
+var import_obsidian4 = require("obsidian");
 
 // src/color.ts
 var lightCanvas = null;
@@ -954,59 +1009,7 @@ var colorLightness = function(c, doc) {
     return null;
   }
 };
-var luminance = (c) => {
-  const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-};
-var contrastRatio = function(a, b) {
-  const la = luminance(a);
-  const lb = luminance(b);
-  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-};
-var contrastFix = function(fg, bg, min) {
-  if (contrastRatio(fg, bg) >= min) return null;
-  const lin = (v) => (v /= 255) <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-  const enc = (v) => Math.round(255 * Math.min(1, Math.max(0, v <= 31308e-7 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)));
-  const [R, G, B] = fg.map(lin);
-  const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
-  const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
-  const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
-  const L0 = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
-  const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
-  const b = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
-  const toRgb = (L) => {
-    const l2 = Math.pow(L + 0.3963377774 * a + 0.2158037573 * b, 3);
-    const m2 = Math.pow(L - 0.1055613458 * a - 0.0638541728 * b, 3);
-    const s2 = Math.pow(L - 0.0894841775 * a - 1.291485548 * b, 3);
-    return [
-      enc(4.0767416621 * l2 - 3.3077115913 * m2 + 0.2309699292 * s2),
-      enc(-1.2684380046 * l2 + 2.6097574011 * m2 - 0.3413193965 * s2),
-      enc(-0.0041960863 * l2 - 0.7034186147 * m2 + 1.707614701 * s2)
-    ];
-  };
-  const dir = luminance(bg) > 0.179 ? -1 : 1;
-  let out = fg;
-  for (let L = L0; L >= 0 && L <= 1; L += dir * 0.01) {
-    out = toRgb(L);
-    if (contrastRatio(out, bg) >= min) break;
-  }
-  return `rgb(${out[0]}, ${out[1]}, ${out[2]})`;
-};
-var softLight = function(src, dst) {
-  const ch = (s, d) => {
-    s /= 255;
-    d /= 255;
-    const D = d <= 0.25 ? ((16 * d - 12) * d + 4) * d : Math.sqrt(d);
-    const v = s <= 0.5 ? d - (1 - 2 * s) * d * (1 - d) : d + (2 * s - 1) * (D - d);
-    return Math.round(v * 255);
-  };
-  return `rgb(${ch(src[0], dst[0])}, ${ch(src[1], dst[1])}, ${ch(src[2], dst[2])})`;
-};
 var resolveRgb = function(doc, value) {
-  const h = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(value.trim());
-  if (h) return [parseInt(h[1], 16), parseInt(h[2], 16), parseInt(h[3], 16)];
-  const flat = /^rgb\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/.exec(value.trim());
-  if (flat) return [+flat[1], +flat[2], +flat[3]];
   const el = newEl(doc, "div");
   el.style.color = value;
   el.hide();
@@ -1051,9 +1054,6 @@ var fileIconUrl = function(rgb) {
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-0.3 -0.3 14.6 17.6'><defs><linearGradient id='p' x1='0' y1='1' x2='1' y2='0'><stop offset='0' stop-color='${mix(0.8)}'/><stop offset='0.55' stop-color='${mix(0.62)}'/><stop offset='1' stop-color='${mix(0.2)}'/></linearGradient></defs><path d='M1.5 0h6.9L14 5.6v9.9c0 .8-.7 1.5-1.5 1.5h-11C.7 17 0 16.3 0 15.5v-14C0 .7.7 0 1.5 0z' fill='url(#p)' stroke='${edge}' stroke-width='0.5' stroke-linejoin='round'/><path d='M8.4 0v4.1c0 .8.7 1.5 1.5 1.5H14z' fill='${mix(0.72)}' stroke='${edge}' stroke-width='0.5' stroke-linejoin='round'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 };
-
-// src/settings-tab.ts
-var import_obsidian4 = require("obsidian");
 
 // src/folder-modal.ts
 var import_obsidian3 = require("obsidian");
@@ -1164,26 +1164,6 @@ var animate = (el, attr, values, keyTimes, mode) => {
   if (mode === "spline") a.setAttribute("keySplines", keyTimes.split(";").slice(1).map(() => "0.45 0 0.35 1").join(";"));
 };
 var drawTabAnim = (svg, kind, move) => {
-  if (kind === "widget") {
-    svgEl(svg, "rect", { x: 1.5, y: 1.5, width: 109, height: 77, rx: 10, fill: "currentColor", "fill-opacity": 0.06, stroke: "currentColor", "stroke-width": 3 });
-    svgEl(svg, "rect", { x: 3, y: 3, width: 52, height: 74, fill: "currentColor", "fill-opacity": 0.07 });
-    svgEl(svg, "rect", { x: 55, y: 3, width: 1.4, height: 74, fill: "currentColor", "fill-opacity": 0.25 });
-    for (const [k, w] of [[0, 30], [1, 24], [2, 34], [3, 20]]) pill(svg, 62, 12 + k * 9, w, 3, 0.18);
-    const clip = svgEl(svg, "clipPath", { id: "lg-wg-clip" });
-    svgEl(clip, "rect", { x: 3, y: 3, width: 52, height: 74 });
-    const track = svgEl(svg, "g", { "clip-path": "url(#lg-wg-clip)" });
-    const cards = svgEl(track, "g", {});
-    for (const y of [7, 77]) {
-      svgEl(cards, "rect", { x: 7, y, width: 38, height: 66, rx: 9, fill: "currentColor", "fill-opacity": 0.14 });
-      for (const [k, w] of [[0, 22], [1, 16], [2, 26]]) pill(cards, 13, y + 16 + k * 8, w, 3, 0.3);
-    }
-    if (move) svgEl(cards, "animateTransform", { attributeName: "transform", type: "translate", values: "0 0;0 0;0 -70;0 -70;0 0", keyTimes: "0;0.3;0.5;0.8;1", dur: "3.2s", repeatCount: "indefinite" });
-    for (const [i, y] of [[0, 34], [1, 40], [2, 46]]) {
-      const dot = svgEl(svg, "circle", { cx: 50, cy: y, r: 1.6, fill: "currentColor", "fill-opacity": i === 0 ? 0.7 : 0.25 });
-      if (move && i < 2) animate(dot, "fill-opacity", i === 0 ? "0.7;0.25;0.7" : "0.25;0.7;0.25", "0;0.4;0.9", "discrete");
-    }
-    return;
-  }
   svgEl(svg, "rect", { x: 1.5, y: 1.5, width: 109, height: 77, rx: 10, fill: "currentColor", "fill-opacity": 0.06, stroke: "currentColor", "stroke-width": 3 });
   svgEl(svg, "rect", { x: 3, y: 3, width: 52, height: 74, fill: "currentColor", "fill-opacity": 0.07 });
   svgEl(svg, "rect", { x: 55, y: 3, width: 1.4, height: 74, fill: "currentColor", "fill-opacity": 0.25 });
@@ -1222,7 +1202,7 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
   }
   getControlValue(key) {
     if (key === "iosColors") return this.plugin.settings.toggleColor !== "accent";
-    if ((key === "tabAnimLeft" || key === "tabAnimRight") && ["lens", "widget"].includes(super.getControlValue(key)) && this.plugin.sideSeeThrough()) return "none";
+    if (key === "tabAnim" && this.plugin.settings.tabAnim === "lens" && this.plugin.settings.sideAcrylic && import_obsidian4.Platform.isWin && !import_obsidian4.Platform.isMobile) return "none";
     const v = super.getControlValue(key);
     const opts = this.options.get(key);
     if (opts && typeof v === "string" && !(v in opts)) return DEFAULTS[key];
@@ -1236,12 +1216,12 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
     if (key === "miniBar" && !value) document.querySelectorAll(".workspace-tabs.lg-mini").forEach((el) => pl.setMini(el, false));
     if (key === "webTint") pl.webReset(value === true);
     await pl.saveSettings();
-    if (key === "folderTint") pl.requestRefresh();
     if (key === "showPath") pl.reloadWebViews();
     if (key === "glassLevel") this.syncDemoDoc();
     if (key === "navCompact") pl.remeasureExplorers();
     if (key === "fileStripes") pl.requestFolderColors(true);
-    if (key === "tint" || key === "taskColor" || key === "folderColor" || key === "tabAnimLeft" || key === "tabAnimRight" || key === "sideAcrylic") this.update();
+    if (key === "sideAcrylic" && value === true) pl.noticeSimpleTabs();
+    if (key === "tint" || key === "taskColor" || key === "folderColor" || key === "tabAnim" || key === "sideAcrylic") this.update();
   }
   // 그림으로 고르는 설정 줄: 선택지마다 미리 보기 그림 + 이름 + 동그라미(고르면 강조색 체크). 줄 이름·설명은 위에 그대로 두고
   // 그림 묶음은 줄 아래에 폭 전체로 놓는다 (CSS: .lg-pick-row). 누르면 값을 바꾸고 표시만 바꾼다
@@ -1373,7 +1353,7 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
     this.motionStop = stop;
     const EASE_SPRING = "cubic-bezier(0.3, 1.25, 0.5, 1)";
     const press = (rm) => btn.animate(
-      rm ? [{ scale: "1" }, { scale: "1.08", offset: 0.4 }, { scale: "1" }] : [{ scale: "1", filter: "brightness(1)" }, { scale: "1.2", filter: "brightness(1.12)", offset: 0.45 }, { scale: "1", filter: "brightness(1)" }],
+      rm ? [{ scale: "1" }, { scale: "1.08", offset: 0.4 }, { scale: "1" }] : [{ scale: "1", filter: "brightness(1)" }, { scale: "1.28", filter: "brightness(1.12)", offset: 0.45 }, { scale: "1", filter: "brightness(1)" }],
       { duration: rm ? 260 : 500, easing: "ease-out" }
     );
     const origin = () => {
@@ -1447,8 +1427,6 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
   getSettingDefinitions() {
     const st = this.plugin.settings;
     const toggle = (key, name, desc, visible = true) => ({ name, desc, visible, control: { type: "toggle", key } });
-    const allWidget = () => this.plugin.tabAnimOf("left") === "widget" && this.plugin.tabAnimOf("right") === "widget";
-    const pillTabs = () => ["left", "right"].some((side) => ["lens", "none"].includes(this.plugin.tabAnimOf(side)));
     const dropdown = (key, name, desc, options, visible = true) => {
       this.options.set(key, options);
       return { name, desc, visible, control: { type: "dropdown", key, options } };
@@ -1496,7 +1474,7 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
             }
           ),
           toggle("popupOpaque", tr("\uBD88\uD22C\uBA85\uD55C \uD31D\uC5C5", "Opaque popups"), tr("\uB300\uD654\uC0C1\uC790, \uBA85\uB839 \uD314\uB808\uD2B8, \uB9C1\uD06C \uBBF8\uB9AC\uBCF4\uAE30, \uC54C\uB9BC, \uD234\uD301 \uAC19\uC740 \uD31D\uC5C5\uC758 \uBC30\uACBD\uC785\uB2C8\uB2E4. \uB044\uBA74 \uBA54\uB274\uCC98\uB7FC \uB4A4\uAC00 \uC0B4\uC9DD \uBE44\uCE58\uACE0, \uCF1C\uBA74 \uBD88\uD22C\uBA85\uD558\uAC8C \uCC44\uC6C1\uB2C8\uB2E4.", "Background of popups such as dialogs, the command palette, link previews, notices and tooltips. Off: slightly see-through like menus. On: filled opaque.")),
-          toggle("sideAcrylic", tr("\uC88C\uC6B0 \uD328\uB110 \uD22C\uBA85", "See-through side panels"), tr("\uC88C\uC6B0 \uD328\uB110 \uB4A4\uB85C \uBC14\uD0D5\uD654\uBA74\uACFC \uB2E4\uB978 \uCC3D\uC774 \uD750\uB9AC\uAC8C \uBE44\uCE69\uB2C8\uB2E4. Windows 11 22H2 \uC774\uC0C1\uC5D0\uC11C \uB3D9\uC791\uD558\uACE0, Windows \uC124\uC815\uC758 \uD22C\uBA85 \uD6A8\uACFC\uAC00 \uCF1C\uC838 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uD0ED \uC804\uD658 \uD6A8\uACFC\uB294 \uB80C\uC988\xB7\uC704\uC82F \uB300\uC2E0 \uC2EC\uD50C\uB85C \uBCF4\uC785\uB2C8\uB2E4. (Windows)", "Your desktop and other windows show through the left and right panels, blurred. Works on Windows 11 22H2 or later with transparency effects turned on in Windows settings. When on, the tab switch effect is shown as Simple instead of Lens or Widget. (Windows)"), import_obsidian4.Platform.isWin && !import_obsidian4.Platform.isMobile),
+          toggle("sideAcrylic", tr("\uC88C\uC6B0 \uD328\uB110 \uD22C\uBA85", "See-through side panels"), tr("\uC88C\uC6B0 \uD328\uB110 \uB4A4\uB85C \uBC14\uD0D5\uD654\uBA74\uACFC \uB2E4\uB978 \uCC3D\uC774 \uD750\uB9AC\uAC8C \uBE44\uCE69\uB2C8\uB2E4. Windows 11 22H2 \uC774\uC0C1\uC5D0\uC11C \uB3D9\uC791\uD558\uACE0, Windows \uC124\uC815\uC758 \uD22C\uBA85 \uD6A8\uACFC\uAC00 \uCF1C\uC838 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. \uCF1C\uBA74 \uD0ED \uC804\uD658 \uD6A8\uACFC\uB294 \uB80C\uC988 \uB300\uC2E0 \uC2EC\uD50C\uB85C \uBCF4\uC785\uB2C8\uB2E4. (Windows)", "Your desktop and other windows show through the left and right panels, blurred. Works on Windows 11 22H2 or later with transparency effects turned on in Windows settings. When on, the tab switch effect is shown as Simple instead of Lens. (Windows)"), import_obsidian4.Platform.isWin && !import_obsidian4.Platform.isMobile),
           toggle("refraction", tr("\uAD74\uC808", "Refraction"), tr("\uC720\uB9AC \uAC00\uC7A5\uC790\uB9AC\uC5D0\uC11C \uB4A4 \uBC30\uACBD\uC774 \uB80C\uC988\uCC98\uB7FC \uD718\uC5B4 \uBCF4\uC785\uB2C8\uB2E4. \uD654\uBA74\uC774 \uB290\uB824\uC9C0\uBA74 \uAEBC \uC8FC\uC138\uC694. iOS\uC640 iPadOS\uC5D0\uC11C\uB294 \uC9C0\uC6D0\uB418\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4.", "Bends the background at the glass edges like a lens. Turn off if the app feels slow. Not supported on iOS and iPadOS.")),
           (() => {
             const opts = { off: tr("\uB054", "Off"), pc: tr("\uB370\uC2A4\uD06C\uD1B1\uB9CC", "Desktop only"), pcTablet: tr("\uB370\uC2A4\uD06C\uD1B1\xB7\uD0DC\uBE14\uB9BF", "Desktop and tablet") };
@@ -1531,7 +1509,6 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
           },
           toggle("miniBar", tr("\uC2A4\uD06C\uB864 \uC2DC \uD0ED \uC904 \uCD95\uC18C", "Collapse tab bar on scroll"), tr("\uD3B8\uC9D1\uCC3D\uC744 \uC544\uB798\uB85C \uC2A4\uD06C\uB864\uD558\uBA74 \uD0ED \uC904\uC744 \uC811\uACE0 \uD604\uC7AC \uBB38\uC11C \uC81C\uBAA9\uB9CC \uC791\uAC8C \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uC704\uB85C \uC2A4\uD06C\uB864\uD558\uAC70\uB098 \uC81C\uBAA9\uC744 \uB204\uB974\uBA74 \uB2E4\uC2DC \uD3BC\uCE69\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Scrolling down in the editor collapses the tab bar to a small title of the current note. Scroll up or click the title to expand it again. (Desktop, tablet)"), !import_obsidian4.Platform.isPhone),
           toggle("webTint", tr("\uBAB0\uC785\uD615 \uC6F9 \uBCF4\uAE30", "Immersive web view"), tr("\uC6F9 \uBDF0\uC5B4\uC5D0\uC11C \uD398\uC774\uC9C0\uAC00 \uD0ED \uC904 \uB4A4\uB85C \uC9C0\uB098\uAC00\uAC8C \uD558\uACE0, \uD0ED \uC904\uACFC \uBC84\uD2BC\uC744 \uD398\uC774\uC9C0\uC758 \uB300\uD45C \uC0C9\uC73C\uB85C \uCE60\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "In the web viewer, lets the page scroll behind the tab bar and colors the tab bar and its buttons with the page's theme color. (Desktop, tablet)"), !import_obsidian4.Platform.isPhone),
-          toggle("folderTint", tr("\uD3F4\uB354 \uC0C9 \uD0ED \uC904", "Folder-colored tab bar"), tr("\uD3B8\uC9D1\uCC3D \uD0ED \uC904\uC744 \uC9C0\uAE08 \uBB38\uC11C\uAC00 \uB4E0 \uD3F4\uB354\uC758 \uC0C9\uC73C\uB85C \uCE60\uD569\uB2C8\uB2E4. \uC0AC\uC774\uB4DC\uBC14\uC5D0 Notebook Navigator\uAC00 \uBCF4\uC774\uBA74 \uADF8 \uD50C\uB7EC\uADF8\uC778\uC5D0\uC11C \uC815\uD55C \uD3F4\uB354 \uBC30\uACBD\uC0C9\uC744 \uB530\uB985\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Colors the editor tab bar with the color of the folder the current note is in. When Notebook Navigator is shown in a sidebar, follows the folder background colors set there. (Desktop, tablet)"), !import_obsidian4.Platform.isPhone),
           toggle("headingRule", tr("\uC81C\uBAA9 \uC544\uB798 \uAC00\uB85C\uC904", "Line under headings"), tr("\uC81C\uBAA9(H1~H6) \uC544\uB798\uC5D0 \uC587\uC740 \uAC00\uB85C\uC904\uC744 \uAE0B\uC2B5\uB2C8\uB2E4. \uB77C\uC774\uD2B8 \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uAC80\uC740\uC0C9, \uB2E4\uD06C \uBAA8\uB4DC\uC5D0\uC11C\uB294 \uD770\uC0C9\uC785\uB2C8\uB2E4.", "Draws a thin line under headings (H1\u2013H6). Black in light mode, white in dark mode."))
         ]
       },
@@ -1539,71 +1516,40 @@ var GlassShelfSettingTab = class extends import_obsidian4.PluginSettingTab {
         type: "group",
         heading: tr("\uC0AC\uC774\uB4DC\uBC14 \uD0ED", "Sidebar tabs"),
         items: [
-          ...(() => {
+          (() => {
             const move = true;
-            const see = this.plugin.sideSeeThrough();
             const anims = [
-              // 좌우 패널 투명이 켜져 있으면 렌즈·위젯은 심플로 보이므로 고를 수 없게 뺀다 (사용자 요청)
-              ...see ? [] : [{ value: "lens", label: tr("\uB80C\uC988", "Lens"), draw: (svg) => drawTabAnim(svg, "lens", move) }],
+              // 좌우 패널 투명이 켜져 있으면 렌즈는 심플로 보이므로 고를 수 없게 뺀다 (사용자 요청)
+              ...st.sideAcrylic && import_obsidian4.Platform.isWin && !import_obsidian4.Platform.isMobile ? [] : [{ value: "lens", label: tr("\uB80C\uC988", "Lens"), draw: (svg) => drawTabAnim(svg, "lens", move) }],
               { value: "none", label: tr("\uC2EC\uD50C", "Simple"), draw: (svg) => drawTabAnim(svg, "none", move) },
-              ...import_obsidian4.Platform.isPhone ? [] : [{ value: "list", label: tr("\uBAA9\uB85D", "List"), draw: (svg) => drawTabAnim(svg, "list", move) }],
-              ...import_obsidian4.Platform.isPhone || see ? [] : [{ value: "widget", label: tr("\uC704\uC82F", "Widget"), draw: (svg) => drawTabAnim(svg, "widget", move) }]
+              ...import_obsidian4.Platform.isPhone ? [] : [{ value: "list", label: tr("\uBAA9\uB85D", "List"), draw: (svg) => drawTabAnim(svg, "list", move) }]
             ];
-            const opts = Object.fromEntries(anims.map((a) => [a.value, a.label]));
-            this.options.set("tabAnimLeft", opts);
-            this.options.set("tabAnimRight", opts);
-            const descs = {
-              lens: tr("\uC120\uD0DD \uD45C\uC2DC\uAC00 \uB80C\uC988\uCC98\uB7FC \uBBF8\uB044\uB7EC\uC9C0\uBA70 \uC62E\uACA8 \uAC11\uB2C8\uB2E4.", "The selection slides over like a lens."),
-              none: tr("\uD6A8\uACFC \uC5C6\uC774 \uC120\uD0DD\uD55C \uD0ED\uC744 \uAC15\uC870\uC0C9\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4.", "No effect; the selected tab is shown in the accent color."),
-              list: tr("\uD0ED\uC744 \uBC84\uD2BC \uC904 \uC544\uB798\uC5D0 \uD55C \uC904\uC5D0 \uD558\uB098\uC529 \uB298\uC5B4\uB193\uACE0, \uC120\uD0DD\uD55C \uD0ED\uC744 \uAC15\uC870\uC0C9\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Tabs are listed one per row below the button row, and the selected tab is shown in the accent color. (Desktop, tablet)"),
-              widget: tr(
-                "\uD0ED \uBB36\uC74C\uB9C8\uB2E4 \uB465\uADFC \uCE74\uB4DC\uAC00 \uB418\uACE0, \uCE74\uB4DC \uC606 \uC810 \uD45C\uC2DC\uB85C \uD0ED\uC744 \uB118\uAE41\uB2C8\uB2E4. \uD0ED\uC744 \uBC14\uAFB8\uB294 \uBC29\uBC95\uC740 \uC138 \uAC00\uC9C0\uC785\uB2C8\uB2E4: \uC810 \uD45C\uC2DC\uC5D0 \uB9C8\uC6B0\uC2A4\uB97C \uAC00\uC838\uAC00\uBA74 \uB098\uD0C0\uB098\uB294 \uC704\uC544\uB798 \uD654\uC0B4\uD45C \uB204\uB974\uAE30, \uC810 \uD45C\uC2DC\uB97C \uB20C\uB7EC \uD3BC\uCE5C \uD0ED \uC904\uC5D0\uC11C \uD0ED \uACE0\uB974\uAE30, \uC810 \uD45C\uC2DC\uC5D0 \uB9C8\uC6B0\uC2A4\uB97C \uC62C\uB9AC\uACE0 \uD720 \uB3CC\uB9AC\uAE30. (\uB370\uC2A4\uD06C\uD1B1)",
-                "Each tab group becomes a rounded card, with page dots beside it. There are three ways to switch tabs: click the up/down arrows that appear when you hover near the dots, click the dots and pick a tab from the tab bar that opens, or hover over the dots and scroll the wheel. (Desktop)"
-              )
+            this.options.set("tabAnim", Object.fromEntries(anims.map((a) => [a.value, a.label])));
+            return {
+              name: tr("\uD0ED \uC804\uD658 \uD6A8\uACFC", "Tab switch effect"),
+              desc: tr("\uB80C\uC988: \uC120\uD0DD \uD45C\uC2DC\uAC00 \uB80C\uC988\uCC98\uB7FC \uBBF8\uB044\uB7EC\uC9C0\uBA70 \uC62E\uACA8 \uAC11\uB2C8\uB2E4. \uC2EC\uD50C: \uD6A8\uACFC \uC5C6\uC774 \uC120\uD0DD\uD55C \uD0ED\uC744 \uAC15\uC870\uC0C9\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uBAA9\uB85D: \uD0ED\uC744 \uBC84\uD2BC \uC904 \uC544\uB798\uC5D0 \uD55C \uC904\uC5D0 \uD558\uB098\uC529 \uB298\uC5B4\uB193\uACE0, \uC120\uD0DD\uD55C \uD0ED\uC744 \uAC15\uC870\uC0C9\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uC88C\uC6B0 \uD328\uB110 \uD22C\uBA85\uC774 \uCF1C\uC838 \uC788\uC73C\uBA74 \uB80C\uC988 \uB300\uC2E0 \uC2EC\uD50C\uB85C \uBCF4\uC785\uB2C8\uB2E4. (\uBAA9\uB85D\uC740 \uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Lens: the selection slides over like a lens. Simple: no effect; the selected tab is shown in the accent color. List: tabs are listed one per row below the button row, and the selected tab is shown in the accent color. With transparent side panels on, Simple is shown instead of Lens. (List: desktop, tablet)"),
+              render: (s) => this.pickRow(fresh(s), "tabAnim", anims)
             };
-            const descOf = (key) => {
-              const raw = st[key];
-              const note = see && (raw === "lens" || raw === "widget") ? tr(" \uC88C\uC6B0 \uD328\uB110 \uD22C\uBA85\uC774 \uCF1C\uC838 \uC788\uC5B4 \uB80C\uC988\xB7\uC704\uC82F \uB300\uC2E0 \uC2EC\uD50C\uB85C \uBCF4\uC785\uB2C8\uB2E4.", " See-through side panels are on, so Simple is shown instead of Lens or Widget.") : "";
-              return (descs[this.getControlValue(key)] || "") + note;
-            };
-            return [
-              { name: tr("\uC67C\uCABD \uD328\uB110 \uD0ED \uC804\uD658 \uD6A8\uACFC", "Left panel tab switch effect"), desc: descOf("tabAnimLeft"), render: (s) => this.pickRow(fresh(s), "tabAnimLeft", anims) },
-              { name: tr("\uC624\uB978\uCABD \uD328\uB110 \uD0ED \uC804\uD658 \uD6A8\uACFC", "Right panel tab switch effect"), desc: descOf("tabAnimRight"), render: (s) => this.pickRow(fresh(s), "tabAnimRight", anims) }
-            ];
-          })()
+          })(),
+          // 목록을 고르면 바로 밑에 (하위 항목 표시 없이, 사용자 요청)
+          {
+            name: tr("\uBAA9\uB85D\uC744 \uC4F8 \uD328\uB110", "Panels using the list"),
+            desc: tr("\uBAA9\uB85D \uBC29\uC2DD\uC744 \uC4F8 \uD328\uB110\uC785\uB2C8\uB2E4. \uB098\uBA38\uC9C0 \uD328\uB110\uC740 \uB80C\uC988 \uD6A8\uACFC\uB97C \uC501\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Panels that use the list. Other panels use the lens effect. (Desktop, tablet)"),
+            visible: () => st.tabAnim === "list" && !import_obsidian4.Platform.isPhone,
+            render: (s) => {
+              fresh(s).addDropdown(
+                (d) => d.addOptions({ left: tr("\uC67C\uCABD \uD328\uB110\uB9CC", "Left panel only"), right: tr("\uC624\uB978\uCABD \uD328\uB110\uB9CC", "Right panel only"), both: tr("\uC591\uCABD \uD328\uB110 \uB2E4", "Both panels") }).setValue(st.tabListSides || "both").onChange((v) => void this.setControlValue("tabListSides", v))
+              );
+            }
+          }
         ]
       },
       {
         type: "group",
         // 탭 전환 효과와 나누기만 한다 (사용자 요청: 묶음 이름은 두지 않는다)
         items: [
-          // 위젯은 탭 줄을 숨기고 늘 넓게 펼쳐 두 패널 다 위젯이면 뺀다 (사용자 요청)
-          toggle("tabWide", tr("\uD0ED \uC904 \uB113\uAC8C", "Wide tab bar"), tr("\uC0AC\uC774\uB4DC\uBC14 \uD0ED\uC744 \uC0AC\uC774\uB4DC\uBC14 \uC88C\uC6B0 \uB05D\uAE4C\uC9C0 \uB113\uD788\uACE0, \uBCF4\uAE30\uC758 \uBC84\uD2BC\uB4E4\uC744 \uD3BC\uCCD0\uC11C \uBCF4\uC5EC \uC90D\uB2C8\uB2E4. \uB9E8 \uC704 \uD0ED \uBB36\uC74C\uC740 \uBC84\uD2BC \uC904 \uC544\uB798\uB85C \uD55C \uC904 \uB0B4\uB824 \uBC30\uCE58\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1)", "Stretches the sidebar tabs across the full sidebar width and shows the view's buttons expanded. The top tab group moves one row down, below the button row. (Desktop)"), () => !import_obsidian4.Platform.isMobile && !allWidget()),
-          // 탭 표시 방법 (사용자 요청: 예전 "탭 이름 표시" 켜고 끄기). 데스크톱·태블릿. 렌즈·심플 패널이 없으면 뺀다
-          dropdown(
-            "tabLabel",
-            tr("\uD0ED \uD45C\uC2DC \uBC29\uBC95", "Tab labels"),
-            tr("\uC0AC\uC774\uB4DC\uBC14 \uD0ED\uC5D0 \uAE30\uD638\uC640 \uC774\uB984 \uC911 \uBB34\uC5C7\uC744 \uBCF4\uC77C\uC9C0 \uACE0\uB985\uB2C8\uB2E4. \uD0ED\uC774 \uD558\uB098\uBFD0\uC778 \uBB36\uC74C\uC740 \uC774 \uC124\uC815\uACFC \uAD00\uACC4\uC5C6\uC774 \uC774\uB984\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Choose whether sidebar tabs show icons, names, or both. Groups with a single tab always show the name. (Desktop, tablet)"),
-            { icon: tr("\uAE30\uD638\uB9CC", "Icons only"), both: tr("\uC774\uB984\uACFC \uAE30\uD638", "Icons and names"), name: tr("\uC774\uB984\uB9CC", "Names only") },
-            () => !import_obsidian4.Platform.isPhone && pillTabs()
-          ),
-          // 태블릿 서랍 아래 칸 (체험, 사용자 요청: 끌어 놓기 대신 설정에서 고른다, drawer-split.ts). 서랍에 있는 보기 중에서 고른다
-          ...["left", "right"].map((side) => ({
-            name: side === "left" ? tr("\uC67C\uCABD \uC11C\uB78D \uC544\uB798 \uCE78", "Left drawer lower pane") : tr("\uC624\uB978\uCABD \uC11C\uB78D \uC544\uB798 \uCE78", "Right drawer lower pane"),
-            desc: tr("\uC11C\uB78D\uC744 \uC704\uC544\uB798\uB85C \uB098\uB220 \uC544\uB798 \uCE78\uC5D0 \uD568\uAED8 \uBCFC \uBCF4\uAE30\uB97C \uACE0\uB985\uB2C8\uB2E4. \uC704 \uCE78\uC740 \uC11C\uB78D\uC5D0\uC11C \uACE0\uB978 \uBCF4\uAE30\uC774\uACE0, \uC544\uB798 \uCE78 \uBCF4\uAE30\uB97C \uC704\uC5D0\uC11C \uACE0\uB974\uBA74 \uADF8\uB3D9\uC548\uC740 \uB098\uB204\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. (\uD0DC\uBE14\uB9BF)", "Splits the drawer and shows the chosen view in the lower pane. The upper pane is the view selected in the drawer; while the lower view is selected above, the drawer is not split. (Tablet)"),
-            visible: () => import_obsidian4.Platform.isTablet,
-            render: (s) => {
-              const drawer = side === "left" ? this.app.workspace.leftSplit : this.app.workspace.rightSplit;
-              const leaves = (drawer.children || []).filter((l) => l.view);
-              fresh(s).addDropdown((dd) => {
-                dd.addOption("", tr("\uB098\uB204\uC9C0 \uC54A\uAE30", "No split"));
-                for (const l of leaves) dd.addOption(l.view.getViewType(), l.getDisplayText());
-                dd.setValue(this.plugin.settings.drawerBottom[side] || "").onChange((v) => {
-                  if (drawer) this.plugin.drawerSplitSet(drawer, side, v);
-                });
-              });
-            }
-          }))
+          toggle("tabWide", tr("\uD0ED \uC904 \uB113\uAC8C", "Wide tab bar"), tr("\uC0AC\uC774\uB4DC\uBC14 \uD0ED\uC744 \uC0AC\uC774\uB4DC\uBC14 \uC88C\uC6B0 \uB05D\uAE4C\uC9C0 \uB113\uD788\uACE0, \uBCF4\uAE30\uC758 \uBC84\uD2BC\uB4E4\uC744 \uD3BC\uCCD0\uC11C \uBCF4\uC5EC \uC90D\uB2C8\uB2E4. \uB9E8 \uC704 \uD0ED \uBB36\uC74C\uC740 \uBC84\uD2BC \uC904 \uC544\uB798\uB85C \uD55C \uC904 \uB0B4\uB824 \uBC30\uCE58\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Stretches the sidebar tabs across the full sidebar width and shows the view's buttons expanded. The top tab group moves one row down, below the button row. (Desktop, tablet)"), !import_obsidian4.Platform.isMobile),
+          toggle("tabNames", tr("\uD0ED \uC774\uB984 \uD45C\uC2DC", "Show tab names"), tr("\uC0AC\uC774\uB4DC\uBC14 \uD0ED \uC544\uC774\uCF58 \uC606\uC5D0 \uC774\uB984\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4. \uD0ED\uC774 \uD558\uB098\uBFD0\uC778 \uBB36\uC74C\uC740 \uC774 \uC124\uC815\uACFC \uAD00\uACC4\uC5C6\uC774 \uC774\uB984\uC744 \uD45C\uC2DC\uD569\uB2C8\uB2E4. (\uB370\uC2A4\uD06C\uD1B1, \uD0DC\uBE14\uB9BF)", "Shows names next to sidebar tab icons. Groups with a single tab always show the name. (Desktop, tablet)"), !import_obsidian4.Platform.isMobile)
         ]
       },
       {
@@ -1896,16 +1842,12 @@ var coreMethods = {
   },
   // 테마가 켜졌을 때의 준비 (예전 onload 의 본문)
   async startCore() {
-    this.coreStartAt = window.performance.now();
     const raw = await this.loadData() || {};
     migrateGlassLevel(raw);
-    migrateTabAnim(raw);
-    migrateTabLabel(raw);
     delete raw.frost;
     delete raw.hoverSize;
     delete raw.activeTabColor;
     delete raw.activeTabColorCustom;
-    delete raw.widgetDecor;
     this.shared = Object.assign({}, DEFAULTS, raw);
     this.settings = this.shared;
     try {
@@ -1938,91 +1880,21 @@ var coreMethods = {
       let timer = 0;
       const syncRight = () => document.body.toggleClass("lg-right-open", wsEl.hasClass("is-right-sidedock-open"));
       syncRight();
-      let rightWas = wsEl.hasClass("is-right-sidedock-open");
-      let animTimer = 0;
-      let trackEl = null;
-      let trackRaf = 0;
-      let trackStart = 0;
-      let trackLast = -1;
-      let trackSame = 0;
-      const stopTrack = () => {
-        window.cancelAnimationFrame(trackRaf);
-        if (trackEl) {
-          trackEl.removeClass("lg-right-track");
-          trackEl.style.removeProperty("--lg-rs-w");
-          trackEl.style.removeProperty("--lg-rs-k");
-        }
-        trackEl = null;
-      };
-      const trackFrame = () => {
-        const split = wsEl.querySelector(".workspace-split.mod-right-split");
-        if (!trackEl || !trackEl.isConnected || !split) {
-          stopTrack();
-          return;
-        }
-        const w = Math.round(split.getBoundingClientRect().width * 10) / 10;
-        trackSame = w === trackLast ? trackSame + 1 : 0;
-        if (w !== trackLast) trackEl.setCssProps({ "--lg-rs-w": `${w}px`, "--lg-rs-k": `${w}` });
-        trackLast = w;
-        const t = window.performance.now() - trackStart;
-        if (t > PANEL_ANIM_MS && trackSame >= 3 || t > 1500) {
-          stopTrack();
-          return;
-        }
-        trackRaf = window.requestAnimationFrame(trackFrame);
-      };
-      const startTrack = () => {
-        stopTrack();
-        let best = null;
-        let right = -Infinity;
-        for (const t of els(wsEl.querySelectorAll(".mod-root .workspace-tabs.mod-top"))) {
-          const r = t.getBoundingClientRect().right;
-          if (r > right) {
-            right = r;
-            best = t;
-          }
-        }
-        if (!best) return;
-        trackEl = best;
-        trackStart = window.performance.now();
-        trackLast = -1;
-        trackSame = 0;
-        best.addClass("lg-right-track");
-        trackFrame();
-      };
       const obs = new MutationObserver(() => {
         syncRight();
-        const rightNow = wsEl.hasClass("is-right-sidedock-open");
-        if (rightNow !== rightWas || wsEl.hasClass("is-left-sidedock-open") !== open) {
-          this.panelBusyUntil = window.performance.now() + PANEL_ANIM_MS;
-          document.body.addClass("lg-panel-anim");
-          window.clearTimeout(animTimer);
-          animTimer = window.setTimeout(() => document.body.removeClass("lg-panel-anim"), PANEL_ANIM_MS);
-        }
-        if (rightWas !== rightNow) startTrack();
-        rightWas = rightNow;
         const now = wsEl.hasClass("is-left-sidedock-open");
         if (now === open) return;
         open = now;
-        const ribs = els(wsEl.querySelectorAll(".workspace-ribbon:is(.mod-left, .mod-primary)"));
-        if (ribs.some((r) => r.hasClass("lg-rib-anim"))) {
-          ribs.forEach((r) => r.removeClass("lg-rib-anim"));
-          void wsEl.offsetWidth;
-        }
-        ribs.forEach((r) => r.addClass("lg-rib-anim"));
+        document.body.removeClass("lg-rib-anim");
+        void document.body.offsetWidth;
+        document.body.addClass("lg-rib-anim");
         window.clearTimeout(timer);
-        timer = window.setTimeout(() => ribs.forEach((r) => r.removeClass("lg-rib-anim")), 520);
-      });
-      this.register(() => {
-        window.clearTimeout(this.panelBusyTimer);
-        window.clearTimeout(animTimer);
-        document.body.removeClass("lg-panel-anim");
-        stopTrack();
+        timer = window.setTimeout(() => document.body.removeClass("lg-rib-anim"), 520);
       });
       obs.observe(wsEl, { attributes: true, attributeFilter: ["class"] });
       this.register(() => {
         obs.disconnect();
-        wsEl.querySelectorAll(".lg-rib-anim").forEach((r) => r.removeClass("lg-rib-anim"));
+        document.body.removeClass("lg-rib-anim");
         document.body.removeClass("lg-right-open");
       });
       const rootEl = () => this.app.workspace.rootSplit && this.app.workspace.rootSplit.containerEl;
@@ -2036,25 +1908,14 @@ var coreMethods = {
       this.register(() => document.body.removeClass("lg-editing"));
     }
     void this.setupFolderColors(raw);
-    this.phoneRowMenus();
     const refresh = () => this.requestRefresh();
-    if (!import_obsidian5.Platform.isPhone) {
-      this.app.workspace.onLayoutReady(() => this.webMiniSync());
-      this.registerEvent(this.app.workspace.on("layout-change", () => this.webMiniSync()));
-      this.register(() => {
-        window.clearInterval(this.webMiniTimer);
-        this.webMiniTimer = 0;
-        window.clearInterval(this.webTintPoll);
-        this.webTintPoll = 0;
-      });
-    }
+    if (!import_obsidian5.Platform.isPhone) this.registerInterval(window.setInterval(() => this.webMiniTick(), WEB_MINI_POLL_MS));
     this.app.workspace.onLayoutReady(refresh);
     this.registerEvent(this.app.workspace.on("layout-change", refresh));
     this.registerEvent(this.app.workspace.on("layout-change", () => {
       for (const doc of this.docs) this.snapTabBars(doc);
     }));
     this.registerEvent(this.app.workspace.on("active-leaf-change", refresh));
-    if (import_obsidian5.Platform.isDesktop) this.registerEvent(this.app.workspace.on("resize", () => this.scFoldSync()));
     this.app.workspace.onLayoutReady(() => this.learnViewIcons());
     if (import_obsidian5.Platform.isDesktop) this.app.workspace.onLayoutReady(() => window.setTimeout(() => this.checkHostDom(), 2e3));
     this.registerEvent(this.app.workspace.on("layout-change", () => this.learnViewIcons()));
@@ -2062,7 +1923,6 @@ var coreMethods = {
     this.registerEvent(this.app.workspace.on("css-change", refresh));
     this.registerEvent(this.app.workspace.on("css-change", () => {
       for (const doc of this.docs) this.applyFolderColor(doc);
-      for (const doc of this.docs) this.applyTintHi(doc);
     }));
     const unMini = (leaf) => {
       const tabs = leaf && leaf.parent && leaf.parent.containerEl;
@@ -2097,20 +1957,6 @@ var coreMethods = {
     if (!import_obsidian5.Platform.isMobile) this.registerDomEvent(window, "blur", () => {
       for (const t of [60, 300, 1e3]) window.setTimeout(() => !this.unloaded && findSettings(), t);
     });
-    if (import_obsidian5.Platform.isMobile) {
-      const findSheets = () => {
-        if (this.unloaded) return;
-        const ws = this.app.workspace;
-        for (const d of [ws.leftSplit?.containerEl.ownerDocument, ws.rightSplit?.containerEl.ownerDocument, activeDocument]) if (d && d.body) this.attachDoc(d);
-        findSettings();
-      };
-      const soon = () => {
-        for (const t of [0, 100, 500, 1500]) window.setTimeout(findSheets, t);
-      };
-      window.addEventListener("native-window-opened", soon);
-      this.register(() => window.removeEventListener("native-window-opened", soon));
-      this.app.workspace.onLayoutReady(soon);
-    }
   },
   // body 에 플러그인 상태(클래스·뿌연 정도)를 반영
   // 화면 한 픽셀의 CSS 길이(--lg-dpx). 배율이 125% 면 0.8px. 테마가 가는 선 두께를 이 배수로 맞춰, 선이 놓인 높이에 따라
@@ -2128,15 +1974,13 @@ var coreMethods = {
     const win = doc.defaultView;
     if (!win || import_obsidian5.Platform.isMobile) return;
     const dpr = win.devicePixelRatio || 1;
-    const writes = [];
     doc.querySelectorAll(".workspace-split.mod-sidedock .workspace-tab-header-container-inner").forEach((el) => {
       if (!el.offsetHeight || el.getAnimations().length) return;
       const cur = parseFloat(el.style.getPropertyValue("--lg-snap-y")) || 0;
       const top = Math.round((el.getBoundingClientRect().top - cur) * 64) / 64 * dpr;
       const off = +((Math.round(top) - top) / dpr).toFixed(4);
-      if (Math.abs(off - cur) > 1e-3) writes.push([el, off]);
+      if (Math.abs(off - cur) > 1e-3) el.setCssProps({ "--lg-snap-y": `${off}px` });
     });
-    for (const [el, off] of writes) el.setCssProps({ "--lg-snap-y": `${off}px` });
   },
   // 좌우 패널 아크릴 (Windows 11 22H2 이상, 사용자 요청): 창 바탕을 투명하게 하고 시스템 아크릴 재질을 깐다(Electron 공개 API).
   // 테마는 body.lg-acrylic 에서 body 바탕을 비우고 좌우 패널 바탕만 반투명하게 둔다(편집창은 불투명 그대로).
@@ -2169,8 +2013,7 @@ var coreMethods = {
       }
     }
     document.body.classList.toggle("lg-acrylic", want);
-    this.markTabList(this.app.workspace.leftSplit, "left");
-    this.markTabList(this.app.workspace.rightSplit, "right");
+    document.body.classList.toggle("lg-tab-plain", this.tabPlain());
     this.acrylicTheme(want);
     this.acrylicHoles(want && !mac);
     if (mac && want) this.vibNudge();
@@ -2180,31 +2023,14 @@ var coreMethods = {
   // 패널 탭이 심플(렌즈 없이 선택한 탭을 강조색으로) 방식인지. 좌우 패널 투명이 켜져 있으면 렌즈를 쓰지 않는다 (사용자 결정):
   // 렌즈가 떠 오는 화면에 패널 바탕이 없어 원래 탭 줄 테두리와 렌즈 안 테두리가 두 줄로 보였고, 맥은 렌즈가 매 프레임 다시 그려져
   // 반투명 덧칠 깜빡임이 늘었다(측정: 목록이 렌즈보다 4~10배 적다). 목록 방식 패널은 그대로 목록이다
-  // 패널은 왼쪽·오른쪽 따로 정한다(tabAnimOf). 요소를 주면 그 요소가 든 패널, 패널 밖이면 어느 한쪽이라도 심플인지
-  tabPlain(el) {
-    const side = el ? this.tabSideOf(el) : null;
-    return side ? this.tabPlainOf(side) : this.tabPlainOf("left") || this.tabPlainOf("right");
+  tabPlain() {
+    return this.settings.tabAnim === "none" || document.body.classList.contains("lg-acrylic");
   },
-  tabPlainOf(side) {
-    const a = this.tabAnimOf(side);
-    return a === "none" || a === "lens" && document.body.classList.contains("lg-acrylic");
-  },
-  // 요소가 든 패널 (데스크톱 좌우 패널, 모바일 서랍)
-  tabSideOf(el) {
-    if (el.closest(".mod-left-split, .workspace-drawer.mod-left")) return "left";
-    if (el.closest(".mod-right-split, .workspace-drawer.mod-right")) return "right";
-    return null;
-  },
-  // 패널의 탭 전환 효과 (사용자 요청: 왼쪽·오른쪽 패널을 따로 고른다). 이 기기에 없는 효과는 렌즈다: 목록과 위젯은 휴대폰에 없다
-  tabAnimOf(side) {
-    const v = side === "left" ? this.settings.tabAnimLeft : this.settings.tabAnimRight;
-    if (v === "list" && import_obsidian5.Platform.isPhone || v === "widget" && import_obsidian5.Platform.isPhone) return "lens";
-    if (v === "widget" && this.sideSeeThrough()) return "none";
-    return v === "none" || v === "list" || v === "widget" ? v : "lens";
-  },
-  // 설정 "좌우 패널 투명"이 켜져 있는가 (윈도우 데스크톱만 있는 설정)
-  sideSeeThrough() {
-    return !!this.settings.sideAcrylic && import_obsidian5.Platform.isWin && !import_obsidian5.Platform.isMobile;
+  // 좌우 패널 투명을 켤 때 알린다: 렌즈를 쓰던 패널 탭이 심플로 보인다 (사용자 요청). 렌즈를 쓰는 패널이 없으면(심플, 양쪽 목록) 알리지 않는다
+  noticeSimpleTabs() {
+    const s = this.settings;
+    if (s.tabAnim === "none" || s.tabAnim === "list" && (s.tabListSides || "both") === "both") return;
+    new import_obsidian5.Notice(tr("\uC88C\uC6B0 \uD328\uB110 \uD22C\uBA85\uC774 \uCF1C\uC838 \uC788\uC73C\uBA74 \uD0ED \uC804\uD658 \uD6A8\uACFC\uB294 \uB80C\uC988 \uB300\uC2E0 \uC2EC\uD50C\uB85C \uBCF4\uC785\uB2C8\uB2E4.", "With see-through side panels on, the tab switch effect is shown as Simple instead of Lens."));
   },
   vibNudge() {
     window.setTimeout(() => {
@@ -2228,6 +2054,7 @@ var coreMethods = {
       was = now;
       if (this.unloaded) return;
       this.applyAcrylic(true);
+      if (now) this.noticeSimpleTabs();
     });
     this.translucentObs.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   },
@@ -2275,29 +2102,6 @@ var coreMethods = {
   // 라이트는 어두울수록 더 많이 끌어올리고, 다크는 밝을수록 더 많이 끌어내린다 (감마 곡선은 순수한 검정을 그대로 둬서 바꿨다). 테마는 --lg-lift-l·-d 를
   // 알약 흐림 사슬(--lg-haze)에 넣는다. 플러그인이 필터를 넣은 문서에만 변수를 붙인다(없으면 비워 둬 필터 사슬이 깨지지 않게).
   // 모바일은 알약 필터를 꺼 두는 것과 같은 까닭(매 프레임 뒤를 떠 옴)으로 뺀다. 애플 기기는 url() 필터를 못 써 원래 안 걸린다
-  // 틴트 때 위아래 하이라이트 진하기 (테마 --lg-tint-hi-a, 사용자 요청: 편집창 폴더 색 탭 줄과 같은 방식). 하이라이트는 흰색 그대로,
-  // 틴트를 섞은 편집창 위 알약 채움 색의 눈 기준 밝기(OKLab 명도) − 채도(HSV)로 밝을수록 50%, 채도가 높거나 어두울수록 20% 쪽.
-  // 채움 색은 다크·라이트 모드에 따라 달라 모드가 바뀌면(css-change) 다시 정한다
-  applyTintHi(doc) {
-    const b = doc.body;
-    if (!b) return;
-    const s = this.settings;
-    if (s.tint === "none") {
-      b.style.removeProperty("--lg-tint-hi-a");
-      return;
-    }
-    const color = s.tint === "accent" ? "var(--interactive-accent)" : s.tint === "obsidian" ? OBSIDIAN_PURPLE : s.tintColor;
-    const rgb = resolveRgb(doc, `color-mix(in srgb, ${color} ${s.tintLevel * 6}%, var(--lg-glass-bg))`);
-    const lum = rgb ? colorLightness(`rgb(${rgb.join(" ")})`, doc) : null;
-    if (!rgb || lum == null) {
-      b.style.removeProperty("--lg-tint-hi-a");
-      return;
-    }
-    const mx = Math.max(...rgb) / 255;
-    const sat = mx > 0 ? (mx - Math.min(...rgb) / 255) / mx : 0;
-    const k = Math.min(1, Math.max(0, lum - sat));
-    b.style.setProperty("--lg-tint-hi-a", (0.2 + 0.3 * k).toFixed(3));
-  },
   applyLift(doc) {
     const b = doc.body;
     if (!b) return;
@@ -2377,15 +2181,13 @@ var coreMethods = {
     const s = this.settings;
     const color = s.tint === "accent" ? "var(--interactive-accent)" : s.tint === "obsidian" ? OBSIDIAN_PURPLE : s.tintColor;
     b.classList.toggle("lg-tinted", s.tint !== "none");
-    this.applyTintHi(doc);
     b.style.setProperty("--lg-tint-color", color);
     b.style.setProperty("--lg-tint-p", `${s.tintLevel * 4}%`);
     b.classList.toggle("lg-tint-ink-light", s.tint !== "none" && !!s.tintWhiteInk);
     b.style.removeProperty("--lg-active-tab-color");
-    b.classList.remove("lg-tab-plain");
+    b.classList.toggle("lg-tab-plain", this.tabPlain());
     b.classList.toggle("lg-tab-wide", !!s.tabWide);
-    b.classList.toggle("lg-tab-names", s.tabLabel !== "icon");
-    b.classList.toggle("lg-tab-noicon", s.tabLabel === "name");
+    b.classList.toggle("lg-tab-names", !!s.tabNames);
     b.classList.toggle("lg-ficon-none", s.fileIcons === "none");
     b.classList.toggle("lg-ficon-line", s.fileIcons === "line");
     const line = s.fileIcons === "line" ? this.folderLineUrl() : "";
@@ -2491,45 +2293,16 @@ var coreMethods = {
   },
   // 설정은 바로 반영하고, 파일 저장은 0.4초 모아서 한 번 한다 (검토 지적: 색 고르기·글자 칸은 입력할 때마다 data.json 을 썼다). 끌 때 남은 저장은 바로 한다
   async saveSettings() {
-    const applied = this.applySoon();
+    this.applySettings();
     if (this.saveTimer) window.clearTimeout(this.saveTimer);
     this.saveTimer = window.setTimeout(() => {
       this.saveTimer = 0;
       void this.saveData(this.settings);
     }, 400);
-    await applied;
-  },
-  // 색 고르기·슬라이더를 끄는 동안 값이 한 프레임에 여러 번 바뀌어도 화면에는 한 번만 적용한다 (측정: 한 번에 화면 전체 스타일 계산 약 30ms).
-  // 창이 가려져 프레임이 오지 않을 때(설정이 별도 창)는 100ms 뒤에
-  applySoon() {
-    if (this.applyWait == null) {
-      this.applyWait = new Promise((done) => {
-        const run = () => {
-          if (this.applyWait == null) return;
-          window.cancelAnimationFrame(raf);
-          window.clearTimeout(late);
-          this.applyWait = null;
-          if (!this.unloaded) this.applySettings();
-          done();
-        };
-        const raf = window.requestAnimationFrame(run);
-        const late = window.setTimeout(run, 100);
-      });
-    }
-    return this.applyWait;
   },
   // 이벤트가 몰려 와도 한 프레임에 한 번만 갱신
   requestRefresh() {
     if (this.unloaded) return;
-    const wait = (this.panelBusyUntil || 0) - window.performance.now();
-    if (wait > 0) {
-      if (!this.panelBusyTimer)
-        this.panelBusyTimer = window.setTimeout(() => {
-          this.panelBusyTimer = 0;
-          this.requestRefresh();
-        }, wait);
-      return;
-    }
     if (this.frame) return;
     this.frame = window.requestAnimationFrame(() => {
       this.frame = null;
@@ -2543,8 +2316,6 @@ var coreMethods = {
     if (!import_obsidian5.Platform.isMobile) {
       this.setupSidebar(ws.leftSplit, "left");
       this.setupSidebar(ws.rightSplit, "right");
-      this.vaultClearAll();
-      this.widgetToolbar();
     } else {
       this.markTabList(ws.leftSplit, "left");
       this.markTabList(ws.rightSplit, "right");
@@ -2552,11 +2323,6 @@ var coreMethods = {
       this.watchDrawerTabs(ws.rightSplit);
       this.setupDrawerMore(ws.leftSplit);
       this.setupDrawerMore(ws.rightSplit);
-      this.drawerSplitWire(ws.leftSplit, "left");
-      this.drawerSplitWire(ws.rightSplit, "right");
-      this.drawerWidget(ws.leftSplit, "left");
-      this.drawerWidget(ws.rightSplit, "right");
-      this.drawerWidgetBar();
     }
     this.markBareHeads(ws.leftSplit);
     this.markBareHeads(ws.rightSplit);
@@ -2619,8 +2385,6 @@ var coreMethods = {
 
 // src/events.ts
 var import_obsidian6 = require("obsidian");
-var SB_DWELL_MS = 350;
-var SB_DWELL_MOVE = 8;
 var eventsMethods = {
   // 별도 창(설정·커뮤니티)의 창 제목을 왼쪽 요소 끝과 창 제어 알약 사이 가운데에 둔다
   placeTitle(doc) {
@@ -2745,8 +2509,9 @@ var eventsMethods = {
   attachModalWatch(doc, win) {
     const watchModal = (m) => {
       if (!m.classList || !(m.classList.contains("modal-container") || m.classList.contains("bases-toolbar-menu"))) return;
-      if (!this.ddWatch) this.ddWatch = /* @__PURE__ */ new WeakMap();
-      if (this.ddWatch.has(m)) return;
+      if (!this.ddWatched) this.ddWatched = /* @__PURE__ */ new WeakSet();
+      if (this.ddWatched.has(m)) return;
+      this.ddWatched.add(m);
       this.markDropdownRows(m);
       let pend = 0;
       const o = new win.MutationObserver(() => {
@@ -2758,33 +2523,21 @@ var eventsMethods = {
       });
       o.observe(m, { childList: true, subtree: true });
       this.observers.push(o);
-      this.ddWatch.set(m, o);
-    };
-    const unwatch = (m) => {
-      const o = this.ddWatch && this.ddWatch.get(m);
-      if (!o || m.isConnected) return;
-      o.disconnect();
-      this.ddWatch.delete(m);
-      this.observers = this.observers.filter((x) => x !== o);
     };
     els(doc.body.children).forEach(watchModal);
-    const bodyObs = new win.MutationObserver((recs) => recs.forEach((r) => {
-      r.addedNodes.forEach(watchModal);
-      r.removedNodes.forEach(unwatch);
-    }));
+    const bodyObs = new win.MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach(watchModal)));
     bodyObs.observe(doc.body, { childList: true });
     this.observers.push(bodyObs);
   },
   // 마지막으로 누른 곳(파일 탐색기·좌우 패널) 표시
   attachExplorerFocus(doc, win) {
-    if (import_obsidian6.Platform.isMobile) doc.body.classList.add("lg-explorer-on");
     this.registerDomEvent(
       doc,
       "pointerdown",
       (e) => {
         const t = e.target;
         if (!isEl(t) || t.closest(".menu, .modal-container, .notice-container, .tooltip")) return;
-        doc.body.classList.toggle("lg-explorer-on", import_obsidian6.Platform.isMobile && e.pointerType === "touch" || !!t.closest('.workspace-leaf-content[data-type="file-explorer"]'));
+        doc.body.classList.toggle("lg-explorer-on", !!t.closest('.workspace-leaf-content[data-type="file-explorer"]'));
         const sp = t.closest(".workspace-split.mod-sidedock");
         doc.querySelectorAll(".workspace-split.mod-sidedock").forEach((s) => s.classList.toggle("lg-split-on", s === sp));
       },
@@ -2832,62 +2585,6 @@ var eventsMethods = {
       },
       { capture: true, passive: true }
     );
-    if (!import_obsidian6.Platform.isMobile) {
-      let el = null;
-      let timer = 0;
-      let ax = 0;
-      let ay = 0;
-      const off = () => {
-        win.clearTimeout(timer);
-        timer = 0;
-        if (el) el.classList.remove("lg-sb-hover");
-        el = null;
-      };
-      const gutterOf = (e) => {
-        const t = e.target;
-        if (!isEl(t) || t.scrollHeight <= t.clientHeight + 1) return null;
-        const r = t.getBoundingClientRect();
-        return e.clientX > r.left + t.clientLeft + t.clientWidth && e.clientX <= r.right ? t : null;
-      };
-      this.registerDomEvent(
-        doc,
-        "pointermove",
-        (e) => {
-          const t = gutterOf(e);
-          if (t !== el) {
-            off();
-            if (!t) return;
-            el = t;
-          }
-          if (!el || el.classList.contains("lg-sb-hover")) return;
-          if (timer && Math.hypot(e.clientX - ax, e.clientY - ay) <= SB_DWELL_MOVE) return;
-          ax = e.clientX;
-          ay = e.clientY;
-          win.clearTimeout(timer);
-          const target = el;
-          timer = win.setTimeout(() => {
-            timer = 0;
-            if (el === target) target.classList.add("lg-sb-hover");
-          }, SB_DWELL_MS);
-        },
-        { passive: true }
-      );
-      this.registerDomEvent(doc, "pointerdown", (e) => {
-        const t = gutterOf(e);
-        if (t) {
-          if (t !== el) off();
-          el = t;
-          win.clearTimeout(timer);
-          timer = 0;
-          t.classList.add("lg-sb-hover");
-        }
-      }, { capture: true, passive: true });
-      this.registerDomEvent(doc.documentElement, "mouseleave", off);
-      this.register(() => {
-        off();
-        doc.querySelectorAll(".lg-sb-hover").forEach((x) => x.classList.remove("lg-sb-hover"));
-      });
-    }
   },
   // 상태 표시줄 높이를 body 에 알린다
   attachStatusHeight(doc, win) {
@@ -3213,16 +2910,16 @@ var eventsMethods = {
       }
     });
   },
-  // 패널 탭을 누를 때 탭 줄 스크롤 맞추기 (태블릿 서랍 보기 전환 알약도)
+  // 패널 탭을 누를 때 탭 줄 스크롤 맞추기
   attachPanelTabScroll(doc, win) {
     this.registerDomEvent(
       doc,
       "pointerdown",
       (e) => {
         if (e.button !== 0 || !isEl(e.target)) return;
-        const tab = e.target.closest(".mod-left-split .workspace-tab-header, .mod-right-split .workspace-tab-header, .workspace-drawer-tab-options-list > .workspace-tab-header");
+        const tab = e.target.closest(".mod-left-split .workspace-tab-header, .mod-right-split .workspace-tab-header");
         const inner = tab && tab.parentElement;
-        if (!inner || !inner.matches(".workspace-tab-header-container-inner, .workspace-drawer-tab-options-list")) return;
+        if (!inner || !inner.classList.contains("workspace-tab-header-container-inner")) return;
         if (inner.scrollWidth <= inner.clientWidth + 1) return;
         const ir = inner.getBoundingClientRect();
         const tr2 = tab.getBoundingClientRect();
@@ -3337,7 +3034,7 @@ var eventsPressMethods = {
       if (kbAdd) return this.pressKanbanAdd(kbAdd);
       const laneBtn = e.target.closest(".kanban-plugin__lane-input-actions button");
       if (laneBtn) return this.pressPill(laneBtn);
-      if (import_obsidian7.Platform.isMobile && this.pressMobile(e.target, e)) return;
+      if (import_obsidian7.Platform.isMobile && this.pressMobile(e.target)) return;
       const modalX = e.target.closest("body:not(.is-popout-modal) .modal:is(.mod-settings, .mod-community-modal) > :is(.modal-close-button, .modal-header-button)");
       if (modalX) return this.pressPopSelf(modalX);
       if (e.target.closest(".lg-nav-find .search-input-container")) return;
@@ -3362,7 +3059,7 @@ var eventsPressMethods = {
       if (rip) this.pressRipple(rip, e);
       else if (this.tabPlain()) {
         const tab = e.target.closest(":is(.mod-left-split, .mod-right-split) .workspace-tab-header-container .workspace-tab-header");
-        if (tab && !tab.closest(".lg-tab-list") && this.tabPlain(tab)) {
+        if (tab && !tab.closest(".lg-tab-list")) {
           const pill2 = tab.closest(PRESS_PILL);
           const d = (pill2 ? pill2.offsetHeight : tab.offsetHeight) * TAB_RIPPLE_K;
           const from = Math.min(1, Math.max(tab.offsetWidth, tab.offsetHeight) / d);
@@ -3370,17 +3067,35 @@ var eventsPressMethods = {
         }
       }
     };
-    this.pressHolding = false;
-    this.pressHoldItems = [];
+    let holding = false;
+    let held = [];
     let slowed = [];
     let heldPlay = [];
     let holdRaf = 0;
     let holdTimer = 0;
+    let before = /* @__PURE__ */ new WeakSet();
+    const holdSpan = (a) => {
+      if (a.id.startsWith("lg-hold-")) {
+        const v = Number(a.id.slice(8));
+        return Number.isFinite(v) ? [v, v] : null;
+      }
+      return hasOffsets(a, 0.34, 0.46) ? [0.34, 0.46] : hasOffsets(a, 0.2, 0.55) ? [0.2, 0.55] : null;
+    };
+    const heldPeak = /* @__PURE__ */ new WeakMap();
+    const hasOffsets = (a, x, y) => {
+      const ef = a.effect;
+      const k = ef && typeof ef.getKeyframes === "function" ? ef.getKeyframes() : [];
+      return k.some((f) => Math.abs((f.offset ?? -1) - x) < 1e-3) && k.some((f) => Math.abs((f.offset ?? -1) - y) < 1e-3);
+    };
     const holdScan = () => {
-      if (!this.pressHolding) return;
-      for (const { a, span, resume } of this.pressHoldItems) {
-        if (!resume || a.playState !== "running" || heldPlay.includes(a)) continue;
-        if (!a.effect) continue;
+      if (!holding) return;
+      for (const a of doc.getAnimations()) {
+        if (a.playState !== "running" || held.includes(a) || heldPlay.includes(a)) continue;
+        if (before.has(a)) continue;
+        const tgt = a.effect?.target;
+        const menuRip = !!tgt && !!tgt.parentElement?.classList.contains("lg-ripple-menu");
+        const span = menuRip ? [RIPPLE_HOLD, RIPPLE_HOLD] : holdSpan(a);
+        if (!span || !a.effect) continue;
         const prog = () => Number(a.effect.getComputedTiming().progress) || 0;
         const p = prog();
         if (p < span[0]) {
@@ -3400,26 +3115,36 @@ var eventsPressMethods = {
           else hi = mid;
         }
         a.currentTime = hi;
-        heldPlay.push(a);
+        heldPeak.set(a, span[0]);
+        (menuRip ? heldPlay : held).push(a);
       }
       holdRaf = win.requestAnimationFrame(holdScan);
     };
     const holdRelease = () => {
-      this.pressHolding = false;
+      holding = false;
       win.cancelAnimationFrame(holdRaf);
       win.clearTimeout(holdTimer);
-      for (const it of this.pressHoldItems || []) {
-        const out = it.out;
-        if (!out) continue;
-        const grow = it.a;
-        const back = (stay) => {
-          if (!out.target.isConnected || grow.playState === "idle" || grow.playbackRate < 0) return;
-          out.target.animate(out.frames, { duration: out.dur, delay: stay, easing: EASE.press, fill: "backwards", pseudoElement: out.pseudo });
-          win.requestAnimationFrame(() => grow.cancel());
-        };
-        if (grow.playState === "finished") back(0);
-        else grow.addEventListener("finish", () => back(out.stay), { once: true });
+      for (const a of held) {
+        try {
+          const ef = a.effect;
+          const target = ef && ef.target;
+          if (!ef || !target || !target.isConnected) {
+            a.cancel();
+            continue;
+          }
+          const kf = ef.getKeyframes();
+          const at = heldPeak.get(a) ?? 0.34;
+          const peak = kf.find((f) => Math.abs((f.offset ?? -1) - at) < 1e-3);
+          const from = {};
+          if (peak) {
+            for (const [k, v] of Object.entries(peak)) if (!["offset", "computedOffset", "easing", "composite"].includes(k)) from[k] = v;
+          }
+          a.cancel();
+          target.animate([{ ...from, offset: 0 }], { duration: HOLD_RETURN_MS, easing: EASE.press, pseudoElement: ef.pseudoElement || void 0 });
+        } catch {
+        }
       }
+      held = [];
       for (const a of heldPlay) {
         try {
           a.updatePlaybackRate(1);
@@ -3435,12 +3160,12 @@ var eventsPressMethods = {
         }
       }
       slowed = [];
-      this.pressHoldItems = [];
     };
     this.registerDomEvent(doc, "pointerdown", (e) => {
       if (e.button !== 0) return;
       holdRelease();
-      this.pressHolding = true;
+      holding = true;
+      before = new WeakSet(doc.getAnimations());
       holdRaf = win.requestAnimationFrame(holdScan);
       holdTimer = win.setTimeout(holdRelease, 5e3);
     }, { capture: true });
@@ -3455,13 +3180,13 @@ var eventsPressMethods = {
     };
     if (import_obsidian7.Platform.isMobile) {
       this.registerDomEvent(doc, "touchmove", (e) => {
-        if (this.pressHolding && e.touches[0]) followMenu(e.touches[0].clientX, e.touches[0].clientY);
+        if (holding && e.touches[0]) followMenu(e.touches[0].clientX, e.touches[0].clientY);
       }, { capture: true, passive: true });
       this.registerDomEvent(doc, "touchend", holdRelease, { capture: true, passive: true });
       this.registerDomEvent(doc, "touchcancel", holdRelease, { capture: true, passive: true });
     }
     this.registerDomEvent(doc, "pointermove", (e) => {
-      if (!this.pressHolding) return;
+      if (!holding) return;
       followMenu(e.clientX, e.clientY);
     }, { capture: true, passive: true });
     this.registerDomEvent(doc, "pointerup", holdRelease, { capture: true });
@@ -3664,9 +3389,6 @@ var eventsMenusMethods = {
               this.tellMenus(n, "click");
             }
             if (!import_obsidian8.Platform.isPhone) this.setupMenu(n, lastPress);
-            else if (n.matches(".lg-row-menu:not(.mod-sheet)")) this.phoneRowMenu(n, lastPress);
-            else if (n.matches(".lg-row-submenu:not(.mod-sheet)")) this.phoneRowSubmenu(n);
-            else if (n.matches('[role="menu"]:not(.mod-sheet)')) this.phonePop(n);
           } else if (isEl(n) && n.matches(".popover.hover-popover") && !import_obsidian8.Platform.isPhone) {
             const h = this.lastHoverLink;
             if (h && h.el.isConnected && win.performance.now() - h.t < 4e3) this.popArrow(n, h.el);
@@ -3681,7 +3403,7 @@ var eventsMenusMethods = {
             });
           }
         }
-        for (const n of r.removedNodes) if (isMenu(n) && (!import_obsidian8.Platform.isPhone || n.lgReady)) this.closeMenu(n, doc);
+        for (const n of r.removedNodes) if (isMenu(n) && !import_obsidian8.Platform.isPhone) this.closeMenu(n, doc);
       }
       doc.body.classList.toggle("lg-menu-open", !!doc.querySelector("body > .menu:not(.lg-menu-ghost)"));
       if (import_obsidian8.Platform.isPhone) phonePause();
@@ -3736,7 +3458,6 @@ var LENS_CLEAR_K = 2.2;
 var LENS_TG_TALL = 3;
 var shadeSeq = 0;
 var scaleOf = (ow, r) => ow && Math.abs(r.width - ow) >= 1 ? r.width / ow : 1;
-var ROLES = [".workspace-tab-header-inner-icon", ".workspace-tab-header-inner-icon > svg", ".workspace-tab-header-inner-title"];
 var CLONE_BOX = ["display", "flex-direction", "flex-wrap", "align-items", "justify-content", "gap", "padding", "font-size", "font-weight", "line-height", "letter-spacing", "text-align", "white-space"];
 var CLONE_SIZE = ["width", "height", "min-width", "margin", "flex-grow", "flex-shrink", "flex-basis", "align-self", "order"];
 var TAB_LENS_MS = 80;
@@ -3757,26 +3478,6 @@ var MOBILE_TAB_GROW = 1.1;
 var MOBILE_TAB_SQUASH = 0.1;
 var TAB_RESTORE_MS = 300;
 var TAB_REF_RATIO = 1.3;
-var HOLD_IN_MS = 110;
-var HOLD_H = 1.3;
-var HOLD_W = 0.35;
-var HOLD_FOLLOW_MS = 22;
-var GLIDE_MS = 55;
-var GLIDE_SIZE_MS = 38;
-var JELLY_MS = 420;
-var JELLY_DAMP = 0.3;
-var JELLY_REST = 0.65;
-var JELLY_PUSH = 10;
-var GLIDE_SWAP = 0.2;
-var GLIDE_NEAR = 0.7;
-var HOLD_EDGE = 3;
-var DROP_MS = 200;
-var HOLD_STRETCH = 0.16;
-var springTo = (x, v, to, tau, dt) => {
-  const d = x - to, c = (v + d / tau) * dt, e = Math.exp(-dt / tau);
-  return [to + (d + c) * e, (v - c / tau) * e];
-};
-var stretchOf = (v) => HOLD_STRETCH * (1 - Math.exp(-Math.abs(v) * 0.12 / HOLD_STRETCH));
 var tabTravelMs = (dist) => Math.min(220, 130 + dist * 0.6);
 var tabTravelEase = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 var SegmentLens = class {
@@ -3787,20 +3488,6 @@ var SegmentLens = class {
     this.el = null;
     this.raf = null;
     this.cur = null;
-    this.g = 0;
-    this.g0 = 0;
-    this.hold = null;
-    this.dropped = null;
-    this.glide = null;
-    this.near = null;
-    this.shape = null;
-    this.outEl = null;
-    this.outSig = "";
-    this.lensInk = { icon: "", title: "" };
-  }
-  // 렌즈를 띄우지 않는 방식(효과 없음·목록·위젯)
-  off() {
-    return this.plugin.tabPlain(this.header) || !!this.header.closest(".lg-tab-list, .lg-tab-widget");
   }
   ensureEl() {
     if (this.el && this.el.isConnected) return this.el;
@@ -3830,23 +3517,14 @@ var SegmentLens = class {
     return { hr, innerH, ir, tabs };
   }
   moveTo(fromTab, toTab) {
-    if (this.off()) return this.stop();
-    if (this.hold) return;
-    if (this.dropped && this.dropped.to === toTab) return this.inkFrom(toTab);
-    this.dropped = null;
+    if (this.plugin.tabPlain() || this.header.closest(".lg-tab-list")) return this.stop();
     if (!fromTab.getBoundingClientRect().width || !toTab.getBoundingClientRect().width) return;
-    if (this.tall()) {
-      if (toTab.hasClass("is-active")) this.inkFrom(toTab);
-      return this.glideTo(toTab, this.rectOf(fromTab));
-    }
     const from = this.raf && this.cur ? Object.assign({}, this.cur) : this.rectOf(fromTab);
-    this.g0 = this.raf && this.cur ? this.g : 0;
     const to = this.rectOf(toTab);
     const dist = Math.abs(to.cx - from.cx);
     this.from = from;
     this.to = to;
     this.toTab = toTab;
-    if (toTab.hasClass("is-active")) this.inkFrom(toTab);
     this.t0 = performance.now();
     this.dur = tabTravelMs(dist);
     this.ensureEl();
@@ -3856,220 +3534,77 @@ var SegmentLens = class {
     el.style.width = `${to.w}px`;
     el.style.height = `${to.h}px`;
     el.style.removeProperty("border-radius");
-    this.arm();
-  }
-  // 그리기 시작
-  arm() {
     this.rx = parseFloat(getComputedStyle(this.header).getPropertyValue("--lg-pill-rx")) || 0.5;
     this.header.addClass("lg-seg-moving");
     this.refract = this.plugin.refractOn();
     if (!this.refract) this.lensEl.style.removeProperty("--lg-refract");
     if (!this.raf) this.raf = window.requestAnimationFrame((t) => this.step(t));
   }
-  // 고른 탭의 글자색을 렌즈 안 글자색으로 기억한다
-  inkFrom(tab) {
-    const ink = (cls) => {
-      const n = tab.querySelector(cls);
-      return n ? getComputedStyle(n).color : "";
-    };
-    this.lensInk = { icon: ink(".workspace-tab-header-inner-icon"), title: ink(".workspace-tab-header-inner-title") };
-  }
-  // 꾹 누름: 선택 알약이 렌즈로 바뀌며 손가락 자리로 간다. 띄웠으면 true
-  holdStart(tab, x) {
-    if (this.off() || this.inner.childElementCount < 2 || !tab.getBoundingClientRect().width) return false;
-    const from = this.raf && this.cur ? Object.assign({}, this.cur) : this.rectOf(tab);
-    this.g0 = this.raf && this.cur ? this.g : 0;
-    this.inkFrom(tab);
-    this.dropped = null;
-    const now = performance.now();
-    this.hold = { finger: x, cx: from.cx, v: this.glide ? this.glide.v : 0, t0: now, last: now, from, near: tab, tau: GLIDE_MS, free: false };
-    this.glide = null;
-    this.ensureEl();
-    this.header.addClass("lg-seg-held");
-    this.arm();
-    return true;
-  }
-  holdMove(x) {
-    if (!this.hold) return;
-    this.hold.finger = x;
-    this.hold.free = true;
-  }
-  // 손가락에 가장 가까운 탭
-  holdTab() {
-    const h = this.hold;
-    if (!h) return null;
-    const off = (t) => Math.abs(t.tr.left + t.tr.width / 2 - h.finger);
-    const best = this.measure().tabs.reduce((a, t) => !a || off(t) < off(a) ? t : a, null);
-    return best && best.tab;
-  }
-  // 놓음: 지금 자리에서 to 탭의 선택 알약으로 줄어든다
-  // tap: 짧은 누름. 누를 때 출발한 속도 그대로 누른 탭까지 간다 (glideTo)
-  holdEnd(to, tap = false) {
-    const h = this.hold;
-    if (!h) return;
-    this.hold = null;
-    this.header.removeClass("lg-seg-held");
-    if (!to || !to.isConnected) return this.stop();
-    if (this.shape && !tap) this.dropped = { from: this.shape, to, t0: 0 };
-    else {
-      const u = Math.min(1, (performance.now() - h.t0) / HOLD_IN_MS);
-      this.glideTo(to, h.from, h.v, (1 - this.g0) * 6 * u * (1 - u) / HOLD_IN_MS);
-    }
-  }
-  // 휴대폰: 누른 탭으로 한 번에 옮겨 간다. 자리와 크기가 저마다 용수철이라 도중에 멈추는 단계가 없다. 도착하며 찌그러졌다 늘어났다
-  // 복구하는 것도(사용자 요청) 단계가 아니라, 렌즈가 줄어드는 힘에 밀린 용수철의 출렁임으로 이어진다.
-  // 데스크톱의 단계별 움직임(커짐 → 이동 → 찌그러짐 → 늘어남 → 원상복구)을 쓰면, 누르는 순간 출발한 렌즈가 떼는 순간 멈췄다 다시 출발하고
-  // 폭·높이가 줄었다 늘었다 해 툭툭 끊겨 보였다 (사용자 지적)
-  glideTo(to, from, v = 0, kv = 0) {
-    const old = this.glide;
-    if (old) {
-      old.to = to;
-      return;
-    }
-    const at = this.raf && this.cur ? this.cur : from;
-    this.glide = { to, cx: at.cx, cy: at.cy, v, k: this.raf && this.cur ? this.g : 0, kv, q: stretchOf(v), qv: 0, dir: 0, off: 0, last: 0 };
-    this.ensureEl();
-    this.arm();
-  }
-  // 보기 바꾸기를 렌즈가 거의 도착한 때로 미룬다: 내용을 새로 그리느라 화면이 잠깐(휴대폰 측정 25~65ms) 멈추는데,
-  // 떼자마자 바꾸면 렌즈가 가장 빠를 때 걸려 중간에 멈칫했다 (사용자 지적). 옮겨 가는 중이 아니면 바로 한다
-  whenNear(fn) {
-    this.near = fn;
-    if (!this.glide) this.flush();
-  }
-  flush() {
-    const fn = this.near;
-    this.near = null;
-    if (fn) fn();
-  }
-  advanceGlide(now, s) {
-    const m = this.measure();
-    const x = m.tabs.find((t) => t.tab === s.to);
-    if (!x) return this.stop();
-    const dt = s.last ? Math.min(34, Math.max(1, now - s.last)) : 8;
-    s.last = now;
-    const b = x.tr;
-    const cx = b.left - m.hr.left + b.width / 2;
-    [s.cx, s.v] = springTo(s.cx, s.v, cx, GLIDE_MS, dt);
-    const far = Math.min(1, Math.abs(s.cx - cx) / (b.width * GLIDE_NEAR));
-    [s.k, s.kv] = springTo(s.k, s.kv, far * far * (3 - 2 * far), GLIDE_SIZE_MS, dt);
-    s.k = Math.min(1, Math.max(0, s.k));
-    const want = stretchOf(s.v) - JELLY_PUSH * Math.max(0, -s.kv);
-    const wv = 2 * Math.PI / JELLY_MS;
-    const damp = s.k < 0.05 && s.q > 0 && s.qv < 0 ? JELLY_REST : JELLY_DAMP;
-    for (let left = dt; left > 0; left -= 4) {
-      const h = Math.min(4, left);
-      s.qv += (wv * wv * (want - s.q) - 2 * damp * wv * s.qv) * h;
-      s.q += s.qv * h;
-    }
-    if (Math.abs(s.cx - cx) < 0.2 && s.k < 4e-3 && Math.abs(s.q) < 3e-3 && Math.abs(s.qv) < 5e-5) return this.stop();
-    if (Math.abs(s.cx - cx) > 1) s.dir = Math.sign(cx - s.cx);
-    if (this.near && Math.abs(s.cx - cx) < b.width * GLIDE_SWAP) window.setTimeout(() => this.flush());
-    const bw = b.width + b.height * TAB_REF_RATIO * HOLD_W * s.k;
-    s.off += (-s.dir * b.width * s.q * (1 - far) / 2 - s.off) * (1 - Math.exp(-dt / 25));
-    const at = { cx: s.cx + s.off, cy: b.top - m.hr.top + b.height / 2 };
-    const flat = 1 - 0.5 * Math.min(1, s.k * 4);
-    this.paint(m, at, at.cx, at.cy, bw, b.height * (1 + (HOLD_H - 1) * s.k), 1 + s.q, 1 - s.q * flat, s.k);
-  }
-  advanceDrop(now, d) {
-    if (!d.t0) d.t0 = now;
-    const u = (now - d.t0) / DROP_MS;
-    const m = this.measure();
-    const x = m.tabs.find((v) => v.tab === d.to);
-    if (u >= 1 || !x) return this.stop();
-    const k = 1 - Math.pow(1 - u, 3);
-    const lerp = (p, q) => p + (q - p) * k;
-    const f = d.from;
-    const cx = lerp(f.cx, x.tr.left - m.hr.left + x.tr.width / 2);
-    const cy = lerp(f.cy, x.tr.top - m.hr.top + x.tr.height / 2);
-    this.paint(m, { cx, cy }, cx, cy, lerp(f.bw, x.tr.width), lerp(f.bh, x.tr.height), lerp(f.sx, 1), lerp(f.sy, 1), lerp(f.g, 0));
-  }
-  advanceHold(now, h) {
-    const m = this.measure();
-    if (!m.tabs.length) return this.stop();
-    const mid = (t) => t.tr.left - m.hr.left + t.tr.width / 2;
-    const ref = m.tabs[0].tr;
-    const half = (ref.width + ref.height * TAB_REF_RATIO * HOLD_W) / 2;
-    const lo = m.ir.left - m.hr.left + half;
-    const hi = m.ir.right - m.hr.left - half;
-    const x = h.finger - m.hr.left;
-    const rubber2 = (d2) => HOLD_EDGE * (1 - 1 / (1 + d2 * 0.4 / HOLD_EDGE));
-    const want = x < lo ? lo - rubber2(lo - x) : x > hi ? hi + rubber2(x - hi) : x;
-    const dt = Math.min(40, Math.max(1, now - h.last));
-    h.last = now;
-    h.tau += ((h.free ? HOLD_FOLLOW_MS : GLIDE_MS) - h.tau) * (1 - Math.exp(-dt / 60));
-    [h.cx, h.v] = springTo(h.cx, h.v, want, h.tau, dt);
-    const cx = h.cx;
-    const b = m.tabs.reduce((a, t) => Math.abs(mid(t) - cx) < Math.abs(mid(a) - cx) ? t : a).tr;
-    const u = Math.min(1, (now - h.t0) / HOLD_IN_MS);
-    const k = u * u * (3 - 2 * u);
-    const lerp = (p, q) => p + (q - p) * k;
-    const d = stretchOf(h.v);
-    const cy = lerp(h.from.cy, b.top - m.hr.top + b.height / 2);
-    this.paint(m, { cx, cy }, cx, cy, lerp(h.from.w, b.width + b.height * TAB_REF_RATIO * HOLD_W), lerp(h.from.h, b.height * HOLD_H), 1 + d, 1 - d / 2, lerp(Math.max(this.g0, 0.02), 1));
-  }
-  // 휴대폰 서랍의 렌즈: 탭 줄보다 높다
-  tall() {
-    return this.keepH && import_obsidian9.Platform.isPhone;
-  }
-  // 휴대폰에서 꾹 눌러 끄는 중이거나, 놓은 렌즈가 줄어드는 중
-  dragged() {
-    return import_obsidian9.Platform.isPhone && this.keepH && (!!this.hold || !!this.dropped);
-  }
   // 렌즈 크기에 맞는 굴절 필터 (2px 단위로 묶어 지도 수를 줄인다)
   // shade: 렌즈 안 탭 줄 알약 밖(패널 바탕)이 어둡게 비치는 필터 (렌즈마다 따로, Refractor.filterFor 의 shadeTag)
   filterAt(w, h, look = LENS_TAB, shade = false) {
     const q = (v) => Math.max(4, Math.round(v / 2) * 2);
+    if (this.keepH) shade = false;
     if (look === LENS_TAB && !this.keepH) look = LENS_TAB_PC;
     if (shade && !this.shadeTag) this.shadeTag = String(++shadeSeq);
     return this.plugin.refractor.filterFor(q(w), q(h), 42, false, true, this.header.ownerDocument, void 0, void 0, look, void 0, shade ? this.shadeTag : "");
   }
   // 렌즈 안 글자는 탭 줄과 따로 굴절한다 (사용자 요청: 한 굴절로 같이 휘면 가운데 선 방식에서 글자가 옆으로 늘어진다).
-  // 원래 탭 글자(.workspace-tab-header-inner)는 숨겨 렌즈 유리가 탭 줄만 떠 오게 하고(렌즈 밖은 outside 가 그린다),
+  // 원래 탭 글자(.workspace-tab-header-inner)는 렌즈 모양만큼 잘라 숨겨 렌즈 유리가 탭 줄만 떠 오게 하고,
   // 렌즈 자리에 탭 복사본을 렌즈 모양으로 잘라 올려 글자 전용 굴절(LENS_TAB_TEXT)을 건다. 굴절 세기는 렌즈 정도 g 를 따른다
   // 모바일은 글자에 굴절을 걸지 않는다 (사용자 결정): 복사본은 렌즈 위에 그대로 올려 글자가 휘지 않고 또렷하게 보인다.
   // 탭 줄 굴절과 글자 굴절 두 필터가 매 프레임 돌아 보기 전환이 끊겼고, 둘 중 글자 쪽이 더 무거웠다
   // (휴대폰 녹화 측정, 움직이는 동안 프레임 간격 평균: 둘 다 약 19.5ms, 글자 굴절 끔 약 16.8ms, 둘 다 끔 약 15.5ms).
   // 복사본을 아예 빼면 원래 글자가 렌즈(탭 목록 위 층) 아래에 깔려 렌즈 굴절에 같이 휜다
-  // bw·bh: 찌그러뜨리기 전 크기 (끄는 동안의 굴절 지도는 이 크기로 고른다)
-  textLens(x0, y0, vw, vh, g, m, bw, bh) {
+  textLens(x0, y0, vw, vh, g, m) {
     const tabs = m.tabs.map((x) => x.tab);
     if (!this.refract || g <= 0 || !tabs.length) return this.textOff();
     const hr = m.hr;
-    const bend = this.dragged();
+    const r = vh / 2;
     const n = (v2) => v2.toFixed(2);
     const put = (el, k, v2) => {
       if (el.style.getPropertyValue(k) !== v2) el.style.setProperty(k, v2);
     };
+    for (const x of m.tabs) {
+      const ti = x.ti, tr2 = x.tir;
+      if (!ti || !tr2) continue;
+      const L = tr2.left - hr.left, T = tr2.top - hr.top;
+      if (L > x0 + vw || L + tr2.width < x0 || T > y0 + vh || T + tr2.height < y0) {
+        if (ti.style.getPropertyValue("clip-path")) ti.style.removeProperty("clip-path");
+        continue;
+      }
+      const ks = scaleOf(x.tiow, tr2);
+      const ax = (x0 - L) / ks;
+      const ay = (y0 - T) / ks;
+      const w = vw / ks, h = vh / ks, rr = r / ks;
+      put(ti, "clip-path", `path(evenodd, "M-9999 -9999H9999V9999H-9999Z M${n(ax + rr)} ${n(ay)}H${n(ax + w - rr)}A${n(rr)} ${n(rr)} 0 0 1 ${n(ax + w - rr)} ${n(ay + h)}H${n(ax + rr)}A${n(rr)} ${n(rr)} 0 0 1 ${n(ax + rr)} ${n(ay)}Z")`);
+    }
     if (!this.textEl || !this.textEl.isConnected) {
       this.textEl = this.header.createDiv({ cls: ["lg-seg-text", INJECTED] });
       this.textInner = this.textEl.createDiv();
       this.textSig = "";
     }
     const bc = this.header.ownerDocument.body.classList;
-    const sig = tabs.map((t) => t.getAttribute("aria-label") || t.textContent || "").join("") + `|${bc.contains("lg-tab-names") ? 1 : 0}${bc.contains("lg-tab-noicon") ? 1 : 0}${bc.contains("lg-tab-wide") ? 1 : 0}`;
-    this.outside(x0, y0, vw, vh, m, sig);
-    const actSig = `lens ${this.lensInk.icon} ${this.lensInk.title}`;
+    const sig = tabs.map((t) => t.getAttribute("aria-label") || t.textContent || "").join("") + `|${bc.contains("lg-tab-names") ? 1 : 0}${bc.contains("lg-tab-wide") ? 1 : 0}`;
+    const actSig = tabs.map((t) => t.hasClass("is-active") ? "1" : "0").join("");
     const pairs = (tab, c) => {
       const src = [tab, ...Array.from(tab.querySelectorAll("*"))];
       const dst = [c, ...Array.from(c.querySelectorAll("*"))];
       return src.map((s2, i) => [s2, dst[i]]).filter(([, d]) => !!d);
     };
-    const opacityOf = (s2, cs) => s2.matches(".workspace-tab-header-inner") ? "1" : cs.opacity;
     const copyInk = (tab, c) => {
       c.classList.toggle("is-active", tab.hasClass("is-active"));
       c.classList.remove("mobile-tap");
       for (const [s2, d] of pairs(tab, c)) {
         if (s2.closest("svg") && s2.tagName.toLowerCase() !== "svg") continue;
         const cs = getComputedStyle(s2);
-        const ink = s2.closest(".workspace-tab-header-inner-icon") ? this.lensInk.icon : s2.closest(".workspace-tab-header-inner-title") ? this.lensInk.title : "";
-        d.style.color = ink || cs.color;
-        d.style.opacity = opacityOf(s2, cs);
+        d.style.color = cs.color;
+        d.style.opacity = cs.opacity;
       }
     };
     if (sig !== this.textSig) {
       this.textSig = sig;
-      this.textAct = "";
+      this.textAct = actSig;
       this.textInner.empty();
       for (const tab of tabs) {
         const c = tab.cloneNode(true);
@@ -4079,19 +3614,33 @@ var SegmentLens = class {
           if (s2.closest("svg") && s2.tagName.toLowerCase() !== "svg") return;
           const cs = getComputedStyle(s2);
           d.style.color = cs.color;
-          d.style.opacity = opacityOf(s2, cs);
+          d.style.opacity = cs.opacity;
           for (const k of i === 0 ? CLONE_BOX : [...CLONE_BOX, ...CLONE_SIZE]) d.style.setProperty(k, cs.getPropertyValue(k));
         });
         this.textInner.appendChild(c);
       }
-    }
-    if (actSig !== this.textAct) {
+    } else if (actSig !== this.textAct) {
       this.textAct = actSig;
       const cl = Array.from(this.textInner.children);
       tabs.forEach((tab, i) => cl[i] && copyInk(tab, cl[i]));
     }
     const clones = Array.from(this.textInner.children);
-    m.tabs.forEach((x, i) => clones[i] && this.placeClone(clones[i], x, hr));
+    m.tabs.forEach((x, i) => {
+      const c = clones[i];
+      if (!c) return;
+      const tab = x.tab, tr2 = x.tr;
+      put(c, "left", `${(tr2.left - hr.left).toFixed(3)}px`);
+      put(c, "top", `${(tr2.top - hr.top).toFixed(3)}px`);
+      const k = scaleOf(x.ow, tr2);
+      put(c, "width", `${(tr2.width / k).toFixed(3)}px`);
+      put(c, "height", `${(tr2.height / k).toFixed(3)}px`);
+      put(c, "transform", k !== 1 ? `scale(${k.toFixed(4)})` : "");
+      for (const k2 of ["--lg-mx", "--lg-my"]) {
+        const v2 = tab.style.getPropertyValue(k2);
+        if (v2) put(c, k2, v2);
+        else if (c.style.getPropertyValue(k2)) c.style.removeProperty(k2);
+      }
+    });
     const s = this.textEl.style;
     this.textEl.classList.toggle("lg-seg-text-off", false);
     const dpr = this.header.win.devicePixelRatio || 1;
@@ -4100,29 +3649,14 @@ var SegmentLens = class {
     put(this.textEl, "top", `${n(py0)}px`);
     put(this.textEl, "width", `${n(vw)}px`);
     put(this.textEl, "height", `${n(vh)}px`);
-    put(this.textEl, "border-radius", `${n(vh * this.rx)}px / ${n(vh / 2)}px`);
+    put(this.textEl, "border-radius", `${n(vh * this.rx)}px / ${n(r)}px`);
     put(this.textInner, "left", `${(-px0).toFixed(3)}px`);
     put(this.textInner, "top", `${(-py0).toFixed(3)}px`);
-    if (bend) {
-      const kx = vw / bw, ky = vh / bh;
-      put(this.textEl, "left", `${n(x0)}px`);
-      put(this.textEl, "top", `${n(y0)}px`);
-      put(this.textEl, "width", `${n(bw)}px`);
-      put(this.textEl, "height", `${n(bh)}px`);
-      put(this.textEl, "border-radius", `${n(bh * this.rx)}px / ${n(bh / 2)}px`);
-      put(this.textEl, "transform", `scale(${kx.toFixed(4)}, ${ky.toFixed(4)})`);
-      put(this.textInner, "left", "0px");
-      put(this.textInner, "top", "0px");
-      put(this.textInner, "transform", `scale(${(1 / kx).toFixed(4)}, ${(1 / ky).toFixed(4)}) translate(${(-x0).toFixed(3)}px, ${(-y0).toFixed(3)}px)`);
-    } else if (import_obsidian9.Platform.isMobile) {
+    if (import_obsidian9.Platform.isMobile) {
       if (s.filter) s.removeProperty("filter");
-      if (s.transform) {
-        s.removeProperty("transform");
-        this.textInner.style.removeProperty("transform");
-      }
       return;
     }
-    const id = bend ? this.filterAt(bw, bh, LENS_TAB_TEXT) : this.filterAt(vw, vh, LENS_TAB_TEXT);
+    const id = this.filterAt(vw, vh, LENS_TAB_TEXT);
     const f = this.header.ownerDocument.getElementById(id);
     const dm = f && f.querySelector("feDisplacementMap");
     if (dm) {
@@ -4133,100 +3667,13 @@ var SegmentLens = class {
     const v = `url(#${id})`;
     if (s.filter !== v) s.filter = v;
   }
-  // 탭 복사본 하나를 원래 탭 자리에 맞춘다
-  placeClone(c, x, hr) {
-    const put = (el, k2, v) => {
-      if (el.style.getPropertyValue(k2) !== v) el.style.setProperty(k2, v);
-    };
-    const tab = x.tab, tr2 = x.tr;
-    put(c, "left", `${(tr2.left - hr.left).toFixed(3)}px`);
-    put(c, "top", `${(tr2.top - hr.top).toFixed(3)}px`);
-    const k = scaleOf(x.ow, tr2);
-    put(c, "width", `${(tr2.width / k).toFixed(3)}px`);
-    put(c, "height", `${(tr2.height / k).toFixed(3)}px`);
-    put(c, "transform", k !== 1 ? `scale(${k.toFixed(4)})` : "");
-    const ci = x.tir && c.querySelector(":scope > .workspace-tab-header-inner");
-    if (ci) put(ci, "width", `${(x.tir.width / scaleOf(x.tiow, x.tir)).toFixed(3)}px`);
-    for (const v of ["--lg-mx", "--lg-my"]) {
-      const val = tab.style.getPropertyValue(v);
-      if (val) put(c, v, val);
-      else if (c.style.getPropertyValue(v)) c.style.removeProperty(v);
-    }
-  }
-  // 렌즈 유리는 가장자리에서 렌즈 밖 화면을 안으로 끌어와 비춘다. 원래 탭이 뒤에 있으면 고르지 않은 색의 기호가 렌즈 테두리에 비쳤다 (사용자 지적).
-  // 렌즈가 떠 있는 동안 원래 탭은 숨기고(styles.css .lg-seg-out-on), 렌즈 밖에 보이는 부분은 렌즈보다 위 층의 복사본으로 그린다:
-  // 바깥 틀은 탭 줄 알약 모양으로 자르고(스크롤된 탭이 밖으로 나오지 않게), 안쪽 층은 렌즈 자리만 비운다.
-  // 복사본은 탭 이름·글자색이 바뀔 때만 다시 만든다 (매번 만들면 계산된 스타일을 읽느라 첫 프레임이 끊긴다)
-  outside(x0, y0, vw, vh, m, sig) {
-    const n = (v) => v.toFixed(2);
-    const pill2 = (x, y, w, h) => {
-      const ry = h / 2;
-      const rx = Math.min(h * this.rx, w / 2);
-      const arc = (ax, ay) => `A${n(rx)} ${n(ry)} 0 0 1 ${n(ax)} ${n(ay)}`;
-      return `M${n(x + rx)} ${n(y)}H${n(x + w - rx)}${arc(x + w, y + ry)}${arc(x + w - rx, y + h)}H${n(x + rx)}${arc(x, y + ry)}${arc(x + rx, y)}Z`;
-    };
-    if (!this.outEl || !this.outEl.isConnected) {
-      this.outEl = this.header.createDiv({ cls: ["lg-seg-text", "lg-seg-out", INJECTED] });
-      this.outEl.createDiv();
-      this.outSig = "";
-    }
-    const box = this.outEl.firstElementChild;
-    const on = this.header.hasClass("lg-seg-out-on");
-    if (!on) {
-      const plain = m.tabs.find((x) => !x.tab.hasClass("is-active"));
-      const ink = (cls) => {
-        const e = plain && plain.tab.querySelector(cls);
-        return e ? getComputedStyle(e).color : "";
-      };
-      const inks = [ink(".workspace-tab-header-inner-icon"), ink(".workspace-tab-header-inner-title")];
-      const key = `${sig} ${inks.join(" ")}`;
-      if (key !== this.outSig) {
-        this.outSig = key;
-        box.empty();
-        for (const x of m.tabs) {
-          const c = x.tab.cloneNode(true);
-          c.classList.remove("mobile-tap", "is-active");
-          const src = [x.tab, ...Array.from(x.tab.querySelectorAll("*"))];
-          [c, ...Array.from(c.querySelectorAll("*"))].forEach((d, i) => {
-            const s = src[i];
-            if (!s || s.closest("svg") && s.tagName.toLowerCase() !== "svg") return;
-            const cs = getComputedStyle(s);
-            d.style.color = (s.closest(".workspace-tab-header-inner-icon") ? inks[0] : s.closest(".workspace-tab-header-inner-title") ? inks[1] : "") || cs.color;
-            const same = plain && x.tab.hasClass("is-active") && ROLES.find((q) => s.matches(q));
-            const twin = same && plain.tab.querySelector(same);
-            d.style.opacity = twin ? getComputedStyle(twin).opacity : cs.opacity;
-            for (const k of i === 0 ? CLONE_BOX : [...CLONE_BOX, ...CLONE_SIZE]) d.style.setProperty(k, cs.getPropertyValue(k));
-          });
-          box.appendChild(c);
-        }
-      }
-      this.outEl.classList.toggle("lg-seg-text-off", false);
-      this.header.addClass("lg-seg-out-on");
-    }
-    const kids = Array.from(box.children);
-    m.tabs.forEach((x, i) => kids[i] && this.placeClone(kids[i], x, m.hr));
-    const clip = (el, v) => {
-      if (el.style.getPropertyValue("clip-path") !== v) el.style.setProperty("clip-path", v);
-    };
-    clip(this.outEl, `path("${pill2(m.ir.left - m.hr.left, m.ir.top - m.hr.top, m.ir.width, m.ir.height)}")`);
-    clip(box, `path(evenodd, "M-999 -999H9999V9999H-999Z ${pill2(x0, y0, vw, vh)}")`);
-  }
-  outOff() {
-    this.header.removeClass("lg-seg-out-on");
-    if (this.outEl) this.outEl.classList.toggle("lg-seg-text-off", true);
-  }
   textOff() {
-    this.outOff();
+    this.inner.querySelectorAll(":scope > .workspace-tab-header > .workspace-tab-header-inner").forEach((ti) => ti.style.removeProperty("clip-path"));
     if (this.textEl) this.textEl.classList.toggle("lg-seg-text-off", true);
   }
   // 탭 하나가 지나는 렌즈 크기들의 지도를 쉬는 틈에 미리 굽는다. 처음 탭을 바꿀 때 매 프레임 새 지도를 굽느라 끊기던 것 (측정 확인)
   prebake(tab) {
-    if (!this.plugin.refractOn() || !tab || this.plugin.tabPlain(this.header) || this.header.closest(".lg-tab-list, .lg-tab-widget")) return;
-    const wait = (this.plugin.coreStartAt || 0) + STARTUP_QUIET_MS - window.performance.now();
-    if (wait > 0) {
-      window.setTimeout(() => !this.plugin.unloaded && this.prebake(tab), wait);
-      return;
-    }
+    if (!this.plugin.refractOn() || !tab || this.plugin.tabPlain() || this.header.closest(".lg-tab-list")) return;
     const r = tab.getBoundingClientRect();
     const Hc = this.inner.getBoundingClientRect().height || r.height;
     if (!r.width || !r.height) return;
@@ -4240,12 +3687,10 @@ var SegmentLens = class {
     const hGrow = this.keepH ? r.height * MOBILE_TAB_GROW : Hc * TAB_LENS_H2;
     const h2 = !this.keepH && this.plugin.reduceMotion() ? h1 : hGrow;
     const w2 = r.width + hGrow * TAB_REF_RATIO - R + (this.keepH ? MOBILE_TAB_GROW_FWD : TAB_GROW_FWD);
-    const legs = this.tall() ? [[r.width, r.height, r.width + R * HOLD_W, r.height * HOLD_H]] : [[r.width, r.height, w1, h1], [w1, h1, w2, h2], [w2, h2, r.width, r.height]];
+    const legs = [[r.width, r.height, w1, h1], [w1, h1, w2, h2], [w2, h2, r.width, r.height]];
     const sizes = [];
     for (const [w0, h0, wa, ha] of legs) for (let k = 0; k <= 1.0001; k += 0.05) sizes.push([w0 + (wa - w0) * k, h0 + (ha - h0) * k]);
-    const bent = !import_obsidian9.Platform.isMobile || this.tall() ? sizes : [];
-    const texts = bent.map(([w, h]) => [w, h, 1]);
-    const bar = this.tall() ? this.inner.getBoundingClientRect() : null;
+    const texts = import_obsidian9.Platform.isMobile ? [] : sizes.map(([w, h]) => [w, h, 1]);
     const win = this.header.ownerDocument.defaultView || window;
     const ref = this.plugin.refractor;
     const idle = (fn) => win.requestIdleCallback ? win.requestIdleCallback(fn, { timeout: 2e3 }) : win.setTimeout(fn, 50);
@@ -4255,21 +3700,15 @@ var SegmentLens = class {
         const sz = sizes.shift();
         const [w, h, txt] = sz ? [sz[0], sz[1], 0] : texts.shift();
         try {
-          this.filterAt(w, h, txt ? LENS_TAB_TEXT : LENS_TAB, !txt && (!this.keepH || this.tall()));
+          this.filterAt(w, h, txt ? LENS_TAB_TEXT : LENS_TAB, !txt);
         } catch (err) {
           console.error("[glass-shelf] prebake", err);
           return;
         }
       }
       if (sizes.length || texts.length) next();
-      else if (bar) this.shadeWarm(bar);
     });
     next();
-  }
-  // 휴대폰 렌즈 그늘 그림(refract.ts shadePic)을 이 탭 줄 크기로 그려 둔다
-  shadeWarm(bar) {
-    const rx = parseFloat(getComputedStyle(this.header).getPropertyValue("--lg-pill-rx")) || 0.5;
-    this.plugin.refractor.shadePic(bar.width, bar.height, Math.min(bar.width / 2, bar.height * rx));
   }
   // 묶음의 탭을 모두 미리 굽는다 (같은 크기는 한 번). 탭이 늘거나 폭이 바뀌면 다시 불러도 된다
   prebakeAll() {
@@ -4280,11 +3719,6 @@ var SegmentLens = class {
     if (this.raf) window.cancelAnimationFrame(this.raf);
     this.raf = null;
     this.cur = null;
-    if (this.hold) this.header.removeClass("lg-seg-held");
-    this.hold = null;
-    this.dropped = null;
-    this.glide = null;
-    this.shape = null;
     if (this.el) {
       this.el.classList.toggle("lg-seg-on", false);
       this.el.classList.toggle("lg-seg-off", true);
@@ -4292,7 +3726,6 @@ var SegmentLens = class {
     }
     this.header.removeClass("lg-seg-moving");
     this.textOff();
-    this.flush();
   }
   step(now) {
     try {
@@ -4303,9 +3736,6 @@ var SegmentLens = class {
     }
   }
   advance(now) {
-    if (this.hold && this.el && this.el.isConnected) return this.advanceHold(now, this.hold);
-    if (this.dropped && this.el && this.el.isConnected) return this.advanceDrop(now, this.dropped);
-    if (this.glide && this.el && this.el.isConnected) return this.advanceGlide(now, this.glide);
     if (!this.el || !this.el.isConnected || !this.from || !this.to) return this.stop();
     const t = now - this.t0;
     const D = this.dur;
@@ -4325,7 +3755,7 @@ var SegmentLens = class {
     const hGrow = this.keepH ? b.h * MOBILE_TAB_GROW : Hc * TAB_LENS_H2;
     const h2 = !this.keepH && this.plugin.reduceMotion() ? h1 : hGrow;
     const tabsEl = this.header.closest(".workspace-tabs");
-    const small = !this.keepH && !!tabsEl && !this.plugin.tabWideOf(tabsEl) && this.plugin.settings.tabLabel === "icon";
+    const small = !this.keepH && !!tabsEl && !this.plugin.tabWideOf(tabsEl) && !this.plugin.settings.tabNames;
     const f = small ? TAB_SQUASH_SMALL : 1;
     const SQ = (this.keepH ? MOBILE_TAB_SQUASH : TAB_SQUASH) * f;
     const ST = TAB_STRETCH * f;
@@ -4347,7 +3777,7 @@ var SegmentLens = class {
         const k = smooth(t / TAB_LENS_MS);
         bw = lerp(a.w, w1, k);
         bh = lerp(a.h, h1, k);
-        g = lerp(this.g0, 1, k);
+        g = k;
       } else if (t < growFrom) {
         bw = w1;
         bh = h1;
@@ -4393,13 +3823,7 @@ var SegmentLens = class {
     } else {
       return this.stop();
     }
-    this.paint(m, b, cx, cy, bw, bh, sx, sy, g);
-  }
-  // 한 장면을 그리고 다음 장면을 부른다. b: 기준 자리(여기서 cx·cy 까지는 transform 으로 옮긴다)
-  paint(m, b, cx, cy, bw, bh, sx, sy, g) {
     this.cur = { cx, cy, w: bw * sx, h: bh * sy };
-    this.g = g;
-    this.shape = { cx, cy, bw, bh, sx, sy, g };
     const el = this.el;
     el.style.left = `${(b.cx - bw / 2).toFixed(2)}px`;
     el.style.top = `${(b.cy - bh / 2).toFixed(2)}px`;
@@ -4411,14 +3835,13 @@ var SegmentLens = class {
     el.classList.toggle("lg-seg-on", true);
     if (el.style.getPropertyValue("--lg-g") !== g.toFixed(3)) el.style.setProperty("--lg-g", g.toFixed(3));
     if (this.refract && g > 0) {
-      const shade = !this.keepH || this.tall();
-      const id = this.filterAt(bw, bh, LENS_TAB, shade);
+      const id = this.filterAt(bw, bh, LENS_TAB, true);
       const v = `url(#${id})`;
       if (this.lensEl.style.getPropertyValue("--lg-refract") !== v) this.lensEl.style.setProperty("--lg-refract", v);
       const ir = m.ir, x0 = cx - bw * sx / 2 - (ir.left - m.hr.left), y0 = cy - bh * sy / 2 - (ir.top - m.hr.top);
-      if (shade) this.plugin.refractor.shadeAt(this.header.ownerDocument, id, -x0 / sx, -y0 / sy, ir.width / sx, ir.height / sy, ir.height * this.rx / sx, ir);
+      if (!this.keepH) this.plugin.refractor.shadeAt(this.header.ownerDocument, id, -x0 / sx, -y0 / sy, ir.width / sx, ir.height / sy, ir.height * this.rx / sx);
     }
-    this.textLens(cx - bw * sx / 2, cy - bh * sy / 2, bw * sx, bh * sy, g, m, bw, bh);
+    this.textLens(cx - bw * sx / 2, cy - bh * sy / 2, bw * sx, bh * sy, g, m);
     this.raf = window.requestAnimationFrame((tt) => this.step(tt));
   }
 };
@@ -4481,53 +3904,11 @@ var pressMethods = {
       { offset: 0.55, opacity: 0.08 }
     ];
     const g = el.querySelector(":scope > .lg-hover-glass");
-    if (g) return this.holdable(g.animate(frames, opt), [0.2, 0.55]);
-    return this.holdable(el.animate(frames, { ...opt, pseudoElement: "::before" }), [0.2, 0.55]);
-  },
-  // 누름 효과를 알린다. 누르는 중이면(pressHolding) 두 단계로 나눈다(pressSplit): 커지기만 돌려 가장 큰 모습(span, 진행도)에 머물고, 떼면 돌아온다.
-  // resume(메뉴 흰 빛)은 효과가 끝나거나 지워질 때 빛 요소를 지우는 구조라 나누지 않고, 가장 밝은 자리에서 멈췄다 떼면 이어 돈다(events-press 의 holdScan).
-  // 누르고 있지 않으면(짧은 클릭이 이미 끝남 등) 그대로 둔다. 커지기를 만들었으면 그것을 돌려준다
-  holdable(a, span, resume = false) {
-    if (!a || !this.pressHolding) return a;
-    if (resume) {
-      this.pressHoldItems.push({ a, span, resume });
-      return a;
-    }
-    const grow = this.pressSplit(a, span);
-    return grow ? grow : a;
-  },
-  // 두 단계 누름 (사용자 요청: 누르면 커지고 떼기 전까지 그대로): 받은 한 애니메이션을 지우고 '커지기'(처음 ~ 가장 큰 자리 span[0])만 돌려 그 모습에 머문다.
-  // 떼면 '돌아오기'(가장 큰 자리 끝 span[1] ~ 끝)를 돌린다. 커지기는 원래보다 빠르게(PRESS_GROW_K), 커지기가 끝나기 전에 뗐으면(짧은 클릭)
-  // 커지기가 끝나자마자 곧바로 돌아온다 (사용자 요청). 커지기 애니메이션을 돌려준다. 나눌 수 없는 모양이면 null (받은 애니메이션을 그대로 둔다)
-  pressSplit(a, span) {
-    const ef = a.effect;
-    const target = ef && ef.target;
-    if (!ef || !target) return null;
-    const t = ef.getTiming();
-    const dur = typeof t.duration === "number" ? t.duration : 0;
-    if (!dur) return null;
-    const strip = (f) => {
-      const o = {};
-      for (const [k, v] of Object.entries(f)) if (!["offset", "computedOffset", "easing", "composite"].includes(k)) o[k] = v;
-      return o;
-    };
-    const kf = ef.getKeyframes();
-    const at = (x) => kf.find((f) => Math.abs((f.offset ?? -1) - x) < 1e-3);
-    const peak = at(span[0]);
-    if (!peak) return null;
-    const pseudo = ef.pseudoElement || void 0;
-    const inFrames = kf.filter((f) => (f.offset ?? 0) <= span[0] + 1e-3).map((f) => ({ ...strip(f), offset: Math.min(1, (f.offset ?? 0) / span[0]) }));
-    const tail = kf.filter((f) => (f.offset ?? 0) >= span[1] - 1e-3 && (f.offset ?? 0) < 1);
-    const outFrames = [{ ...strip(peak), offset: 0 }, ...tail.slice(1).map((f) => ({ ...strip(f), offset: ((f.offset ?? 0) - span[1]) / (1 - span[1]) }))];
-    const last = kf[kf.length - 1];
-    if (last && (last.offset ?? 0) >= 0.999) outFrames.push({ ...strip(last), offset: 1 });
-    a.cancel();
-    const grow = target.animate(inFrames, { duration: dur * span[0] * PRESS_GROW_K, easing: EASE.settle, fill: "forwards", pseudoElement: pseudo });
-    this.pressHoldItems.push({ a: grow, span, resume: false, out: { target, frames: outFrames, dur: dur * (1 - span[1]), stay: 0, pseudo } });
-    return grow;
+    if (g) return g.animate(frames, opt);
+    return el.animate(frames, { ...opt, pseudoElement: "::before" });
   },
   // 컴팩트 모드(설정)일 때 단독 버튼: 살짝 커졌다 바로 작아지기만 한다, 빛 없음 (사용자 요청. 아니면 흰색으로 크게 커진다).
-  // 누르고 있으면 가장 커진 자리(0.4)에서 멈춘다 (사용자 요청, holdable). pseudo: 유리를 그린 의사 요소 (없으면 요소 자체)
+  // 누르고 있으면 가장 커진 자리(0.4)에서 멈춘다 (사용자 요청, id 의 lg-hold-0.4 로 알아본다). pseudo: 유리를 그린 의사 요소 (없으면 요소 자체)
   clickPop(el, pseudo) {
     const r = el.getBoundingClientRect();
     const k = (1 + Math.min(0.08, 4 / Math.max(r.width, r.height, 1))).toFixed(3);
@@ -4535,7 +3916,8 @@ var pressMethods = {
     const peak = { offset: 0.4 };
     if (pseudo) peak.transform = `scale(${k})`;
     else peak.scale = k;
-    const pop = this.holdable(el.animate([peak], pseudo ? { ...opt, pseudoElement: pseudo } : opt), [0.4, 0.4]);
+    const pop = el.animate([peak], pseudo ? { ...opt, pseudoElement: pseudo } : opt);
+    pop.id = "lg-hold-0.4";
     return [null, pop];
   },
   // 누름 효과가 끝나기 전에 다시 누르면: 하던 효과(누름·꾹 누름에서 돌아오기·호버 유리 옅게)를 지우고 지금 모습을 첫 장면으로 돌려준다.
@@ -4553,22 +3935,19 @@ var pressMethods = {
     own.forEach((a) => a.cancel());
     return from;
   },
-  // k: 가장 클 때 배율 (기본 PRESS_POP_K)
-  pressPop(el, k = PRESS_POP_K) {
+  // k: 가장 클 때 배율 (기본 1.28)
+  pressPop(el, k = 1.28) {
     if (this.pressClick) return this.clickPop(el, "::after");
     try {
       const from = this.pressRestart(el, "::after", [["transform", "transform"], ["backgroundColor", "background-color"]]);
       const hover = this.fadeHover(el, { duration: 500, easing: EASE.press });
-      const pop = this.holdable(
-        el.animate(
-          [
-            ...from ? [from] : [],
-            { offset: 0.34, transform: `scale(${k})`, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG },
-            { offset: 0.46, transform: `scale(${k})`, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG }
-          ],
-          { duration: 500, easing: EASE.press, pseudoElement: "::after" }
-        ),
-        [0.34, 0.46]
+      const pop = el.animate(
+        [
+          ...from ? [from] : [],
+          { offset: 0.34, transform: `scale(${k})`, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG },
+          { offset: 0.46, transform: `scale(${k})`, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG }
+        ],
+        { duration: 500, easing: EASE.press, pseudoElement: "::after" }
       );
       return [hover, pop];
     } catch (err) {
@@ -4577,7 +3956,7 @@ var pressMethods = {
     }
   },
   // pressPop 과 같은 값인데 유리가 요소 자체에 있는 버튼용. 누를 때 작아지는 transform 과 겹치지 않게 scale 속성으로 건다
-  pressPopSelf(el, k = PRESS_POP_K) {
+  pressPopSelf(el, k = 1.28) {
     if (this.pressClick) {
       this.clickPop(el);
       return;
@@ -4585,7 +3964,7 @@ var pressMethods = {
     try {
       this.fadeHover(el, { duration: 500, easing: EASE.press });
       const peak = { scale: String(k), backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG };
-      this.holdable(el.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], { duration: 500, easing: EASE.press }), [0.34, 0.46]);
+      el.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], { duration: 500, easing: EASE.press });
     } catch (err) {
       console.error("[glass-shelf] pop-self", err);
     }
@@ -4628,11 +4007,11 @@ var pressMethods = {
       if (this.pressClick) return;
       if (el.matches(".workspace-tab-header") && el.closest(".lg-tab-list")) return;
       const r = pill2.getBoundingClientRect();
-      const tab = el.matches(".workspace-tab-header") && !this.tabPlain(el);
+      const tab = el.matches(".workspace-tab-header") && !this.tabPlain();
       const group = pill2.matches(PRESS_GROUP);
       const k = 1 + Math.min(0.2, 16 / Math.max(r.width, r.height, 1)) * (tab ? TAB_PRESS_K : group ? GROUP_PRESS_K : 1);
       const opt = { duration: 470, easing: EASE.press };
-      this.holdable(pill2.animate([{ offset: 0.34, scale: k.toFixed(3) }, { offset: 0.46, scale: k.toFixed(3) }], opt), [0.34, 0.46]);
+      pill2.animate([{ offset: 0.34, scale: k.toFixed(3) }, { offset: 0.46, scale: k.toFixed(3) }], opt);
       if (tab) return;
       this.fadeHover(el, opt);
     } catch (err) {
@@ -4649,13 +4028,13 @@ var pressMethods = {
       const r = btn.getBoundingClientRect();
       const k = (1 + Math.min(0.2, 16 / Math.max(r.width, r.height, 1))).toFixed(3);
       const peak = { scale: k, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG };
-      this.holdable(btn.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], { duration: 470, easing: EASE.press }), [0.34, 0.46]);
+      btn.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], { duration: 470, easing: EASE.press });
     } catch (err) {
       console.error("[glass-shelf] press-pill", err);
     }
   },
   // 모바일: 누른 곳이 원형 버튼이면 버튼을, 알약 안 버튼이면 알약을 통째로 키우고 가장 클 때 하얗게 한다. 효과를 걸었으면 true
-  pressMobile(t, e) {
+  pressMobile(t) {
     try {
       let el = t.closest(MOBILE_PRESS_POP);
       if (this.pressClick) {
@@ -4665,7 +4044,7 @@ var pressMethods = {
         }
         if (!el && t.closest(MOBILE_PRESS_BTN)) return true;
       }
-      let k = PRESS_POP_K;
+      let k = 1.28;
       let white = true;
       let dur = 500;
       if (!el) {
@@ -4673,18 +4052,12 @@ var pressMethods = {
         el = btn && btn.closest(MOBILE_PRESS_PILL);
         if (!el && btn) {
           const pill2 = btn.closest(PRESS_PILL);
-          if (pill2 && !pill2.matches(".workspace-tab-header-container-inner")) {
-            this.pressScale(btn);
-            this.pressRipple(btn, e);
-            return true;
-          }
+          if (pill2 && !pill2.matches(".workspace-tab-header-container-inner")) el = pill2;
         }
         if (!el) return false;
-        const still = import_obsidian10.Platform.isPhone && el.matches(".workspace-drawer-tab-options-list");
-        if (still && !this.tabPlain(el)) return true;
         const r = el.getBoundingClientRect();
-        k = still ? 1 : 1 + Math.min(0.2, 16 / Math.max(r.width, r.height, 1));
-        white = !el.matches(".workspace-drawer-tab-options-list") || this.tabPlain(el);
+        k = 1 + Math.min(0.2, 16 / Math.max(r.width, r.height, 1));
+        white = !el.matches(".workspace-drawer-tab-options-list") || this.tabPlain();
         dur = 470;
       }
       if (el.matches(".modal-setting-back-button")) {
@@ -4694,13 +4067,10 @@ var pressMethods = {
       const peak = { scale: k.toFixed(3) };
       if (white) Object.assign(peak, { backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG });
       const from = this.pressRestart(el, void 0, white ? [["scale", "scale"], ["backgroundColor", "background-color"]] : [["scale", "scale"]]);
-      this.holdable(
-        el.animate([...from ? [from] : [], Object.assign({ offset: 0.34 }, peak), Object.assign({ offset: 0.46 }, peak)], {
-          duration: dur,
-          easing: EASE.press
-        }),
-        [0.34, 0.46]
-      );
+      el.animate([...from ? [from] : [], Object.assign({ offset: 0.34 }, peak), Object.assign({ offset: 0.46 }, peak)], {
+        duration: dur,
+        easing: EASE.press
+      });
       return true;
     } catch (err) {
       console.error("[glass-shelf] press-mobile", err);
@@ -4732,7 +4102,7 @@ var pressMethods = {
       const r = el.getBoundingClientRect();
       const k = 1.02;
       const opt = { duration: 470, easing: EASE.press };
-      this.holdable(el.animate([{ offset: 0.34, scale: k.toFixed(3) }, { offset: 0.46, scale: k.toFixed(3) }], opt), [0.34, 0.46]);
+      el.animate([{ offset: 0.34, scale: k.toFixed(3) }, { offset: 0.46, scale: k.toFixed(3) }], opt);
       el.lgPress = { t: performance.now(), k, opt };
       this.pressRipple(el, e, r.height * 4.5, "lg-ripple-field");
     } catch (err) {
@@ -4773,7 +4143,6 @@ var pressMethods = {
       { offset: 1, transform: "translate(-50%, -50%) scale(1)", opacity: 0 }
     ];
     const anim = dot.animate(frames, { duration: 640, easing: EASE.burst });
-    if (cls && cls.split(" ").includes("lg-ripple-menu")) this.holdable(anim, [RIPPLE_HOLD, RIPPLE_HOLD], true);
     const win = doc.defaultView || window;
     const keep = new win.MutationObserver(() => {
       if (!wrap.isConnected) el.prepend(wrap);
@@ -5029,16 +4398,6 @@ var pressMethods = {
   refractOn() {
     return !!this.settings.refraction && CAN_REFRACT;
   },
-  // 새로 만든 유리 요소에 굴절을 바로 건다 (새로 맞추기 refresh 를 기다리지 않는다). 위젯 카드를 넘기는 동안은 새로 맞추기를 끝난 뒤로 미뤄,
-  // 그사이 새 보기의 버튼이 굴절 없이 나타났다가 넘기기가 끝나야 붙었다 (사용자 지적). 같은 크기 지도는 이미 있어 바로 걸린다
-  refractNow(el) {
-    if (!this.refractOn()) return;
-    for (const [sel, strength] of import_obsidian10.Platform.isMobile ? REFRACT_TARGETS.concat(REFRACT_TARGETS_MOBILE) : REFRACT_TARGETS) {
-      if (!el.matches(sel)) continue;
-      this.refractor.attach(el, strength, false);
-      return;
-    }
-  },
   // 창 제어 알약(작게 모드): 크기가 바뀐 뒤에 굴절을 다시 구우면 커지는 동안 굴절이 없다가 다 커진 뒤에 생긴다.
   // 그래서 큰 크기·작은 크기 두 지도를 정해진 크기로 걸어 두고, 커서가 들어오는 순간 큰 지도로, 다 줄어든 뒤 작은 지도로 바꾼다.
   // 크기는 테마 변수(--lg-wc-w, --lg-pill-h, --lg-wc-k)를 임시 요소로 재서 얻는다
@@ -5218,7 +4577,6 @@ var kanbanMethods = {
     let on = !!(row && btn && btn.classList.contains("is-active") && row.style.display !== "none");
     const bar = btn && btn.closest(".bases-toolbar");
     const item = btn && btn.parentElement;
-    if (on && bar && !laidOut(bar)) return;
     if (on && bar && item) {
       const gap = parseFloat(getComputedStyle(bar).columnGap) || 0;
       const others = els(bar.children).filter((x) => x !== item && x.instanceOf(HTMLElement) && x.offsetWidth > 0);
@@ -5272,15 +4630,12 @@ var kanbanMethods = {
       this.fadeHover(btn, { duration: 600, easing: EASE.press });
       const bw = btn.offsetWidth;
       const k = (1 + Math.min(0.1, 8 / Math.max(bw, h, 1))).toFixed(3);
-      this.holdable(
-        btn.animate(
-          [
-            { offset: 0.34, scale: k },
-            { offset: 0.46, scale: k }
-          ],
-          { duration: 600, easing: EASE.press }
-        ),
-        [0.34, 0.46]
+      btn.animate(
+        [
+          { offset: 0.34, scale: k },
+          { offset: 0.46, scale: k }
+        ],
+        { duration: 600, easing: EASE.press }
       );
       const wrap = newEl(doc, "span");
       wrap.className = "lg-ripple";
@@ -5431,14 +4786,14 @@ var kanbanMethods = {
       const peak = { scale: k, backgroundColor: PRESS_WHITE, backgroundImage: PRESS_IMG };
       const accent = win.getComputedStyle(btn).backgroundColor;
       const t0 = win.performance.now();
-      this.holdable(btn.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], opt), [0.34, 0.46]);
+      btn.animate([{ offset: 0.34, ...peak }, { offset: 0.46, ...peak }], opt);
       const lane = btn.closest(".kanban-plugin__lane");
       if (!lane) return;
       const obs = new win.MutationObserver(() => {
         const box = lane.querySelector(".kanban-plugin__item-form .kanban-plugin__item-input-wrapper");
         if (!box) return;
         obs.disconnect();
-        const a = this.holdable(box.animate([{ offset: 0, backgroundColor: accent, backgroundImage: "none" }, { offset: 0.34, ...peak }, { offset: 0.46, ...peak }], opt), [0.34, 0.46]);
+        const a = box.animate([{ offset: 0, backgroundColor: accent, backgroundImage: "none" }, { offset: 0.34, ...peak }, { offset: 0.46, ...peak }], opt);
         a.currentTime = Math.min(win.performance.now() - t0, opt.duration);
       });
       obs.observe(lane, { childList: true, subtree: true });
@@ -5458,8 +4813,7 @@ function itemTop(el, menu) {
 }
 var ARROW_H = 11;
 var ARROW_W = 10;
-var HI_REACH = 0.85;
-var HI_STOPS = [0, 0.25, 0.65, 1];
+var HI_REACH = 0.6;
 var ARROW_R = 5.5;
 function arrowBaseT(yb) {
   return ARROW_R / Math.tan((Math.PI - Math.atan(yb / ARROW_W)) / 2);
@@ -5587,7 +4941,7 @@ var menusMethods = {
         const list = target && target.closest(".mod-root .workspace-tab-header-tab-list");
         const tabMenu = target && target.closest(".lg-tab-menu");
         const pathMenu = target && target.closest(".lg-path-menu");
-        if (list) this.placeUnderTabBar(menu, list, list.closest(".lg-tab-tools") || list);
+        if (list) this.placeUnderTabBar(menu, list, null);
         else if (pathMenu) this.placeUnderTabBar(menu, pathMenu, pathMenu.closest(".lg-path-pill"), true);
         else if (tabMenu) this.placeUnderTabBar(menu, tabMenu, tabMenu.closest(".workspace-tab-header"));
         const rib = target && target.closest(".lg-rib-menu");
@@ -5632,7 +4986,6 @@ var menusMethods = {
         if (!import_obsidian11.Platform.isPhone) this.layerStill(menu);
         menu.lgReady = true;
         if (!this.reduceMotion()) this.followHover(menu);
-        if (!import_obsidian11.Platform.isMobile) this.softMouse(menu);
       }
     };
     win.requestAnimationFrame(() => run(0));
@@ -5640,20 +4993,21 @@ var menusMethods = {
   // 하위 메뉴를 부모 메뉴의 고른 항목 끝에 닿게 옮긴다. 오른쪽으로 열렸으면 왼쪽으로, 왼쪽으로 열렸으면 오른쪽으로
   tuckSubmenu(menu) {
     const doc = menu.ownerDocument;
+    const r = menu.getBoundingClientRect();
     const parents = els(doc.querySelectorAll(".menu")).filter((m) => m !== menu && !m.classList.contains("lg-menu-ghost"));
     const parent = parents[parents.length - 1];
     if (!parent) return;
     const pr = parent.getBoundingClientRect();
     const item = parent.querySelector(".menu-item.selected") || parent.querySelector(".menu-item.has-submenu:hover");
     if (!item) return;
-    const hl = parent.querySelector(".lg-menu-hl");
-    const ir = (hl && hl.offsetWidth ? hl : item).getBoundingClientRect();
-    const styleLeft = parseFloat(menu.style.left);
-    const left = Number.isFinite(styleLeft) ? styleLeft : menu.offsetLeft;
-    const width = menu.offsetWidth;
-    const toRight = left + width / 2 >= pr.left + pr.width / 2;
-    const dx = toRight ? ir.right - left : ir.left - (left + width);
-    if (Math.abs(dx) >= 0.5) menu.style.left = `${(left + dx).toFixed(1)}px`;
+    const ir = item.getBoundingClientRect();
+    let dx = 0;
+    if (r.left >= pr.right - 4) dx = ir.right - r.left;
+    else if (r.right <= pr.left + 4) dx = ir.left - r.right;
+    if (Math.abs(dx) >= 0.5) {
+      const left = parseFloat(menu.style.left);
+      menu.style.left = `${((Number.isFinite(left) ? left : menu.offsetLeft) + dx).toFixed(1)}px`;
+    }
     const items = menu.querySelectorAll(".menu-item");
     if (!items.length) return false;
     const top = parseFloat(menu.style.top);
@@ -5698,7 +5052,6 @@ var menusMethods = {
       placeSugg(pop, cx - w / 2, cy - host.offsetHeight / 2 + input.offsetTop + input.offsetHeight, w);
       host.style.setProperty("--lg-sugg-h", `${pop.offsetHeight}px`);
     };
-    host.lgSuggPlace = place;
     const ro = new win.ResizeObserver(place);
     ro.observe(pop);
     const moved = new win.MutationObserver(place);
@@ -5709,7 +5062,7 @@ var menusMethods = {
     if (p && since < p.opt.duration) {
       const oy = host.offsetHeight / 2 - (input.offsetTop + input.offsetHeight);
       pop.style.transformOrigin = `${(host.offsetWidth / 2).toFixed(1)}px ${oy.toFixed(1)}px`;
-      const a = this.holdable(pop.animate([{ offset: 0.34, scale: p.k.toFixed(3) }, { offset: 0.46, scale: p.k.toFixed(3) }], p.opt), [0.34, 0.46]);
+      const a = pop.animate([{ offset: 0.34, scale: p.k.toFixed(3) }, { offset: 0.46, scale: p.k.toFixed(3) }], p.opt);
       a.currentTime = since;
     }
     const done = new win.MutationObserver(() => {
@@ -5719,7 +5072,6 @@ var menusMethods = {
       moved.disconnect();
       host.style.removeProperty("--lg-sugg-h");
       host.classList.remove("lg-sugg-host");
-      if (host.lgSuggPlace === place) host.lgSuggPlace = null;
       this.releasePop(pop);
     });
     done.observe(doc.body, { childList: true });
@@ -5877,16 +5229,14 @@ var menusMethods = {
       menu.classList.remove("lg-menu-morph");
       return;
     }
-    const more = src.matches(PHONE_MORE);
-    if (more) menu.style.maxHeight = `${b.bottom - Math.max(8, parseFloat(win.getComputedStyle(menu.ownerDocument.body).getPropertyValue("--safe-area-inset-top")) || 0)}px`;
     const W = Math.max(menu.offsetWidth, b.width);
     const H = Math.max(menu.offsetHeight, b.height);
     menu.style.width = `${W}px`;
     menu.style.removeProperty("min-width");
     menu.classList.add("lg-morph-w");
     const downFirst = src.matches(".mod-community-modal .community-modal-search > .clickable-icon");
-    const top = more ? b.bottom - H : drop ? up ? b.bottom - H : b.top : downFirst ? b.top + H <= win.innerHeight - 8 ? b.top : Math.max(8, b.bottom - H) : b.bottom - H >= 8 ? b.bottom - H : b.top;
-    const left = more ? Math.max(8, this.moreRight(src) - W) : drop ? Math.max(8, b.right - W) : src.matches(PHONE_VAULT) ? 16 : src.matches(".workspace-drawer-vault-switcher") ? Math.max(16, b.left) : b.left;
+    const top = drop ? up ? b.bottom - H : b.top : downFirst ? b.top + H <= win.innerHeight - 8 ? b.top : Math.max(8, b.bottom - H) : b.bottom - H >= 8 ? b.bottom - H : b.top;
+    const left = drop ? Math.max(8, b.right - W) : src.matches(".workspace-drawer-vault-switcher") ? Math.max(16, b.left) : b.left;
     const anchor = drop ? "right" : "left";
     menu.style.left = `${left}px`;
     menu.style.top = `${top}px`;
@@ -5899,7 +5249,7 @@ var menusMethods = {
     const dot = drop ? this.dotAt(bx, by, b.height) : this.dotAt(bx + ux * MORPH_DASH, by + uy * MORPH_DASH, b.height);
     menu.lgSrc = src;
     menu.lgMorph = { ux, uy, dot, anchor };
-    if (!drop && !src.matches(PHONE_VAULT)) {
+    if (!drop) {
       if (src.lgHide) src.lgHide.cancel();
       src.lgHide = this.dashOut(src, ux, uy);
     }
@@ -5910,10 +5260,6 @@ var menusMethods = {
       const pr = picked.getBoundingClientRect();
       const ir = inner.getBoundingClientRect();
       inner.scrollTop += pr.top - ir.top - (inner.clientHeight - pr.height) / 2;
-    }
-    if (import_obsidian11.Platform.isPhone) {
-      this.scaleBox(menu, inner, dot, full, true);
-      return;
     }
     if (inner) this.pinSize(inner);
     const grow = this.growBox(menu, inner ? [{ el: inner, anchor: "left", layout: true }] : [], dot, full, 90);
@@ -5946,7 +5292,6 @@ var menusMethods = {
     const stroke = svg.querySelector(".lg-arrow-stroke");
     if (!fill || !stroke) return 0;
     let lastAx = 0;
-    let lastTo = "";
     const sync = () => {
       if (!menu.isConnected) {
         if (menu.lgArrowRo) menu.lgArrowRo.disconnect();
@@ -5957,7 +5302,7 @@ var menusMethods = {
       }
       const cs = win.getComputedStyle(menu);
       const W = parseFloat(cs.width) || menu.offsetWidth;
-      const fixed = cs.position === "fixed" || cs.position === "absolute" && menu.parentElement === menu.ownerDocument.body;
+      const fixed = cs.position === "fixed";
       const mrect = menu.getBoundingClientRect();
       let left = fixed ? parseFloat(cs.left) : mrect.left;
       if (!Number.isFinite(left)) left = mrect.left;
@@ -5969,15 +5314,6 @@ var menusMethods = {
       const Hb = parseFloat(cs.height) || menu.offsetHeight;
       const half = ARROW_W + ARROW_R;
       const lo = R + half;
-      if (b && W > lo * 2 && menu.classList.contains("hover-popover") && menu.parentElement === menu.ownerDocument.body) {
-        const want = b.left + b.width / 2 - left;
-        const shift = want < lo ? want - lo : want > W - lo ? want - (W - lo) : 0;
-        const nl = Math.max(4, Math.min(win.innerWidth - W - 4, left + shift));
-        if (Math.abs(nl - left) > 0.5) {
-          menu.style.left = `${nl.toFixed(2)}px`;
-          left = nl;
-        }
-      }
       const ax = W > lo * 2 ? Math.max(lo, Math.min(W - lo, b ? b.left + b.width / 2 - left : W / 2)) : W / 2;
       const down = !!b && top + Hb / 2 < b.top + b.height / 2;
       if (menu.classList.contains("lg-arrow-down") !== down) menu.classList.toggle("lg-arrow-down", down);
@@ -6009,13 +5345,6 @@ var menusMethods = {
       menu.lgArrowAt = { ax, down };
       this.menuHi(menu);
       lastAx = ax;
-      if (menu.classList.contains("lg-menu-arrow")) {
-        const to = `${ax.toFixed(1)}px ${down ? `calc(100% + ${ARROW_H}px)` : `-${ARROW_H}px`}`;
-        if (lastTo !== to) {
-          menu.style.transformOrigin = to;
-          lastTo = to;
-        }
-      }
       const gap = ARROW_W + arrowBaseT(ARROW_H + lw / 2);
       const gl = `${(ax - gap).toFixed(2)}px`;
       const gr = `${(ax + gap).toFixed(2)}px`;
@@ -6052,7 +5381,7 @@ var menusMethods = {
       const defs = hi.createSvg("defs");
       for (const [k, c] of [["t", "--lg-hi-t-c"], ["b", "--lg-hi-b-c"]]) {
         const g = defs.createSvg("linearGradient", { cls: `lg-hi-g${k}`, attr: { id: `${gid}-${k}`, gradientUnits: "userSpaceOnUse", y1: "0", y2: "0" } });
-        for (let i = 0; i < HI_STOPS.length * 2; i++) g.createSvg("stop", { attr: { style: `stop-color: var(${c})` } });
+        for (let i = 0; i < 4; i++) g.createSvg("stop", { attr: { style: `stop-color: var(${c})` } });
       }
       hi.createSvg("path", { cls: "lg-hi-top", attr: { fill: "none", stroke: `url(#${gid}-t)`, "stroke-width": "1" } });
       hi.createSvg("path", { cls: "lg-hi-bot", attr: { fill: "none", stroke: `url(#${gid}-b)`, "stroke-width": "1" } });
@@ -6125,16 +5454,13 @@ var menusMethods = {
     bot.setAttribute("d", line(!!at && at.down));
     bot.setAttribute("transform", `matrix(1 0 0 -1 0 ${f(Hb + M * 2)})`);
     const xe = pt(p0)[0];
-    const xd = Math.min(W / 2, Math.max(40, W * 0.2));
-    const n0 = HI_STOPS.length;
+    const xm = pt((p0 + Math.PI / 2) / 2)[0];
     grads.forEach((grad) => {
       grad.setAttribute("x1", "0");
       grad.setAttribute("x2", f(W));
       grad.querySelectorAll("stop").forEach((st, i) => {
-        const k = i < n0 ? i : n0 * 2 - 1 - i;
-        const at0 = (xe + (xd - xe) * k / (n0 - 1)) / W;
-        st.setAttribute("offset", String(i < n0 ? at0 : 1 - at0));
-        st.setAttribute("stop-opacity", String(HI_STOPS[k]));
+        st.setAttribute("offset", String([xe / W, xm / W, 1 - xm / W, 1 - xe / W][i]));
+        st.setAttribute("stop-opacity", i === 0 || i === 3 ? "0" : "1");
       });
     });
   },
@@ -6183,54 +5509,11 @@ var menusMethods = {
     cards.classList.add("lg-canvas-cards");
     ctl.appendChild(cards);
   },
-  // 휴대폰 서랍 맨 아래 줄에서 보이는 버튼들의 오른쪽 끝 (··· 옆의 설정·동기화 버튼)
-  moreRight(btn) {
-    const drawer = btn.closest(".workspace-drawer");
-    const icons = drawer ? els(drawer.querySelectorAll(".workspace-drawer-header .workspace-drawer-header-icon")) : [];
-    return Math.max(btn.getBoundingClientRect().right, ...icons.map((i) => i.getBoundingClientRect()).filter((r) => r.width > 0).map((r) => r.right));
-  },
-  // 휴대폰에서 시트가 아니라 그 자리에 뜨는 목록 메뉴 (Obsidian 1.16.2 가 select 를 이렇게 연다. 서랍의 보관함 이름).
-  // 보관함 이름은 데스크톱 보관함 버튼과 같은 점에서 메뉴가 펼쳐져 이름 자리를 덮는다. 이름은 글자라 움직이지 않는다 (사용자 요청)
-  phonePop(menu) {
-    const doc = menu.ownerDocument;
-    const src = menu.matches(".lg-more-menu") ? doc.querySelector(`${PHONE_MORE}.has-active-menu`) : doc.querySelector("select.has-active-menu");
-    if (!src) return;
-    this.phoneSubs(menu);
-    menu.classList.add("lg-menu-morph");
-    menu.style.removeProperty("max-height");
-    if (src.instanceOf(HTMLSelectElement)) src.lgPickIdx = src.selectedIndex;
-    const name = src.closest(PHONE_VAULT);
-    if (name) menu.setCssStyles({ minWidth: "250px" });
-    const shield = createDiv({ cls: [INJECTED, "lg-sub-shield"] });
-    shield.addEventListener("mousedown", (e) => e.stopPropagation());
-    shield.addEventListener("click", (e) => {
-      e.stopPropagation();
-      this.tellMenus(doc.body, "click");
-    });
-    doc.body.insertBefore(shield, menu);
-    menu.lgLift = () => {
-      menu.lgLift = null;
-      shield.remove();
-    };
-    try {
-      this.morphMenu(menu, name || src);
-    } catch (err) {
-      console.error("[glass-shelf] menu", err);
-    } finally {
-      menu.classList.add("lg-menu-ready");
-      this.menuHi(menu);
-      this.layerStill(menu);
-      menu.lgReady = true;
-    }
-  },
   // 메뉴가 닫히면(Obsidian 이 떼어 낸 직후, 그리기 전) 똑같은 사본을 띄워 사라지는 모습을 그린다.
   // 보통 메뉴는 커졌던 기준점으로 줄며 흐려지고, 보관함 메뉴는 중간 지점으로 줄어든 뒤
   // 버튼이 거기서 나타나 메뉴 반대쪽으로 관성으로 지나쳤다가 제자리로 온다
   closeMenu(menu, doc) {
     if (menu.lgSnap) return;
-    const lift = menu.lgLift;
-    const rides = !!lift && menu.matches(".lg-row-menu") && menu.lgReady && !menu.lgReplaced;
-    if (lift && !rides) lift();
     if (menu.lgRow && !menu.lgReplaced) menu.lgRow.classList.remove("lg-row-focus");
     if (!menu.lgReady || menu.lgReplaced) return;
     try {
@@ -6248,19 +5531,14 @@ var menusMethods = {
         const full = { left: r.left, top: r.top, width: r.width, height: r.height, radius: mr };
         const drop = src.matches("select");
         const inner = ghost.querySelector(".menu-scroll");
-        if (import_obsidian11.Platform.isPhone) this.scaleBox(ghost, inner, dot, full, false).onfinish = () => ghost.remove();
-        else {
-          if (inner) this.pinSize(inner);
-          if (inner) inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 60, easing: "ease-in", fill: "forwards" });
-          this.shrinkBox(ghost, inner && !drop ? [{ el: inner, anchor: anchor || "left", layout: true }] : [], full, dot).onfinish = () => ghost.remove();
-        }
+        if (inner) this.pinSize(inner);
+        if (inner) inner.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 60, easing: "ease-in", fill: "forwards" });
+        this.shrinkBox(ghost, inner && !drop ? [{ el: inner, anchor: anchor || "left", layout: true }] : [], full, dot).onfinish = () => ghost.remove();
         if (src.lgHide) {
           src.lgHide.cancel();
           src.lgHide = null;
         }
-        if (!drop && !src.matches(PHONE_VAULT)) this.dashBack(src, ux, uy, 110);
-      } else if (rides && lift) {
-        lift(ghost);
+        if (!drop) this.dashBack(src, ux, uy, 110);
       } else {
         let top = menu;
         while (top.lgParent && !top.lgParent.isConnected) top = top.lgParent;
@@ -6312,7 +5590,7 @@ var menusMethods = {
     if (this.menuButtons && this.menuButtons.has(label)) return true;
     const svg = b.querySelector("svg");
     const icon = svg ? strs(svg.classList).join(" ") : "";
-    return /정렬|sort/i.test(label) || /lucide-(sort|arrow-up-narrow|arrow-down-narrow|arrow-up-down|ellipsis|more-horizontal)/.test(icon);
+    return /정렬|sort/i.test(label) || /lucide-(sort|arrow-up-narrow|arrow-down-narrow|arrow-up-down)/.test(icon);
   },
   // 메뉴 항목 목록 읽기: 제목·기호·체크·비활성·구분선
   readMenu(m) {
@@ -6368,22 +5646,10 @@ var menusMethods = {
       }, 40);
     });
   },
-  // 검색 탭의 추가 옵션 버튼 (Obsidian 1.16.2 부터): 원래 버튼은 테마가 숨겨 자리가 없어, 대신 누르면 메뉴가 화면 왼쪽 위에 열린다.
-  // 보기의 추가 옵션 메뉴를 보이는 버튼(anchor) 기준으로 연다. 이 버튼이 아니거나 옛 버전이면 false
-  openViewMore(b, anchor) {
-    if (!b.matches(".search-row > .clickable-icon") || !b.querySelector(".lucide-ellipsis, .lucide-more-horizontal")) return false;
-    const leaves = [];
-    this.app.workspace.iterateAllLeaves((l) => void leaves.push(l));
-    const found = leaves.find((l) => l.view.containerEl.contains(b));
-    if (!found || typeof found.onOpenMoreOptionsMenu !== "function") return false;
-    found.onOpenMoreOptionsMenu(anchor);
-    return true;
-  },
   // 원래 버튼을 대신 눌러 준다. 원래 버튼이 여는 메뉴(정렬 등)는 anchor 아래(drop 만큼 띄워)에 뜬다.
   // Obsidian 메뉴는 부모로 정한 버튼이 화면에 없으면(0.5초마다 확인) 스스로 닫힌다. 버튼 줄은 숨겨 두었으므로
   // 메뉴가 떠 있는 동안 버튼 줄을 보이지 않게 자리만 잡아 둔다(.lg-nav-proxy). 메뉴가 닫히면(has-active-menu 해제) 푼다
   clickOriginal(b, anchor, drop = MENU_DROP) {
-    if (this.openViewMore(b, anchor)) return;
     const r = anchor.getBoundingClientRect();
     const head = b.closest(".nav-header");
     window.setTimeout(() => {
@@ -6404,12 +5670,6 @@ var menusMethods = {
 };
 
 // src/morph.ts
-var easeAt = (easing, t) => {
-  const e = new KeyframeEffect(null, null, { duration: 1e3, easing, fill: "both" });
-  new Animation(e).currentTime = t * 1e3;
-  return e.getComputedTiming().progress ?? t;
-};
-var SCALE_MIN = 0.35;
 var morphMethods = {
   // 창이 작은 동안 안의 내용이 따라 줄지 않게 크기를 잠시 고정한다
   pinSize(el) {
@@ -6497,44 +5757,6 @@ var morphMethods = {
       full,
       opt
     );
-  },
-  // 휴대폰용 growBox·shrinkBox: 창 크기가 바뀌는 모습은 같지만 left·width 대신 확대(transform)로 창을 키우고,
-  // 안의 목록에는 순간마다 정확히 반대 배율을 걸어 글자가 제 크기로 제자리에 있게 한다 (사용자 요청: 창 크기가 바뀌는 게 드롭다운의 핵심).
-  // 크기를 바꾸면 메인 스레드가 매 프레임 배치·그리기를 다시 해 120Hz 화면을 못 따라갔다 (사용자 지적: 렉. 휴대폰 녹화 측정,
-  // 펼치는 동안 프레임 간격 평균 약 12ms). 유리판만 따로 떼어 크기를 바꾸거나 clip-path 로 가려도 같았다. 확대는 합성기 혼자 그린다.
-  // 작은 창일 때 모서리도 배율만큼 작아진다. 곡률을 반대로 키워 맞추면 창을 매번 다시 그려 평균 20ms 로 더 느려져 두었다
-  scaleBox(el, inner, dot, full, open) {
-    const over = 1.02;
-    const p = open ? (t) => t < 0.42 ? over * easeAt(EASE.burst, t / 0.42) : over + (1 - over) * easeAt(EASE.ret, (t - 0.42) / 0.58) : (t) => 1 - easeAt(EASE.exit, t);
-    const opt = open ? { duration: 300, delay: 90, easing: "linear", fill: "backwards" } : { duration: 150, easing: "linear", fill: "forwards" };
-    const N = Math.round(opt.duration / 7.5);
-    const win = [];
-    const list = [];
-    for (let i = 0; i <= N; i++) {
-      const k = p(i / N);
-      const x = (dot.left - full.left) * (1 - k);
-      const y = (dot.top - full.top) * (1 - k);
-      const sx = (dot.width + (full.width - dot.width) * k) / full.width;
-      const sy = (dot.height + (full.height - dot.height) * k) / full.height;
-      win.push({ transform: `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) scale(${sx.toFixed(4)}, ${sy.toFixed(4)})` });
-      const cx = Math.max(sx, SCALE_MIN);
-      const cy = Math.max(sy, SCALE_MIN);
-      list.push({ transform: `scale(${(1 / cx).toFixed(4)}, ${(1 / cy).toFixed(4)}) translate(${(-x).toFixed(2)}px, ${(-y).toFixed(2)}px)` });
-    }
-    el.classList.add("lg-win");
-    el.setCssStyles({ transformOrigin: "0 0" });
-    if (inner) {
-      inner.setCssStyles({ transformOrigin: `${-inner.offsetLeft - el.clientLeft}px ${-inner.offsetTop - el.clientTop}px` });
-      inner.animate(list, opt);
-      inner.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], open ? { duration: 100, delay: 105, easing: "ease-out", fill: "backwards" } : { duration: 80, easing: "ease-in", fill: "forwards" });
-    }
-    el.animate(open ? [{ opacity: 0 }, { offset: 0.2, opacity: 1 }, { opacity: 1 }] : [{ opacity: 1 }, { offset: 0.7, opacity: 1 }, { opacity: 0 }], opt);
-    const anim = el.animate(win, opt);
-    if (open) anim.onfinish = anim.oncancel = () => {
-      el.classList.remove("lg-win");
-      if (inner) inner.style.removeProperty("transform-origin");
-    };
-    return anim;
   },
   // 창(full)이 작은 원(dot)으로 줄며 사라진다 (반동 없이, 도중엔 더 둥글게)
   shrinkBox(el, kids, full, dot) {
@@ -6717,8 +5939,6 @@ var morphMethods = {
 
 // src/folders.ts
 var import_obsidian12 = require("obsidian");
-var TAB_ICON_CONTRAST = 3;
-var NN_BG_CHECK_MS = 2e3;
 var glyphKey = (type) => type.toLowerCase().replace(/[^a-z0-9-]/g, "_");
 var GLYPH_INK = "rgb(0 0 0 / 0.4)";
 var glyphInk = (rgb) => `rgb(${rgb.map((v) => Math.round(v * 0.72)).join(" ")} / 0.92)`;
@@ -6791,117 +6011,6 @@ var foldersMethods = {
   async saveFolderColors() {
     await this.saveData(this.shared);
     this.requestFolderColors(true);
-    this.requestRefresh();
-  },
-  // 문서가 든 폴더의 색: 가장 가까운 색 지정 폴더(이름 기준)의 색. 파일 탐색기에서 하위 폴더·문서가 물려받는 색과 같다. 없으면 빈 문자열
-  folderColorOf(path) {
-    const map = this.shared && this.shared.folderColorsByName || {};
-    const parts = path.split("/");
-    parts.pop();
-    for (let i = parts.length - 1; i >= 0; i--) if (map[parts[i]]) return map[parts[i]];
-    return "";
-  },
-  // 폴더 색 탭 줄의 색: 문서가 든 폴더의 색 그대로 (사용자 요청: 바탕색을 섞지 않는다). 사이드바에 Notebook Navigator 가 보이면
-  // 그 플러그인에서 정한 폴더 배경색을 쓴다 (사용자 요청). 끄거나 휴대폰이거나 색이 없으면 빈 문자열
-  folderTintOf(view) {
-    if (!this.settings.folderTint || import_obsidian12.Platform.isPhone || !(view instanceof import_obsidian12.FileView) || !view.file) return "";
-    const path = view.file.path;
-    if (this.nnShown()) {
-      const nn = this.nnBg;
-      return nn ? nn.fileColors[path] || this.nnColorOf(nn.colors, path) : "";
-    }
-    return this.folderColorOf(path);
-  },
-  // 폴더 색 탭 줄의 알약 색: Notebook Navigator 가 보이고 그 플러그인에서 폴더 글자색(색상)을 정했으면 그 색 (사용자 요청).
-  // 배경색·글자색 모두 문서에 따로 정한 색이 폴더 색보다 앞선다 (사용자 요청)
-  // 알약은 이 색을 기준으로 칠하고, 유리판은 배경색(folderTintOf)을 따른다. 없으면 빈 문자열
-  folderPillOf(view) {
-    if (!this.settings.folderTint || import_obsidian12.Platform.isPhone || !(view instanceof import_obsidian12.FileView) || !view.file || !this.nnShown()) return "";
-    const nn = this.nnBg;
-    return nn ? nn.fileText[view.file.path] || this.nnColorOf(nn.text, view.file.path) : "";
-  },
-  // 사이드바에 Notebook Navigator 가 보이는지. 보이면 그 플러그인의 폴더 색을 읽어 둔다(loadNnBg)
-  nnShown() {
-    const shown = this.app.workspace.getLeavesOfType("notebook-navigator").some((l) => !!l.tabHeaderEl && l.tabHeaderEl.classList.contains("is-active") && l.view.containerEl.closest(".is-sidedock-collapsed") === null && l.view.containerEl.isConnected);
-    if (shown) this.loadNnBg();
-    return shown;
-  },
-  // Notebook Navigator 경로별 색에서 문서가 든 폴더의 색: 가장 가까운 폴더부터, 물려받기를 끈 경우 바로 위 폴더만
-  nnColorOf(map, path) {
-    const parts = path.split("/");
-    parts.pop();
-    for (let i = parts.length; i > 0; i--) {
-      const hex = map[parts.slice(0, i).join("/")];
-      if (hex) return hex;
-      if (this.nnBg && !this.nnBg.inherit) break;
-    }
-    return "";
-  },
-  // Notebook Navigator 설정 파일(data.json)에서 폴더 배경색을 읽어 둔다. 파일이 바뀌었을 때만 다시 읽고, 읽으면 탭 줄을 다시 칠한다
-  loadNnBg() {
-    const now = Date.now();
-    if (now - (this.nnBgAt || 0) < NN_BG_CHECK_MS) return;
-    this.nnBgAt = now;
-    const adapter = this.app.vault.adapter;
-    const file = `${this.app.vault.configDir}/plugins/notebook-navigator/data.json`;
-    void (async () => {
-      try {
-        const st = await adapter.stat(file);
-        if (!st || this.nnBg && this.nnBg.mtime === st.mtime) return;
-        const d = JSON.parse(await adapter.read(file));
-        this.nnBg = {
-          colors: d.folderBackgroundColors || {},
-          text: d.folderColors || {},
-          fileColors: d.fileBackgroundColors || {},
-          fileText: d.fileColors || {},
-          inherit: d.inheritFolderColors !== false,
-          mtime: st.mtime
-        };
-        if (!this.unloaded) this.requestRefresh();
-      } catch {
-      }
-    })();
-  },
-  // 편집창 탭·문서 제목의 기호(Iconic 플러그인이 넣은 것)도 파일 탐색기처럼 폴더 색을 물려받는다 (사용자 요청). 탭과 보기 칸에 .lg-tab-fc 와 --lg-tab-fc 를 단다.
-  // Iconic 에서 색을 고르면 기호에 직접 칠해져 그 색이 우선이다
-  tabFolderColor(leaf) {
-    const head = leaf.tabHeaderEl;
-    if (!head) return;
-    const v = leaf.view;
-    let path = v instanceof import_obsidian12.FileView && v.file ? v.file.path : "";
-    if (!path) {
-      const st = leaf.getViewState();
-      const f = st && st.state ? st.state.file : null;
-      if (typeof f === "string") path = f;
-    }
-    const hex = path ? this.folderColorOf(path) : "";
-    for (const el of [head, v && v.containerEl]) {
-      if (!el) continue;
-      el.classList.toggle("lg-tab-fc", !!hex);
-      if (hex) {
-        if (el.style.getPropertyValue("--lg-tab-fc") !== hex) el.style.setProperty("--lg-tab-fc", hex);
-      } else el.style.removeProperty("--lg-tab-fc");
-    }
-    this.tabIconFix(head);
-  },
-  // 편집창 탭의 Iconic 기호가 폴더 색을 물려받아 탭 줄 판과 색이 비슷하면(대비 TAB_ICON_CONTRAST 미만) 색상·채도는 두고 명도만 옮긴 색을
-  // --lg-tab-ic 로 단다 (사용자 요청: 그림자·바탕 사각형 대신, 어느 판 색·모드에서도). 판은 칠한 탭 줄이면 그 색, 아니면 편집창 바탕색.
-  // Iconic 에서 직접 고른 색(기호에 바로 칠한 색)은 건드리지 않는다
-  tabIconFix(head) {
-    const fc = head.style.getPropertyValue("--lg-tab-fc");
-    const icon = head.querySelector(".workspace-tab-header-inner-icon.iconic-icon");
-    const tabs = head.closest(".workspace-tabs");
-    let fix = null;
-    if (fc && icon && tabs && tabs.closest(".mod-root")) {
-      const doc = head.ownerDocument;
-      const tint = tabs.classList.contains("lg-web-tinted") ? tabs.style.getPropertyValue("--lg-web-tint") : "";
-      const fg = resolveRgb(doc, fc);
-      const bg = resolveRgb(doc, tint || "var(--background-primary)");
-      if (fg && bg) fix = contrastFix(fg, bg, TAB_ICON_CONTRAST);
-    }
-    if (fix) {
-      if (head.style.getPropertyValue("--lg-tab-ic") !== fix) head.style.setProperty("--lg-tab-ic", fix);
-    } else head.style.removeProperty("--lg-tab-ic");
   },
   // 색 고르기: 그 이름에 색을 정한다 (같은 이름 폴더 모두)
   pickFolderColor(folder) {
@@ -6923,7 +6032,7 @@ var foldersMethods = {
   hasNewExplorer() {
     if (!this.fcWatched) return true;
     for (const doc of this.docs) {
-      for (const list of doc.querySelectorAll('.workspace-leaf-content[data-type="file-explorer"] .nav-files-container:not(.lg-lift-shell)')) if (!this.fcWatched.has(list)) return true;
+      for (const list of doc.querySelectorAll('.workspace-leaf-content[data-type="file-explorer"] .nav-files-container')) if (!this.fcWatched.has(list)) return true;
     }
     return false;
   },
@@ -6943,29 +6052,6 @@ var foldersMethods = {
       this.applyFolderColors(full);
     });
   },
-  // Iconic 플러그인(사용자 설치)이 기호를 넣은 줄에 lg-iconic 을 단다. Iconic 은 줄 바로 아래의 .tree-item-icon(폴더는 Obsidian 펼침 화살표,
-  // 문서는 새로 만든 칸)에 기호를 넣고 iconic-icon 을 붙인다. 테마는 이 표시로 문서 줄의 종이 아이콘을 빼고 Iconic 기호를 폴더 화살표처럼
-  // 폴더 색으로 칠한다 (사용자 요청). 요소는 옮기지 않는다: Iconic 이 다시 그릴 때 그 자리에서 찾는다. :has() 대신 표시를 단다(목록 렉)
-  markIconicRow(icon) {
-    const row = icon.parentElement;
-    if (!row || !row.classList.contains("tree-item-self")) return;
-    const on = icon.classList.contains("iconic-icon");
-    if (row.classList.contains("lg-iconic") !== on) row.classList.toggle("lg-iconic", on);
-  },
-  markIconic(records) {
-    for (const r of records) {
-      const t = r.target;
-      if (r.type === "attributes") {
-        if (t.classList && t.classList.contains("tree-item-icon")) this.markIconicRow(t);
-        continue;
-      }
-      for (const nd of els(r.addedNodes).filter(isEl)) {
-        if (nd.classList.contains("tree-item-icon")) this.markIconicRow(nd);
-        else nd.querySelectorAll(".tree-item-self > .tree-item-icon").forEach((ic) => this.markIconicRow(ic));
-      }
-      if (els(r.removedNodes).some((nd) => isEl(nd) && nd.classList.contains("tree-item-icon")) && t.classList && t.classList.contains("lg-iconic")) t.classList.remove("lg-iconic");
-    }
-  },
   applyFolderColors(full) {
     const map = this.shared && this.shared.folderColorsByName || {};
     if (!this.fcWatched) {
@@ -6975,16 +6061,16 @@ var foldersMethods = {
       });
     }
     for (const doc of this.docs) {
-      for (const list of doc.querySelectorAll('.workspace-leaf-content[data-type="file-explorer"] .nav-files-container:not(.lg-lift-shell)')) {
+      for (const list of doc.querySelectorAll('.workspace-leaf-content[data-type="file-explorer"] .nav-files-container')) {
         if (!this.fcWatched.has(list)) {
           this.fcWatched.add(list);
           const win = doc.defaultView || window;
           const obs = new win.MutationObserver((records) => {
-            this.markIconic(records);
             for (const r of records) {
               if (r.target.closest && r.target.closest(".lg-stripes")) continue;
               if (r.type === "childList") {
                 if (els(r.addedNodes).concat(els(r.removedNodes)).every((nd) => nd.classList && nd.classList.contains("lg-stripes"))) continue;
+                this.followStripes(list);
                 return this.requestFolderColors();
               }
               if (r.target.classList.contains("tree-item-self")) this.stripeUnder(list);
@@ -6997,7 +6083,6 @@ var foldersMethods = {
             }
           });
           obs.observe(list, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"], attributeOldValue: true });
-          list.querySelectorAll(".tree-item-self > .tree-item-icon").forEach((ic) => this.markIconicRow(ic));
           const hover = () => this.stripeUnder(list);
           list.addEventListener("pointerover", hover, { passive: true });
           list.addEventListener("pointerleave", hover, { passive: true });
@@ -7036,7 +6121,7 @@ var foldersMethods = {
           }
         }
         this.applyGlyphs(doc, list);
-        this.stripesSoon(list);
+        this.applyStripes(list);
       }
     }
   },
@@ -7074,16 +6159,12 @@ var foldersMethods = {
           }
         }
       }
-      if (type) {
-        if (title.dataset.lgType !== type) title.dataset.lgType = type;
-      } else if (title.dataset.lgType) delete title.dataset.lgType;
+      if (type) title.dataset.lgType = type;
+      else if (title.dataset.lgType) delete title.dataset.lgType;
       const has = !!type && urls.has(type);
       title.classList.toggle("lg-glyph", has);
-      const glyph = has ? `var(--lg-glyph-v-${glyphKey(type)})` : "";
-      if (title.style.getPropertyValue("--lg-glyph") !== glyph) {
-        if (glyph) title.style.setProperty("--lg-glyph", glyph);
-        else title.style.removeProperty("--lg-glyph");
-      }
+      if (has) title.style.setProperty("--lg-glyph", `var(--lg-glyph-v-${glyphKey(type)})`);
+      else title.style.removeProperty("--lg-glyph");
     }
   },
   // 배운 아이콘마다 종이 안에 그릴 그림(data URL). 아이콘은 Obsidian 아이콘(getIcon)을 받아 반투명 검정으로 칠한다:
@@ -7159,7 +6240,6 @@ var foldersMethods = {
     this.requestFolderColors(true);
   },
   applyStripes(list) {
-    if (this.settings.fileStripes && !import_obsidian12.Platform.isMobile && !laidOut(list)) return;
     const m = this.rowExtent(list);
     let layer = list.querySelector(":scope > .lg-stripes");
     if (!this.settings.fileStripes || import_obsidian12.Platform.isMobile) {
@@ -7174,8 +6254,7 @@ var foldersMethods = {
     list.classList.add("lg-has-stripes");
     if (!this.stripeBars) this.stripeBars = /* @__PURE__ */ new WeakMap();
     const rows = m.rows, rects = m.rects, lr = m.lr;
-    const scrolled = list.scrollTop;
-    const top = (rc) => rc.top - lr.top + scrolled;
+    const top = (rc) => rc.top - lr.top + list.scrollTop;
     let step = list.lgStripeStep || 0;
     if (!step) {
       step = Infinity;
@@ -7187,36 +6266,29 @@ var foldersMethods = {
       else list.lgStripeStep = step;
     }
     const pad = parseFloat(getComputedStyle(list).paddingTop) || 0;
-    const left = `${m.gl + list.scrollLeft}px`;
-    const width = `${list.clientWidth - m.gl}px`;
     const k0 = rows.length ? Math.round((top(rects[0]) - pad) / step) : 0;
-    const ends = /* @__PURE__ */ new Map();
-    const endOf = (c) => {
-      let v = ends.get(c);
-      if (v === void 0) ends.set(c, v = lr.top + (c.getBoundingClientRect().bottom - lr.top) * m.k);
-      return v;
-    };
-    const put = [];
+    const bl = m.gl;
+    const keep = /* @__PURE__ */ new Set();
     rows.forEach((r, i) => {
       if ((k0 + i) % 2 !== 1) return;
       const rc = rects[i];
       let bottom = rc.bottom;
       for (let c = r.parentElement && r.parentElement.closest(".tree-item-children"); c && list.contains(c); c = c.parentElement && c.parentElement.closest(".tree-item-children")) {
-        bottom = Math.min(bottom, endOf(c));
+        bottom = Math.min(bottom, c.getBoundingClientRect().bottom);
       }
       const h = bottom - rc.top;
-      if (h > 0.5) put.push({ r, top: `${top(rc)}px`, height: `${h}px` });
-    });
-    const keep = /* @__PURE__ */ new Set();
-    for (const { r, ...at } of put) {
+      if (h <= 0.5) return;
       let bar = this.stripeBars.get(r);
       if (!bar || bar.parentElement !== layer) {
         bar = layer.createDiv("lg-stripe-bar");
         this.stripeBars.set(r, bar);
       }
       keep.add(bar);
-      bar.setCssStyles({ ...at, left, width });
-    }
+      bar.style.top = `${top(rc)}px`;
+      bar.style.left = `${bl + list.scrollLeft}px`;
+      bar.style.width = `${list.clientWidth - bl}px`;
+      bar.style.height = `${h}px`;
+    });
     for (const bar of els(layer.children)) if (!keep.has(bar)) bar.remove();
     this.stripeUnder(list);
   },
@@ -7234,44 +6306,26 @@ var foldersMethods = {
   // 줄 하이라이트(CSS: 파일 탐색기 .tree-item-self::before)를 줄무늬와 같은 폭으로: 왼쪽은 목록 왼쪽 끝에서 알약 간격(--lg-gap),
   // 오른쪽은 목록 안쪽 끝(스크롤바 칸 왼쪽 끝)까지. 맨 위 단계 줄(가장 넓은 줄)로 잰다 (사용자 요청)
   // 보이는 줄과 그 자리를 돌려준다 (applyStripes 가 같은 측정을 쓴다)
-  // 폴더 색을 칠한 뒤 줄무늬·줄 하이라이트 폭을 맞춘다. 시작한 뒤 STARTUP_QUIET_MS 동안은 쉬는 틈에: 줄 자리를 재느라 화면 전체 스타일을
-  // 한 번 더 계산했다 (사용자 결정, 재시작 측정: 약 66ms). 그동안 줄무늬·줄 하이라이트 폭이 잠깐 늦게 맞는다
-  stripesSoon(list) {
-    if (window.performance.now() >= (this.coreStartAt || 0) + STARTUP_QUIET_MS) return this.applyStripes(list);
-    if (list.lgStripeIdle) return;
-    const win = list.ownerDocument.defaultView || window;
-    const run = () => {
-      list.lgStripeIdle = false;
-      if (!this.unloaded && list.isConnected) this.applyStripes(list);
-    };
-    list.lgStripeIdle = true;
-    if (win.requestIdleCallback) win.requestIdleCallback(run, { timeout: 500 });
-    else win.setTimeout(run, 50);
-  },
   rowExtent(list) {
     const lr = list.getBoundingClientRect();
     const gl = this.rowGapLeft(list);
-    const k = lr.width > 0.5 && list.offsetWidth ? list.offsetWidth / lr.width : 1;
-    const un = (rc) => Math.abs(k - 1) < 1e-3 ? rc : new DOMRect(lr.left + (rc.left - lr.left) * k, lr.top + (rc.top - lr.top) * k, rc.width * k, rc.height * k);
     let wide = null;
     const rows = [];
     const rects = [];
     for (const r of list.querySelectorAll(".tree-item-self")) {
-      let rc = un(r.getBoundingClientRect());
+      const rc = r.getBoundingClientRect();
       if (!rc.width) continue;
-      if (import_obsidian12.Platform.isMobile && rc.width > r.offsetWidth + 0.6) rc = unscaled(rc, parseFloat(getComputedStyle(r).scale) || 1);
       rows.push(r);
       rects.push(rc);
       if (!wide || rc.width > wide.width) wide = rc;
     }
-    const inner = list.clientLeft + list.clientWidth;
     rows.forEach((r, i) => {
       const l = `${Math.round((rects[i].left - lr.left - gl) * 10) / 10}px`;
       if (r.style.getPropertyValue("--lg-row-ext-l") !== l) r.style.setProperty("--lg-row-ext-l", l);
     });
-    const out = { rows, rects, lr, gl, k };
+    const out = { rows, rects, lr, gl };
     if (!wide) return out;
-    const right = Math.max(0, lr.left + inner - wide.right - (import_obsidian12.Platform.isMobile ? gl : 0));
+    const right = Math.max(0, lr.left + list.clientLeft + list.clientWidth - wide.right - (import_obsidian12.Platform.isMobile ? gl : 0));
     const rr = `${Math.round(right * 10) / 10}px`;
     if (list.style.getPropertyValue("--lg-row-ext-r") !== rr) list.style.setProperty("--lg-row-ext-r", rr);
     return out;
@@ -7309,86 +6363,6 @@ var foldersMethods = {
 
 // src/sidebar.ts
 var import_obsidian13 = require("obsidian");
-
-// src/tab-hold.ts
-var FLICK_MS = 100;
-var TAP_MS = 200;
-var MENU_MS = 500;
-var SLOP = 10;
-var holdTabs = (list, lens) => {
-  const win = list.ownerDocument.defaultView || window;
-  let press = null;
-  let replay = false;
-  const active = () => list.querySelector(":scope > .workspace-tab-header.is-active");
-  const start = (e) => {
-    cancel();
-    lens.flush();
-    const t = e.touches[0];
-    const tab = e.target.closest(".workspace-tab-header");
-    if (e.touches.length !== 1 || !tab) return;
-    const from = active();
-    const r = tab.getBoundingClientRect();
-    press = { x: t.clientX, y: t.clientY, t: e.timeStamp, tab, on: !!from && lens.holdStart(from, r.left + r.width / 2), moved: false };
-  };
-  const move = (e) => {
-    if (!press || !press.on) return;
-    const t = e.touches[0];
-    if (!press.moved && Math.hypot(t.clientX - press.x, t.clientY - press.y) > SLOP) {
-      if (e.timeStamp - press.t < FLICK_MS) return cancel();
-      press.moved = true;
-    }
-    if (!press.moved && e.timeStamp - press.t < FLICK_MS) return;
-    if (e.cancelable) e.preventDefault();
-    e.stopPropagation();
-    if (press.moved) lens.holdMove(t.clientX);
-  };
-  const end = (e) => {
-    const p = press;
-    press = null;
-    if (!p || !p.on) return;
-    if (e.cancelable) e.preventDefault();
-    const from = active();
-    const held = e.timeStamp - p.t;
-    const menu = !p.moved && held >= MENU_MS;
-    const to = menu ? from : p.moved ? lens.holdTab() : p.tab;
-    const tap = !p.moved && held < TAP_MS;
-    lens.holdEnd(to, tap);
-    if (menu) {
-      replay = true;
-      p.tab.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, view: win, clientX: p.x, clientY: p.y }));
-      replay = false;
-    } else if (to && to !== from) {
-      if (tap) lens.whenNear(() => to.click());
-      else to.click();
-    }
-  };
-  const cancel = () => {
-    if (press && press.on) lens.holdEnd(active());
-    press = null;
-  };
-  const context = (e) => {
-    if (replay || !press || !press.on) return;
-    e.preventDefault();
-    e.stopImmediatePropagation();
-  };
-  list.addEventListener("touchstart", start, { passive: true });
-  list.addEventListener("touchmove", move, { passive: false });
-  list.addEventListener("touchend", end, { passive: false });
-  list.addEventListener("touchcancel", cancel, { passive: true });
-  list.addEventListener("contextmenu", context, { capture: true });
-  return () => {
-    cancel();
-    list.removeEventListener("touchstart", start);
-    list.removeEventListener("touchmove", move);
-    list.removeEventListener("touchend", end);
-    list.removeEventListener("touchcancel", cancel);
-    list.removeEventListener("contextmenu", context, { capture: true });
-  };
-};
-
-// src/sidebar.ts
-var NN_SMOOTH_MS = 24;
-var NN_WAIT_MS = 500;
 var sidebarMethods = {
   // 좌우 패널 투명(아크릴)에서 패널 위 알약·버튼 밑 구멍 (사용자 요청): 알약 유리는 Obsidian 화면만 떠 와 창 뒤 아크릴을 비추지 못하므로,
   // 패널 바탕은 패널 밖 바로 뒤의 층(.lg-panel-under, 패널 자리·크기를 따라간다)에 칠하고, 그 층을 패널마다 문서 안 SVG 마스크
@@ -7806,17 +6780,15 @@ var sidebarMethods = {
       this.observers.push(obs);
     });
   },
-  // 탭 전환 효과 "목록"·"심플"을 쓰는 패널 (CSS: .workspace-split.lg-tab-list·lg-tab-plain, 태블릿은 서랍 .workspace-drawer). 패널마다 따로 고른다 (사용자 요청)
+  // 탭 전환 효과 "목록"을 쓰는 패널 (CSS: .workspace-split.lg-tab-list, 태블릿은 서랍 .workspace-drawer.lg-tab-list, 사용자 요청). 휴대폰은 렌즈
   markTabList(split, side) {
     if (!split || !split.containerEl) return;
-    split.containerEl.classList.toggle("lg-tab-list", this.tabAnimOf(side) === "list");
-    split.containerEl.classList.toggle("lg-tab-plain", this.tabPlainOf(side));
+    const st = this.settings;
+    split.containerEl.classList.toggle("lg-tab-list", st.tabAnim === "list" && !import_obsidian13.Platform.isPhone && (st.tabListSides === "both" || st.tabListSides === side));
   },
   setupSidebar(split, side) {
     if (!split || !split.containerEl) return;
     this.markTabList(split, side);
-    this.markTabWidget(split, side);
-    this.scFoldSync();
     const groups = split.containerEl.querySelectorAll(".workspace-tabs");
     groups.forEach((tabsEl, i) => {
       this.watchSegments(tabsEl);
@@ -7857,7 +6829,6 @@ var sidebarMethods = {
           lastW = w;
           this.navFoldCheck(tabsEl);
           this.navSearchSync(tabsEl);
-          if (tabsEl.closest(".lg-tab-widget")) this.widgetTitle(tabsEl, this.activeLeafOf(tabsEl));
         });
         ro.observe(header);
         this.register(() => ro.disconnect());
@@ -7865,106 +6836,11 @@ var sidebarMethods = {
       this.updateNavMore(tabsEl);
     });
   },
-  // 패널 안 탭 묶음의 자리 (테마 .lg-sb-top 맨 위 줄, .lg-sb-last 맨 아래 줄, .lg-sb-l·.lg-sb-r 패널 왼쪽·오른쪽 끝). 패널 안을 좌우로 나눈 분할(Sidebar Columns 플러그인 등, 사용자 요청으로 호환)
-  // 안의 묶음도 테마가 자리를 알 수 있게 Obsidian 배치 나무를 따라간다: 위아래 분할은 위·아래 끝을 첫째·마지막 칸만, 왼쪽·오른쪽 끝은 모든 칸이 물려받는다.
-  // 좌우 분할은 반대로 왼쪽·오른쪽 끝을 첫째·마지막 칸만, 위·아래 끝은 모든 칸이 물려받는다.
-  // 패널 바로 아래 묶음만 보던 테마 규칙(:nth-child)은 분할 안 묶음을 맨 위·맨 아래로 보지 못했다
-  markSidePos(split) {
-    const mark = (el, cls, on) => {
-      if (el.classList.contains(cls) !== on) el.classList.toggle(cls, on);
-    };
-    const walk = (it, top, last, l, r) => {
-      if (it instanceof import_obsidian13.WorkspaceTabs) {
-        const el = it.containerEl;
-        mark(el, "lg-sb-top", top);
-        mark(el, "lg-sb-last", last);
-        mark(el, "lg-sb-l", l);
-        mark(el, "lg-sb-r", r);
-        return;
-      }
-      const kids = it.children;
-      if (!kids) return;
-      const across = it.direction === "vertical";
-      const open = kids.filter((c) => !(c.containerEl && c.containerEl.classList.contains("lg-sc-fold")));
-      kids.forEach((c, i) => {
-        const at = open.indexOf(c);
-        walk(c, top && (across || i === 0), last && (across || i === kids.length - 1), l && (!across || at === 0), r && (!across || at === open.length - 1));
-      });
-    };
-    walk(split, true, true, true, true);
-  },
-  // Sidebar Columns 플러그인의 접힌 칸 (사용자 요청: 접은 칸 자리를 옆 칸이 다 차지하고, 펼치기 버튼은 옆 칸 오른쪽 위 ··· 왼쪽에).
-  // 그 플러그인은 접은 칸을 32px 줄(.sidebar-columns-rail)로 남기고 그 안에 펼치기 버튼(.sidebar-columns-restore)을 둔다.
-  // 그 요소는 옮기지 않는다: 옆 칸 맨 위 묶음 머리 줄에 우리 버튼(.lg-sc-open)을 따로 달아 누르면 그 펼치기 버튼을 누르고,
-  // 접은 칸은 테마가 자리를 비운다(.lg-sc-fold, --lg-sc-w 는 그 플러그인이 정한 접힌 폭). 우리 버튼을 달았을 때만 .lg-sc-fold 를 붙이므로,
-  // 그 플러그인이 업데이트로 이름·구조를 바꾸면 아무것도 하지 않고 그 플러그인 원래 모습(접힌 줄)이 남는다
-  scFoldSync() {
-    if (import_obsidian13.Platform.isMobile || this.unloaded) return;
-    const ws = this.app.workspace;
-    if (!this.scObs) {
-      const obs = new MutationObserver((recs) => {
-        const flip = recs.some((r) => isEl(r.target) && (r.oldValue || "").split(" ").includes("sidebar-columns-collapsed") !== r.target.classList.contains("sidebar-columns-collapsed"));
-        if (flip) this.scFoldSync();
-      });
-      this.scObs = obs;
-      this.register(() => {
-        obs.disconnect();
-        this.scObs = null;
-      });
-    }
-    for (const sd of [ws.leftSplit, ws.rightSplit]) {
-      const root = sd && sd.containerEl;
-      if (!root) continue;
-      for (const c of els(root.querySelectorAll(".workspace-split.mod-vertical > :is(.workspace-tabs, .workspace-split)"))) {
-        this.scObs.observe(c, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
-      }
-      const keep = /* @__PURE__ */ new Set();
-      const touched = /* @__PURE__ */ new Set();
-      for (const col of els(root.querySelectorAll(".workspace-split.mod-vertical > .sidebar-columns-collapsed"))) {
-        const restore = col.querySelector(".sidebar-columns-rail .sidebar-columns-restore");
-        const sibs = els(col.parentElement ? col.parentElement.children : []).filter((c) => c.matches(".workspace-tabs, .workspace-split"));
-        const at = sibs.indexOf(col);
-        const open = (c) => !c.classList.contains("sidebar-columns-collapsed");
-        const host = sibs.slice(at + 1).find(open) || sibs.slice(0, at).reverse().find(open) || null;
-        const group = host && (host.matches(".workspace-tabs") ? host : host.querySelector(".workspace-tabs.lg-sb-top") || host.querySelector(".workspace-tabs"));
-        const header = group && group.querySelector(":scope > .workspace-tab-header-container");
-        const ok = !!restore && !!header;
-        if (col.classList.contains("lg-sc-fold") !== ok) col.classList.toggle("lg-sc-fold", ok);
-        if (!ok || !header || !host || !group) continue;
-        const w = `${col.offsetWidth}px`;
-        if (col.style.getPropertyValue("--lg-sc-w") !== w) col.style.setProperty("--lg-sc-w", w);
-        let btn = els(header.querySelectorAll(":scope > .lg-sc-open")).find((b) => b.lgScFor === col) || null;
-        if (!btn) {
-          const icon = sibs.indexOf(host) > at ? "panel-left-open" : "panel-right-open";
-          btn = this.makeButton("lg-sc-open", icon, tr("\uCE78 \uD3BC\uCE58\uAE30", "Expand column"), (_e, el) => {
-            const c = el.lgScFor;
-            const r = c && c.querySelector(".sidebar-columns-rail .sidebar-columns-restore");
-            if (r) r.click();
-          });
-          btn.lgScFor = col;
-          header.insertBefore(btn, header.querySelector(":scope > .lg-nav-more"));
-          touched.add(group);
-        }
-        keep.add(btn);
-      }
-      for (const b of els(root.querySelectorAll(".lg-sc-open"))) {
-        if (keep.has(b)) continue;
-        const g = b.closest(".workspace-tabs");
-        b.remove();
-        if (g) touched.add(g);
-      }
-      for (const c of els(root.querySelectorAll(".lg-sc-fold"))) {
-        if (!c.classList.contains("sidebar-columns-collapsed")) c.classList.remove("lg-sc-fold");
-      }
-      this.markSidePos(sd);
-      touched.forEach((g) => this.balanceSide(g));
-    }
-  },
   // 넓게 모드에서 버튼 줄이 탭 줄 폭에 다 들어가지 않으면 줄을 숨기고 ··· 하나로 묶는다 (사용자 요청: 패널을 줄이거나 창이 작아질 때).
   // ··· 은 보기의 버튼을 모두 메뉴로 보인다. 잠깐 펴서 버튼 줄에 필요한 폭과 받은 폭을 잰다(그리기 전이라 화면에는 보이지 않는다)
-  // 넓게 모드처럼 버튼 줄을 펼치는 탭 묶음: 탭 줄 넓게 설정이거나, 목록·위젯 방식 패널 (둘 다 넓게의 첫 줄 버튼을 그대로 쓴다)
+  // 넓게 모드처럼 버튼 줄을 펼치는 탭 묶음: 탭 줄 넓게 설정이거나, 목록 방식 패널 (목록은 넓게의 첫 줄 버튼을 그대로 쓴다)
   tabWideOf(tabsEl) {
-    return tabsEl.ownerDocument.body.classList.contains("lg-tab-wide") || !!tabsEl.closest(".lg-tab-list, .lg-tab-widget");
+    return tabsEl.ownerDocument.body.classList.contains("lg-tab-wide") || !!tabsEl.closest(".lg-tab-list");
   },
   navFoldCheck(tabsEl) {
     const header = tabsEl.querySelector(":scope > .workspace-tab-header-container");
@@ -7978,7 +6854,7 @@ var sidebarMethods = {
     const more = header.querySelector(":scope > .lg-nav-more");
     const moreRect = was && more ? more.getBoundingClientRect() : null;
     if (was) tabsEl.classList.remove("lg-nav-fold");
-    if (!laidOut(row)) {
+    if (!row.offsetParent) {
       if (was) tabsEl.classList.add("lg-nav-fold");
       return;
     }
@@ -8058,7 +6934,7 @@ var sidebarMethods = {
             this.renderNavRow(tabsEl);
           }, 0);
         });
-        root.querySelectorAll(":scope > .nav-header, :scope > .search-row, :scope > .view-content > .search-row").forEach(
+        root.querySelectorAll(":scope > .nav-header, :scope > .search-row").forEach(
           (el) => obs.observe(el, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "aria-label", "style"] })
         );
         tabsEl.lgNavObs = obs;
@@ -8073,7 +6949,7 @@ var sidebarMethods = {
     const key = kinds.join(",");
     let entering = null;
     if (row.lgNavKey !== key || row.lgNavLeaf !== leaf) {
-      const animate2 = row.lgNavKey != null && row.isConnected && (row.offsetParent !== null || row.classList.contains("lg-nav-none") && laidOut(tabsEl));
+      const animate2 = row.lgNavKey != null && row.isConnected && row.offsetParent !== null;
       row.lgNavKey = key;
       row.lgNavLeaf = leaf;
       if (run.lgPillAnim) run.lgPillAnim.cancel();
@@ -8082,7 +6958,7 @@ var sidebarMethods = {
       const pillLeave = animate2 && oldRun > 0 && newRun === 0;
       const pillEnter = animate2 && oldRun === 0 && newRun > 0;
       const olds = els(row.querySelectorAll(".lg-nav-btn:not(.lg-nav-leaving)"));
-      if (animate2) this.navBtnMeasure(olds);
+      if (animate2) olds.forEach((old) => this.navBtnMeasure(old));
       if (pillLeave) this.navPillPin(run);
       const restEmpty = animate2 && rest.querySelector(":scope > .lg-nav-btn:not(.lg-nav-leaving)") && !kinds.some((k) => k !== "run");
       if (restEmpty) {
@@ -8103,7 +6979,7 @@ var sidebarMethods = {
         if (entering) entering.push(p);
         p.addEventListener("mousedown", (e) => {
           e.stopPropagation();
-          p.lgWasOpen = p.classList.contains("has-active-menu") || !!(p.lgSrc && p.lgSrc.classList.contains("has-active-menu"));
+          p.lgWasOpen = !!(p.lgSrc && p.lgSrc.classList.contains("has-active-menu"));
           this.tellMenus(p, "mousedown");
         });
         p.addEventListener("pointerdown", (e) => e.stopPropagation());
@@ -8178,12 +7054,6 @@ var sidebarMethods = {
       row.classList.toggle("lg-nav-none", buttons.length === 0);
       tabsEl.classList.toggle("lg-nav-two", buttons.length > 0);
     }
-    if (entering) {
-      this.refractNow(run);
-      entering.forEach((p) => this.refractNow(p));
-    }
-    this.nnTabRow(tabsEl, leaf);
-    this.widgetSync(tabsEl, leaf);
     const inner = header.querySelector(":scope > .workspace-tab-header-container-inner");
     const count = inner ? inner.querySelectorAll(":scope > .workspace-tab-header").length : 0;
     const listed = !!tabsEl.closest(".lg-tab-list");
@@ -8211,7 +7081,6 @@ var sidebarMethods = {
     const leaf = this.activeLeafOf(tabsEl);
     const root = leaf && leaf.view ? leaf.view.containerEl : null;
     const cur = tabsEl.lgSearchIn || null;
-    if (row && !laidOut(row)) return !!cur;
     const ok = row && root && !this.unloaded && this.tabWideOf(tabsEl) && !tabsEl.classList.contains("lg-nav-fold");
     const p = ok ? els(row.querySelectorAll(".lg-nav-btn:not(.lg-nav-leaving)")).find(
       (x) => x.lgSrc && x.lgSrc.isConnected && root.contains(x.lgSrc) && x.lgSrc.querySelector(".lucide-search")
@@ -8299,107 +7168,16 @@ var sidebarMethods = {
   // 사라지는 버튼은 원래 자리 그대로 띄워(배치에서 빼) 새 버튼이 처음부터 제자리에 놓이게 한다 (CSS: .lg-nav-leaving).
   // 부모(알약 .lg-nav-run 또는 원형 버튼 묶음)는 바꾸지 않는다: 원형 버튼의 유리는 부모 기준 규칙이라 옮기면 사라진다.
   // 띄우는 기준은 위치 기준 요소(offsetParent)
-  // 모두 잰 다음에 쓴다: 번갈아 하면 버튼마다 배치를 다시 계산한다
-  navBtnMeasure(btns) {
-    const at = btns.map((p) => {
-      const cb = p.offsetParent;
-      if (!cb) return null;
-      const cr = cb.getBoundingClientRect();
-      const br = p.getBoundingClientRect();
-      return { "--lg-gx": `${br.left - cr.left - cb.clientLeft}px`, "--lg-gy": `${br.top - cr.top - cb.clientTop}px`, "--lg-gw": `${br.width}px`, "--lg-gh": `${br.height}px` };
-    });
-    btns.forEach((p, i) => {
-      if (!at[i]) return;
-      p.setCssProps(at[i]);
-      p.lgMeasured = true;
-    });
+  navBtnMeasure(p) {
+    const cb = p.offsetParent;
+    if (!cb) return;
+    const cr = cb.getBoundingClientRect();
+    const br = p.getBoundingClientRect();
+    p.setCssProps({ "--lg-gx": `${br.left - cr.left - cb.clientLeft}px`, "--lg-gy": `${br.top - cr.top - cb.clientTop}px`, "--lg-gw": `${br.width}px`, "--lg-gh": `${br.height}px` });
+    p.lgMeasured = true;
   },
   // 둘째 줄이 빠질 때 내용이 올라오는 움직임: 헤더는 내용 위에 떠 있고 내용은 탭 줄 높이(--header-height)만큼 내려 두므로,
   // 그 값을 옛 높이에서 새 높이로 프레임마다 줄인다. 그동안 헤더 자체는 새 높이로 묶어 탭 알약이 움직이지 않게 한다
-  // Notebook Navigator(사용자 설치)가 보이는 맨 위 묶음: 넓게 모드에서 첫 줄(버튼 줄)이 비므로 탭 알약을 첫 줄(패널 접기 버튼 옆)로 올리고
-  // 머리 줄을 한 줄로 줄인다 (사용자 요청, 테마 .lg-nn-one). 오갈 때 탭 알약은 옛 자리에서 새 자리로 미끄러지고, 내용 칸도 함께 미끄러진다
-  nnTabRow(tabsEl, leaf) {
-    const nn = !!leaf && !!leaf.view && leaf.view.getViewType() === "notebook-navigator";
-    tabsEl.classList.toggle("lg-nn", nn);
-    const shown = this.nnShown();
-    if (this.nnWasShown !== shown) {
-      this.nnWasShown = shown;
-      this.requestRefresh();
-    }
-    const split = tabsEl.closest(".workspace-split");
-    if (split) split.classList.toggle("lg-nn-shown", !!split.querySelector(":scope > .workspace-tabs.lg-nn"));
-    const list = !!tabsEl.closest(".lg-tab-list");
-    const want = nn && tabsEl.classList.contains("mod-top") && (list || this.tabWideOf(tabsEl) && !tabsEl.closest(".lg-tab-widget"));
-    const cls = list ? "lg-nn-list" : "lg-nn-one";
-    tabsEl.classList.remove(list ? "lg-nn-one" : "lg-nn-list");
-    if (tabsEl.classList.contains(cls) === want) return;
-    const header = tabsEl.querySelector(":scope > .workspace-tab-header-container");
-    const inner = header && header.querySelector(":scope > .workspace-tab-header-container-inner");
-    if (!header || !inner || header.offsetParent === null) {
-      tabsEl.classList.toggle(cls, want);
-      return;
-    }
-    const h0 = header.offsetHeight;
-    const r0 = inner.getBoundingClientRect();
-    const row = header.querySelector(":scope > .lg-nav-row");
-    const cb = row && row.offsetParent;
-    if (want && !list && row && cb && !row.classList.contains("lg-nav-row-out") && row.querySelector(".lg-nav-leaving")) {
-      const rr = row.getBoundingClientRect();
-      const cr = cb.getBoundingClientRect();
-      row.setCssProps({ "--lg-rx": `${rr.left - cr.left - cb.clientLeft}px`, "--lg-ry": `${rr.top - cr.top - cb.clientTop}px`, "--lg-rw": `${rr.width}px` });
-      row.classList.add("lg-nav-row-out");
-      window.setTimeout(() => {
-        if (!row.isConnected || !row.classList.contains("lg-nav-row-out") || row.querySelector(".lg-nav-leaving")) return;
-        row.classList.toggle("lg-nav-none", !row.querySelector(".lg-nav-btn"));
-        row.classList.remove("lg-nav-row-out");
-      }, 260);
-    }
-    const sec = list ? header.querySelector(":scope > .lg-list-section") : null;
-    const s0 = sec ? sec.getBoundingClientRect() : null;
-    tabsEl.classList.toggle(cls, want);
-    const r1 = inner.getBoundingClientRect();
-    const opt = { duration: 240, easing: EASE.settle };
-    const anims = [];
-    const run = (el, kf) => {
-      if (el.lgNnAnim) el.lgNnAnim.cancel();
-      el.lgNnAnim = el.animate(kf, opt);
-      anims.push(el.lgNnAnim);
-    };
-    const from = { transform: `translate(${(r0.left - r1.left).toFixed(1)}px, ${(r0.top - r1.top).toFixed(1)}px)` };
-    const to = { transform: "none" };
-    const dw = r1.width - r0.width;
-    if (list && Math.abs(dw) > 0.5) {
-      if (dw < 0) {
-        from.marginInlineEnd = `${dw.toFixed(1)}px`;
-        to.marginInlineEnd = "0px";
-      } else {
-        const right = !!tabsEl.closest(".mod-right-split");
-        const pad = right ? "paddingInlineStart" : "paddingInlineEnd";
-        from[pad] = `${dw.toFixed(1)}px`;
-        to[pad] = "0px";
-        if (right) from.transform = `translate(0px, ${(r0.top - r1.top).toFixed(1)}px)`;
-      }
-    }
-    run(inner, [from, to]);
-    if (sec && s0) {
-      const s1 = sec.getBoundingClientRect();
-      if (Math.abs(s0.top - s1.top) > 0.5) run(sec, [{ transform: `translateY(${(s0.top - s1.top).toFixed(1)}px)` }, { transform: "none" }]);
-    }
-    const dh = h0 - header.offsetHeight;
-    const cont = tabsEl.querySelector(":scope > .workspace-tab-container");
-    if (cont && Math.abs(dh) > 0.5) run(cont, [{ transform: `translateY(${dh.toFixed(1)}px)` }, { transform: "none" }]);
-    anims.forEach((a) => a.pause());
-    const t0 = window.performance.now();
-    let last = t0;
-    let calm = 0;
-    const wait = (now) => {
-      calm = now - last < NN_SMOOTH_MS ? calm + 1 : 0;
-      last = now;
-      if (calm >= 2 || now - t0 > NN_WAIT_MS) anims.forEach((a) => a.playState === "paused" && a.play());
-      else window.requestAnimationFrame(wait);
-    };
-    window.requestAnimationFrame(wait);
-  },
   navRowCollapse(tabsEl, header, h0) {
     if (tabsEl.lgCollapseEnd) tabsEl.lgCollapseEnd();
     const h1 = header.offsetHeight;
@@ -8464,8 +7242,13 @@ var sidebarMethods = {
     window.setTimeout(done, 400);
   },
   navBtnEnter(p) {
-    p.animate([{ transform: "scale(0.4)" }, { transform: "scale(1)" }], { duration: 240, easing: EASE.settle });
-    p.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240 * 0.3 });
+    p.animate(
+      [
+        { transform: "scale(0.4)", opacity: 0 },
+        { transform: "scale(1)", opacity: 1 }
+      ],
+      { duration: 240, easing: EASE.settle }
+    );
   },
   // 버튼 종류: "menu" = 누르면 메뉴가 뜬다, "toggle" = 켜고 끈다(모두 접기·펼치기 포함, 사용자 요청), "run" = 눌러서 실행
   navKind(b) {
@@ -8493,12 +7276,11 @@ var sidebarMethods = {
       header.insertBefore(sp, inner);
     }
     if (!header.querySelector(":scope > .lg-ptab-ring")) header.insertBefore(createDiv({ cls: ["lg-ptab-ring", INJECTED] }), inner);
-    if (!laidOut(header)) return;
-    const cs = getComputedStyle(header);
-    const gap = parseFloat(cs.columnGap) || 0;
+    const gap = parseFloat(getComputedStyle(header).columnGap) || 0;
     const kids = els(header.children).filter(
       (c) => c !== sp && c !== inner && !c.classList.contains("lg-seg-indicator") && c.getClientRects().length && getComputedStyle(c).position !== "absolute"
     );
+    const cs = getComputedStyle(header);
     let L = parseFloat(cs.paddingLeft) || 0;
     let R = parseFloat(cs.paddingRight) || 0;
     if (header.closest(".mod-left-split")) {
@@ -8534,7 +7316,7 @@ var sidebarMethods = {
     const items = els(root.querySelectorAll(":scope > .nav-header .nav-buttons-container > .clickable-icon")).filter(
       (b) => b.style.display !== "none"
     );
-    const searchSettings = root.querySelector(":is(:scope, :scope > .view-content) > .search-row > .clickable-icon");
+    const searchSettings = root.querySelector(":scope > .search-row > .clickable-icon");
     if (searchSettings) items.push(searchSettings);
     return items;
   },
@@ -8552,7 +7334,6 @@ var sidebarMethods = {
   openNavMenu(tabsEl, anchor) {
     const leaf = this.activeLeafOf(tabsEl);
     const buttons = this.navItemsOf(leaf);
-    if (buttons.length === 1 && this.openViewMore(buttons[0], anchor)) return;
     if (!anchor.lgNavSnap) {
       const subs = buttons.filter((b) => this.opensMenu(b));
       if (subs.length) {
@@ -8616,7 +7397,6 @@ var sidebarMethods = {
     this.segWatched.add(opts);
     const lens = new SegmentLens(opts, list, this);
     lens.keepH = true;
-    if (import_obsidian13.Platform.isPhone) this.register(holdTabs(list, lens));
     const bakeRo = new ResizeObserver(() => lens.prebakeAll());
     bakeRo.observe(list);
     this.register(() => bakeRo.disconnect());
@@ -8660,21 +7440,12 @@ var sidebarMethods = {
     const buttons = () => {
       const bar = content.querySelector(".nav-buttons-container");
       const list = bar ? els(bar.querySelectorAll(":scope > .clickable-icon")).filter((b) => b.style.display !== "none" && !b.classList.contains("is-hidden")) : [];
-      const searchSettings = content.querySelector('.workspace-leaf-content[data-type="search"] .search-row > .clickable-icon');
+      const searchSettings = content.querySelector('.workspace-leaf-content[data-type="search"] > .search-row > .clickable-icon');
       if (searchSettings) list.push(searchSettings);
       return list;
     };
-    const side = drawer === this.app.workspace.leftSplit ? "left" : "right";
-    const kids = () => (drawer.children || []).length;
-    const sync = () => {
-      btn.toggle(buttons().length > 0 || this.drawerSplitOn() && kids() > 1);
-      if (drawer) this.phoneMoreSync(drawer);
-    };
+    const sync = () => btn.toggle(buttons().length > 0);
     sync();
-    this.register(() => {
-      c.classList.remove("lg-no-more");
-      if (drawer) drawer.lgMoreView = null;
-    });
     btn.addEventListener("click", (e) => {
       if (btn.classList.contains("has-active-menu")) {
         this.tellMenus(btn, "click");
@@ -8682,7 +7453,7 @@ var sidebarMethods = {
       }
       if (btn.ownerDocument.querySelector(".menu:not(.lg-menu-ghost)")) this.tellMenus(btn, "mousedown");
       const list = buttons();
-      if (!list.length && !(this.drawerSplitOn() && kids() > 1)) return;
+      if (!list.length) return;
       const menu = new import_obsidian13.Menu();
       for (const b of list) {
         const svg = b.querySelector("svg");
@@ -8694,7 +7465,6 @@ var sidebarMethods = {
           item.onClick(() => window.setTimeout(() => b.isConnected && b.click(), 0));
         });
       }
-      if (drawer) this.drawerSplitMenu(menu, drawer, side);
       const r = btn.getBoundingClientRect();
       const winH = btn.ownerDocument.documentElement.clientHeight;
       const up = r.top + r.height / 2 > winH / 2;
@@ -8721,10 +7491,7 @@ var sidebarMethods = {
     this.registerDomEvent(inner, "scroll", () => inner.style.setProperty("--lg-sx", `${inner.scrollLeft}px`), { passive: true });
     const win = header.ownerDocument.defaultView || window;
     let rb = 0;
-    let bakeT = 0;
     const ro = new win.ResizeObserver(() => {
-      win.clearTimeout(bakeT);
-      bakeT = win.setTimeout(() => !this.unloaded && header.isConnected && lens.prebakeAll(), 300);
       if (rb) return;
       rb = win.requestAnimationFrame(() => {
         rb = 0;
@@ -8737,8 +7504,7 @@ var sidebarMethods = {
     let last = current();
     const obs = new MutationObserver(() => {
       const cur = current();
-      const hiddenBar = !!tabsEl.closest(".lg-tab-widget") && !tabsEl.classList.contains("lg-wg-open");
-      if (cur && last && cur !== last && last.isConnected && inner.children.length > 1 && !hiddenBar) lens.moveTo(last, cur);
+      if (cur && last && cur !== last && last.isConnected && inner.children.length > 1) lens.moveTo(last, cur);
       if (cur !== last) this.updateNavMore(tabsEl);
       else {
         this.renderNavRow(tabsEl);
@@ -8754,194 +7520,6 @@ var sidebarMethods = {
 
 // src/tabs.ts
 var import_obsidian14 = require("obsidian");
-
-// src/web-page.ts
-var isWebView = (v) => !!v && typeof v.getViewType === "function" && v.getViewType() === "webviewer";
-var WEB_KEYS_PASS = /* @__PURE__ */ new Set(["Enter", "Escape", "ArrowUp", "ArrowDown", "Tab"]);
-var WEB_CARD_K = 2;
-var WEB_PAGE_SCRIPT = `(() => {
-  const prevX = window.__lgInset;
-  window.__lgInset = __LG_INSET__;
-  // \uACE0\uC815 \uC694\uC18C\uAC00 \uC0C8 \uC790\uB9AC\uB85C \uC6C0\uC9C1\uC774\uB294 \uC2DC\uAC04(ms). \uD0ED \uC904\uC744 \uC811\uACE0 \uD3BC \uB54C \uB760\uC640 \uAC19\uC774 \uC6C0\uC9C1\uC774\uAC8C \uD55C\uB2E4. \uC774\uBC88\uC5D0 \uB9DE\uCD9C \uB54C\uB9CC \uC4F4\uB2E4
-  window.__lgAnim = __LG_ANIM__;
-  // \uD50C\uB7EC\uADF8\uC778\uC774 \uBCF4\uB0B8 \uC2DC\uAC01. \uD398\uC774\uC9C0\uC5D0 \uB2FF\uAE30\uAE4C\uC9C0 \uAC78\uB9B0 \uC2DC\uAC04\uB9CC\uD07C \uC6C0\uC9C1\uC784\uC744 \uC55E\uB2F9\uACA8 \uB760\uC640 \uB9DE\uCD98\uB2E4: \uADF8\uB9CC\uD07C \uB9C9\uB300\uAC00 \uB760\uBCF4\uB2E4 \uB2A6\uAC8C \uCD9C\uBC1C\uD588\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
-  window.__lgLate = Math.max(0, Date.now() - __LG_SENT__);
-  // \uB2E4\uC2DC \uB123\uC744 \uB54C(\uD0ED \uC904 \uCD95\uC18C\uB85C \uB760 \uB192\uC774\uAC00 \uBC14\uB01C) \uC704 \uC5EC\uBC31\uC774 \uBC14\uB010 \uB9CC\uD07C \uC2A4\uD06C\uB864\uC744 \uC62E\uACA8, \uC77D\uB358 \uB0B4\uC6A9\uC774 \uC81C\uC790\uB9AC\uC5D0 \uC788\uAC8C \uD55C\uB2E4
-  if (window.__lgGS) { window.__lgGS(); window.__lgAnim = 0; if (prevX != null && scrollY > 0) scrollBy(0, window.__lgInset - prevX); return; }
-  const root = document.documentElement;
-  // \uD654\uBA74 \uC704\uCABD\uC5D0 \uBD99\uB294 \uACE0\uC815\xB7\uC2A4\uD2F0\uD0A4 \uC694\uC18C\uB97C \uC5EC\uBC31\uB9CC\uD07C \uB0B4\uB9B0\uB2E4. \uACE0\uC815 \uC694\uC18C\uB294 \uD0ED \uC904 \uC544\uB798 FIX_BAND(px)\uAE4C\uC9C0 \uCC3E\uB294\uB2E4: \uB9E8 \uC704 \uB760\uB9CC \uBCF4\uBA74
-  // \uC720\uD29C\uBE0C\uCC98\uB7FC \uC0C1\uB2E8 \uBC14 \uBC11\uC5D0 \uBD99\uB294 \uACE0\uC815 \uC694\uC18C(\uC67C\uCABD \uBA54\uB274\xB7\uCE69 \uC904)\uAC00 \uC81C\uC790\uB9AC\uC5D0 \uB0A8\uC544 \uB0B4\uB824\uC628 \uC0C1\uB2E8 \uBC14\uC640 \uACB9\uCCE4\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801).
-  // \uD398\uC774\uC9C0 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uC9C1\uC811 \uC790\uB9AC\uB97C \uC815\uD558\uB294 \uC694\uC18C(\uC778\uB77C\uC778 top, \uD234\uD301\xB7\uD31D\uC5C5)\uB294 \uAC74\uB4DC\uB9AC\uC9C0 \uC54A\uB294\uB2E4. \uC2A4\uD2F0\uD0A4\uB294 \uD654\uBA74 \uB9E8 \uC704\uC5D0 \uBD99\uC740 \uAC83\uB9CC
-  const FIX_BAND = 300;
-  // \uC694\uC18C e \uC758 top \uC744 v \uB85C \uC62E\uAE34\uB2E4. \uB760\uC640 \uAC19\uC774 \uC6C0\uC9C1\uC77C \uB54C(__lgAnim)\uB294 \uC7A0\uAE50 top \uC804\uD658\uC744 \uAC74\uB2E4(\uC6D0\uB798 \uC778\uB77C\uC778 \uC804\uD658\uC740 \uB05D\uB098\uBA74 \uB418\uB3CC\uB9B0\uB2E4).
-  // \uD398\uC774\uC9C0 \uD2C0(lgPage)\uC740 \uC2A4\uD06C\uB864 \uBCF4\uC815\uACFC \uD568\uAED8 \uBC14\uB85C \uC62E\uAE34\uB2E4: \uCC9C\uCC9C\uD788 \uC62E\uAE30\uBA74 \uBCF4\uC815\uC73C\uB85C \uD55C \uBC88, \uD2C0\uC774 \uC6C0\uC9C1\uC5EC \uB610 \uD55C \uBC88 \uB0B4\uC6A9\uC774 \uB35C\uCEF9\uAC70\uB838\uB2E4 (\uC720\uD29C\uBE0C).
-  // \uCC98\uC74C \uC62E\uAE38 \uB54C(fresh)\uB3C4 \uC0AC\uC774\uD2B8\uAC00 top \uC5D0 \uAC78\uC5B4 \uB454 \uC804\uD658\uC744 \uC7A0\uAE50 \uAEBC \uBC14\uB85C \uC62E\uAE34\uB2E4: \uC0C8 \uD398\uC774\uC9C0\uB9C8\uB2E4 \uB9C9\uB300\uAC00 \uB9E8 \uC704\uC5D0\uC11C \uBBF8\uB044\uB7EC\uC838 \uB0B4\uB824\uC654\uB2E4 (obsidian.md)
-  const put = (e, v, fresh) => {
-    const ms = window.__lgAnim || 0;
-    const page = e.dataset.lgPage !== undefined;
-    if (ms && !page) {
-      if (e.dataset.lgTr === undefined) {
-        e.dataset.lgTr = e.style.getPropertyValue("transition");
-        e.style.setProperty("transition", "top " + ms + "ms cubic-bezier(0.2, 0.8, 0.2, 1) -" + (window.__lgLate || 0) + "ms", "important");
-        setTimeout(() => {
-          if (e.dataset.lgTr === undefined) return;
-          if (e.dataset.lgTr) e.style.setProperty("transition", e.dataset.lgTr); else e.style.removeProperty("transition");
-          delete e.dataset.lgTr;
-        }, ms + 50);
-      }
-      e.style.setProperty("top", v, "important");
-    } else if (fresh || page) {
-      const tr = e.style.getPropertyValue("transition");
-      const pr = e.style.getPropertyPriority("transition");
-      e.style.setProperty("transition", "none", "important");
-      e.style.setProperty("top", v, "important");
-      void e.offsetTop;
-      if (tr) e.style.setProperty("transition", tr, pr); else e.style.removeProperty("transition");
-    } else e.style.setProperty("top", v, "important");
-  };
-  const pageCB = () => getComputedStyle(document.body).position === "static" && getComputedStyle(root).position === "static";
-  // quick: \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB9CC \uB9DE\uCD98\uB2E4 (\uBB38\uC11C\uAC00 \uBC14\uB010 \uADF8 \uC790\uB9AC\uC5D0\uC11C \uBD80\uB978\uB2E4)
-  const fixTop = (reset, quick) => {
-    const X = window.__lgInset || 0;
-    if (reset) {
-      document.querySelectorAll("[data-lg-top]").forEach((e) => { e.style.removeProperty("top"); delete e.dataset.lgTop; delete e.dataset.lgPage; });
-      return;
-    }
-    if (!X) return;
-    const seen = new Set();
-    // \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB294 \uC9C0\uAE08 \uC790\uB9AC\uC640 \uC0C1\uAD00\uC5C6\uC774 \uC0C8 \uC5EC\uBC31\uC73C\uB85C \uC62E\uAE34\uB2E4. \uCC0D\uC5B4 \uCC3E\uAE30\uB9CC \uD558\uBA74 \uC5EC\uBC31\uC774 \uCEE4\uC9C8 \uB54C(\uD0ED \uC904\uC744 \uD3BC \uB54C) \uB0AE\uC740 \uC0C1\uB2E8 \uBC14\uAC00
-    // \uCC0D\uB294 \uC790\uB9AC \uC704\uC5D0 \uC788\uC5B4 \uAC78\uB9AC\uC9C0 \uC54A\uC558\uB2E4 (\uC720\uD29C\uBE0C, \uC0AC\uC6A9\uC790 \uC9C0\uC801)
-    for (const e of document.querySelectorAll("[data-lg-top]")) {
-      seen.add(e);
-      // \uC2A4\uD06C\uB864\uC5D0 \uB530\uB77C \uACE0\uC815\uACFC \uC77C\uBC18 \uBC30\uCE58\uB97C \uC624\uAC00\uB294 \uC694\uC18C(\uC720\uD29C\uBE0C \uBD84\uB958 \uCE69 \uC904)\uB294 \uACE0\uC815\uC77C \uB54C\uB9CC \uB0B4\uB9B0\uB2E4. \uC77C\uBC18 \uBC30\uCE58\uB85C \uB3CC\uC544\uC654\uC744 \uB54C top \uC774 \uB0A8\uC544 \uC788\uC73C\uBA74
-      // \uC774\uBBF8 \uB0B4\uB824\uAC04 \uD398\uC774\uC9C0 \uD2C0 \uC548\uC5D0\uC11C \uD55C \uBC88 \uB354 \uB0B4\uB824\uAC14\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
-      const pos = getComputedStyle(e).position;
-      if (e.dataset.lgPage !== undefined ? pos !== "absolute" : pos !== "fixed" && pos !== "sticky") {
-        if (e.style.getPropertyValue("top")) e.style.removeProperty("top");
-        continue;
-      }
-      const v = (parseFloat(e.dataset.lgTop) + X) + "px";
-      if (e.style.getPropertyValue("top") === v && e.style.getPropertyPriority("top") === "important") continue;
-      put(e, v, false);
-    }
-    if (quick) return;
-    const w = window.innerWidth;
-    const ys = [1, Math.max(1, X - 1)];
-    for (let y = X + 4; y < X + FIX_BAND && y < window.innerHeight; y += 24) ys.push(y);
-    for (const fx of [0.02, 0.15, 0.3, 0.5, 0.7, 0.85, 0.98]) {
-      for (const y of ys) {
-        for (const el of document.elementsFromPoint(w * fx, y)) {
-          for (let e = el; e && e !== root && e !== document.body; e = e.parentElement) {
-            if (seen.has(e)) break;
-            seen.add(e);
-            const cs = getComputedStyle(e);
-            const fixed = cs.position === "fixed";
-            // \uBB38\uC11C \uAE30\uC900 \uC808\uB300 \uC704\uCE58 \uD2C0(body \uBC14\uB85C \uC544\uB798, \uC704\uCE58 \uC7A1\uD78C \uC870\uC0C1 \uC5C6\uC74C)\uC740 html \uC704 \uC5EC\uBC31\uC744 \uB530\uB974\uC9C0 \uC54A\uC544 \uB0B4\uC6A9\uC774 \uD0ED \uC904 \uB4A4\uC5D0 \uB0A8\uC558\uB2E4
-            // (\uC720\uD29C\uBE0C ytd-app, \uC0AC\uC6A9\uC790 \uC9C0\uC801). \uACE0\uC815 \uC694\uC18C\uCC98\uB7FC top \uC5D0 \uC5EC\uBC31\uC744 \uB354\uD55C\uB2E4
-            const page = cs.position === "absolute" && e.parentElement === document.body && pageCB();
-            if (!fixed && !page && cs.position !== "sticky") continue;
-            let fresh = false;
-            if (e.dataset.lgTop === undefined) {
-              if (e.style.top) continue;
-              if (!fixed && !page && y > X) continue;
-              const t = parseFloat(cs.top);
-              if (!isFinite(t)) continue;
-              e.dataset.lgTop = String(t);
-              if (page) e.dataset.lgPage = "";
-              fresh = true;
-            }
-            const v = (parseFloat(e.dataset.lgTop) + X) + "px";
-            // \uAC19\uC740 \uAC12\uC774\uBA74 \uB2E4\uC2DC \uC4F0\uC9C0 \uC54A\uB294\uB2E4 (\uC4F0\uBA74 \uBB38\uC11C \uBCC0\uD654 \uAC10\uC2DC\uAC00 \uB2E4\uC2DC \uBD88\uB824 \uB05D\uC5C6\uC774 \uB3C8\uB2E4)
-            if (e.style.getPropertyValue("top") !== v || e.style.getPropertyPriority("top") !== "important") {
-              put(e, v, fresh);
-            }
-          }
-        }
-      }
-    }
-  };
-  let raf = 0;
-  let timer = 0;
-  const tick = () => { raf = 0; fixTop(false); };
-  const soon = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  const later = () => { clearTimeout(timer); timer = setTimeout(tick, 250); };
-  addEventListener("scroll", soon, { passive: true, capture: true });
-  addEventListener("resize", soon);
-  // \uD398\uC774\uC9C0\uB97C \uADF8\uB9AC\uB294 \uC911(webEarly \uB85C \uC77C\uCC0D \uB123\uC5C8\uC744 \uB54C)\uC5D0\uB294 \uB2E4\uC74C \uD654\uBA74 \uC804\uC5D0 \uBC14\uB85C \uB9DE\uCD98\uB2E4: \uBBF8\uB8E8\uBA74 \uACE0\uC815 \uB9C9\uB300\uAC00 \uB9E8 \uC704\uC5D0 \uADF8\uB824\uC84C\uB2E4\uAC00 \uB0B4\uB824\uC654\uB2E4
-  // \uC774\uBBF8 \uC62E\uAE34 \uC694\uC18C\uB294 \uBB38\uC11C\uAC00 \uBC14\uB010 \uADF8 \uC790\uB9AC(\uB2E4\uC74C \uD654\uBA74 \uC804)\uC5D0\uC11C \uBC14\uB85C \uB9DE\uCD98\uB2E4: \uC0AC\uC774\uD2B8\uAC00 \uACE0\uC815\uC744 \uD480\uAC70\uB098 \uB2E4\uC2DC \uAC78\uBA74 \uD55C \uD654\uBA74 \uB3D9\uC548 \uC5C9\uB6B1\uD55C \uC790\uB9AC\uC5D0 \uADF8\uB824\uC84C\uB2E4 (\uC720\uD29C\uBE0C \uBD84\uB958 \uCE69 \uC904).
-  // \uACE0\uC815\uC744 \uBC14\uAFB8\uB294 \uC18D\uC131\uC740 \uC0AC\uC774\uD2B8\uB9C8\uB2E4 \uB2EC\uB77C(class, style \uC678 \uC0AC\uC6A9\uC790 \uC815\uC758 \uC18D\uC131) \uBAA8\uB4E0 \uC18D\uC131 \uBCC0\uD654\uB97C \uBCF8\uB2E4
-  new MutationObserver(() => { if (window.__lgInset) fixTop(false, true); if (document.readyState === "loading") soon(); else later(); }).observe(root, { childList: true, subtree: true, attributes: true });
-  // \uD398\uC774\uC9C0 \uC2A4\uD06C\uB864\uBC14\uAC00 \uD0ED \uC904 \uB4A4\uAE4C\uC9C0 \uC62C\uB77C\uAC00\uC9C0 \uC54A\uAC8C \uC704 \uB05D\uC744 \uC5EC\uBC31\uB9CC\uD07C \uB0B4\uB9B0\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801). \uC2A4\uD06C\uB864\uBC14 \uC704\uCE58\uB294 \uAE30\uBCF8 \uC2A4\uD06C\uB864\uBC14\uC5D0\uC120 \uBABB \uBC14\uAFD4,
-  // \uC0AC\uC774\uD2B8\uAC00 \uB530\uB85C \uAFB8\uBBF8\uC9C0 \uC54A\uC558\uC73C\uBA74 \uC587\uC740 \uBC18\uD22C\uBA85 \uC2A4\uD06C\uB864\uBC14\uB85C \uBC14\uAFBC\uB2E4(:where \uB77C \uC0AC\uC774\uD2B8 \uAFB8\uBC08\uC774 \uC774\uAE34\uB2E4)
-  const sheet = () => {
-    let st = document.getElementById("lg-gs-style");
-    if (!st) { st = document.createElement("style"); st.id = "lg-gs-style"; (document.head || root).appendChild(st); }
-    const X = window.__lgInset || 0;
-    st.textContent = X ? ":where(html)::-webkit-scrollbar{width:12px;height:12px;background:transparent}" +
-      ":where(html)::-webkit-scrollbar-thumb{background-color:rgba(128,128,128,.45);border:3px solid transparent;background-clip:padding-box;border-radius:8px}" +
-      ":where(html)::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.7)}" +
-      ":where(html)::-webkit-scrollbar-track,:where(html)::-webkit-scrollbar-corner{background:transparent}" +
-      "html::-webkit-scrollbar-track{margin-top:" + X + "px !important}" : "";
-  };
-  window.__lgGS = (reset) => {
-    const X = window.__lgInset || 0;
-    if (X) {
-      root.style.setProperty("padding-top", X + "px", "important");
-      root.style.setProperty("scroll-padding-top", X + "px", "important");
-    } else {
-      root.style.removeProperty("padding-top");
-      root.style.removeProperty("scroll-padding-top");
-    }
-    sheet();
-    // \uC5EC\uBC31\uC774 \uB0A8\uC544 \uC788\uC73C\uBA74 \uCC98\uC74C \uAE30\uC5B5\uD55C \uC6D0\uB798 top \uC5D0 \uC0C8 \uC5EC\uBC31\uB9CC \uB354\uD55C\uB2E4. \uC9C0\uC6B0\uACE0 \uB2E4\uC2DC \uC77D\uC73C\uBA74 \uC0AC\uC774\uD2B8\uAC00 top \uC5D0 \uC804\uD658\uC744 \uAC78\uC5B4 \uB454 \uACBD\uC6B0
-    // \uC544\uC9C1 \uB0B4\uB824\uAC00 \uC788\uB294 \uAC12\uC744 \uC6D0\uB798 \uAC12\uC73C\uB85C \uC77D\uC5B4, \uD0ED \uC904\uC744 \uC811\uACE0 \uD3BC \uB54C\uB9C8\uB2E4 \uACE0\uC815 \uB9C9\uB300\uAC00 \uC810\uC810 \uB0B4\uB824\uAC14\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
-    if (!X || reset) fixTop(true);
-    if (!reset) tick();
-  };
-  window.__lgGS();
-  window.__lgAnim = 0;
-})();`;
-var WEB_MOUSE_SCRIPT = `(() => {
-  if (window.__lgMouse) return;
-  window.__lgMouse = true;
-  addEventListener("mouseup", (e) => {
-    if (e.button === 3) { e.preventDefault(); window.__lgNavReq = "back"; }
-    else if (e.button === 4) { e.preventDefault(); window.__lgNavReq = "forward"; }
-  }, true);
-})();`;
-var WEB_SCROLL_SCRIPT = "(() => { const n = window.__lgNavReq || ''; window.__lgNavReq = ''; return [(document.scrollingElement || document.documentElement).scrollTop, n]; })()";
-var WEB_MINI_POLL_MS = 120;
-var WEB_COLOR_SCRIPT = `(() => {
-  const root = document.documentElement;
-  // \uBC18\uD22C\uBA85 \uBC30\uACBD\uC740 \uAC74\uB108\uB6F4\uB2E4: \uADF8 \uC0C9\uC744 \uC4F0\uBA74 \uD0ED \uC904 \uBC84\uD2BC\xB7\uAE00\uC790 \uC0C9\uAE4C\uC9C0 \uBC18\uD22C\uBA85\uD574\uC838 \uB9E8 \uC704\uB85C \uC62C\uB838\uC744 \uB54C \uC0AC\uB77C\uC84C\uB2E4 (\uC0AC\uC6A9\uC790 \uC9C0\uC801)
-  const alpha = (c) => {
-    const m = /\\/\\s*([\\d.]+)(%?)\\s*\\)$/.exec(c) || /^rgba\\([^)]*,\\s*([\\d.]+)(%?)\\s*\\)$/.exec(c);
-    return m ? parseFloat(m[1]) / (m[2] ? 100 : 1) : 1;
-  };
-  const clear = (bg) => !bg || bg === "transparent" || alpha(bg) < 0.95;
-  // \uD398\uC774\uC9C0 \uBC30\uACBD\uC0C9: html, \uC5C6\uC73C\uBA74 body \uBC30\uACBD (\uC0AC\uC6A9\uC790 \uC694\uCCAD: \uB300\uD45C \uC0C9(theme-color)\uBCF4\uB2E4 \uC790\uC5F0\uC2A4\uB7FD\uB2E4).
-  // \uB458 \uB2E4 \uD22C\uBA85\uC774\uBA74 \uBE0C\uB77C\uC6B0\uC800 \uAE30\uBCF8 \uBC14\uD0D5(\uB77C\uC774\uD2B8 \uD770\uC0C9, \uB2E4\uD06C \uC0C9 \uCCB4\uACC4\uBA74 Chromium \uAE30\uBCF8 #121212)
-  for (const el of [root, document.body]) {
-    const bg = el && getComputedStyle(el).backgroundColor;
-    if (!clear(bg)) return bg;
-  }
-  const dark = /dark/.test(getComputedStyle(root).colorScheme) && matchMedia("(prefers-color-scheme: dark)").matches;
-  return dark ? "#121212" : "#ffffff";
-})()`;
-var WEB_TINT_POLL_MS = 1e3;
-var webHost = (view) => {
-  const url = view && view.url;
-  try {
-    const u = new URL(url);
-    if (/^https?:$/.test(u.protocol) && u.hostname) return u.hostname.replace(/^www\./, "");
-  } catch {
-  }
-  return view && typeof view.getDisplayText === "function" && view.getDisplayText() || "";
-};
-var WEB_DARK_DIM = 0.5;
-var WEB_DARK_DIM_FROM = 0.6;
-
-// src/tabs.ts
 var ACT_SRC = /* @__PURE__ */ new WeakMap();
 var ACT_KEY = /* @__PURE__ */ new WeakMap();
 var ACT_LIST = /* @__PURE__ */ new WeakMap();
@@ -9072,7 +7650,6 @@ var tabsMethods = {
     for (const leaf of leaves) {
       this.setupTabMenu(leaf);
       this.tabBookmark(leaf);
-      this.tabFolderColor(leaf);
       const v = leaf.view;
       if (v && v.moreOptionsButtonEl) v.moreOptionsButtonEl.addClass(HIDDEN);
       if (v && v.modeButtonEl) v.modeButtonEl.addClass(HIDDEN);
@@ -9137,7 +7714,6 @@ var tabsMethods = {
   actionRoom(tools) {
     const header = tools.parentElement;
     if (!header) return ACT_MAX;
-    if (!laidOut(header)) return header.lgActRoom ?? ACT_MAX;
     const hs = getComputedStyle(header);
     const ts = getComputedStyle(tools);
     const w = header.clientWidth - parseFloat(hs.paddingLeft) - parseFloat(hs.paddingRight);
@@ -9149,7 +7725,7 @@ var tabsMethods = {
     const acts = tools.querySelectorAll(":scope > .lg-act-btn").length;
     const base = tools.offsetWidth - acts * per;
     const free = (w - center) / 2 - gap - base;
-    return header.lgActRoom = Math.max(0, Math.min(ACT_MAX, Math.floor(free / per)));
+    return Math.max(0, Math.min(ACT_MAX, Math.floor(free / per)));
   },
   // 퍼즐 버튼 메뉴: 묶인 버튼마다 항목 하나. 이름은 원래 버튼 이름의 첫 줄, 기호는 원래 버튼 기호. 누르면 원래 버튼을 누른다
   openActionMenu(anchor) {
@@ -9349,25 +7925,6 @@ var tabsMethods = {
   },
   // 탭 줄(트랙)이 편집창 가운데 오도록, 왼쪽(뒤로·앞으로)과 오른쪽(읽기·+·목록·창 제어 자리) 폭 차이만큼
   // 좁은 쪽에 빈칸을 둔다. 빈칸은 탭이 많아 자리가 모자라면 먼저 줄어든다 (CSS: .lg-tab-balance)
-  // 편집창 탭이 많아 줄어들 때 선택 탭은 최소 폭(테마, 기본 탭 폭의 0.6배)을 갖고, 나머지 탭은 남은 자리를 똑같이 나눈 몫을
-  // 최소 폭으로 갖는다 (사용자 요청). 선택이 바뀌면 전 탭은 선택 폭 → 몫, 새 탭은 몫 → 선택 폭으로 같은 구간을 같은 전환으로 오가
-  // 나머지 탭이 넓어졌다 줄어들지 않는다. 몫 없이 최소 폭 0 에서 오가면 두 탭이 실제로 변하기 시작하는 시점이 달라 나머지가 출렁였다 (사용자 지적).
-  // 몫은 테마가 탭 줄 폭의 백분율로 계산하고, 여기서는 탭 수(--lg-tab-n)와 탭 사이 간격 합(--lg-tab-gaps)만 넣는다(탭을 열고 닫을 때만 바뀐다).
-  // 예전엔 몫을 픽셀로 재서 넣어, 좌우 패널을 여닫는 동안 편집창 폭이 바뀔 때마다 상속되는 변수가 매 프레임 바뀌고 탭 줄 전체 스타일을 다시 계산해
-  // 프레임이 끊겼다 (사용자 지적, 측정: 이것만 끄면 여닫기 8번에 끊긴 프레임 10 → 0)
-  tabShare(tabsEl, inner) {
-    const n = tabsEl.classList.contains("mod-stacked") || !tabsEl.closest(".mod-root") ? 0 : inner.querySelectorAll(":scope > .workspace-tab-header:not(.lg-tab-leaving)").length;
-    if (n < 2) {
-      if (inner.style.getPropertyValue("--lg-tab-n")) {
-        inner.style.removeProperty("--lg-tab-n");
-        inner.style.removeProperty("--lg-tab-gaps");
-      }
-      return;
-    }
-    if (inner.style.getPropertyValue("--lg-tab-n") === String(n)) return;
-    const gap = parseFloat(getComputedStyle(inner).columnGap) || 0;
-    inner.setCssProps({ "--lg-tab-n": String(n), "--lg-tab-gaps": `${(gap * (n - 1)).toFixed(1)}px` });
-  },
   balanceTabs(tabsEl) {
     const header = tabsEl.querySelector(":scope > .workspace-tab-header-container");
     const inner = header && header.querySelector(":scope > .workspace-tab-header-container-inner");
@@ -9390,15 +7947,9 @@ var tabsMethods = {
     const now = (header.ownerDocument.defaultView || window).performance.now();
     if (header.lgBalanceAt != null && now - header.lgBalanceAt < 4) return;
     header.lgBalanceAt = now;
-    this.tabShare(tabsEl, inner);
     if (Math.abs(header.clientWidth - (header.lgFitW || 0)) > 8) {
-      const win = header.ownerDocument.defaultView || window;
-      win.clearTimeout(header.lgFitTimer);
-      header.lgFitTimer = win.setTimeout(() => {
-        if (this.unloaded || !header.isConnected) return;
-        header.lgFitW = header.clientWidth;
-        this.requestRefresh();
-      }, FIT_SETTLE_MS);
+      header.lgFitW = header.clientWidth;
+      this.requestRefresh();
     }
     const hr = header.getBoundingClientRect();
     const cs = getComputedStyle(header);
@@ -9566,11 +8117,6 @@ var tabsMethods = {
         });
         obs.observe(box, { childList: true });
         this.observers.push(obs);
-        view.register(() => {
-          obs.disconnect();
-          this.titleWatched.delete(box);
-          this.observers = this.observers.filter((x) => x !== obs);
-        });
       }
     }
   },
@@ -9588,6 +8134,13 @@ var tabsMethods = {
       if (node.parentElement !== (holder || el)) continue;
       parent.insertBefore(node, next && next.parentElement === parent ? next : null);
     }
+  },
+  // 보기의 버튼 줄 (Bases 툴바, Kanban 보드 버튼 줄). 없거나 숨어 있으면 null
+  viewBar(view) {
+    const type = view.getViewType();
+    const sel = type === "bases" ? ":scope > .view-content > .bases-header" : type === "kanban" ? ":scope > .view-header" : null;
+    const el = sel ? view.containerEl.querySelector(sel) : null;
+    return el && el.getClientRects().length ? el : null;
   },
   // 경로 알약이 첫 줄에 보이는지 (경로 표시를 켰거나 탭 쌓기 모드, 휴대폰 제외)
   pathShown(tabsEl) {
@@ -9628,19 +8181,20 @@ var tabsMethods = {
       this.webWire(view);
       this.webInject(view, false);
       this.webTint(view);
-    } else {
-      const fc = isWeb ? "" : this.folderTintOf(view);
-      const pc = isWeb ? "" : this.folderPillOf(view);
-      const doc = tabsEl.ownerDocument;
-      if (fc || pc) this.paintTabTint(tabsEl, fc ? this.darkDim(fc, doc) : null, true, pc ? this.darkDim(pc, doc) : "");
-      else if (tabsEl.classList.contains("lg-web-tinted") || tabsEl.classList.contains("lg-folder-tinted")) this.paintTabTint(tabsEl, null);
+    } else if (tabsEl.classList.contains("lg-web-tinted")) {
+      tabsEl.classList.remove("lg-web-tinted");
+      const h = tabsEl.querySelector(":scope > .workspace-tab-header-container");
+      if (h) {
+        h.classList.remove("lg-glass-mix", "lg-glass-dk");
+        h.style.removeProperty("--lg-glass-t");
+      }
     }
-    this.widgetWc();
-    tabsEl.querySelectorAll(":scope > .workspace-tab-header-container .workspace-tab-header.lg-tab-fc").forEach((h) => this.tabIconFix(h));
     if (switched) {
       void slab.offsetWidth;
       slab.classList.remove("lg-no-tr");
     }
+    const bar = view && !import_obsidian14.Platform.isMobile ? this.viewBar(view) : null;
+    tabsEl.classList.toggle("lg-slab-ext", !!bar);
     const isMd = view instanceof import_obsidian14.MarkdownView;
     mode.classList.remove(HIDDEN);
     mode.classList.toggle("lg-mode-off", !isMd && !isWeb);
@@ -9675,16 +8229,6 @@ var webMethods = {
   // 웹 뷰어 탭 줄 축소 (사용자 요청): 보이는 웹 탭의 페이지 스크롤 위치를 물어 편집창과 같은 판단(miniFeed)에 넣는다.
   // 같은 질문으로 마우스 옆 버튼 요청(WEB_MOUSE_SCRIPT)도 받는다.
   // 앞 질문이 끝나기 전엔 다시 묻지 않는다. 여백을 다시 맞춘 직후(lgMiniSkip)는 그 때문에 옮긴 스크롤을 기준으로만 삼는다
-  // 페이지 스크롤 묻기(webMiniTick)는 웹 뷰어 탭이 하나라도 있을 때만 돌린다 (검토 지적: 웹 뷰어가 없어도 WEB_MINI_POLL_MS 마다 깨어났다).
-  // 탭을 열고 닫으면 레이아웃이 바뀌어 다시 맞춘다
-  webMiniSync() {
-    const want = !this.unloaded && this.app.workspace.getLeavesOfType("webviewer").length > 0;
-    if (want && !this.webMiniTimer) this.webMiniTimer = window.setInterval(() => this.webMiniTick(), WEB_MINI_POLL_MS);
-    else if (!want && this.webMiniTimer) {
-      window.clearInterval(this.webMiniTimer);
-      this.webMiniTimer = 0;
-    }
-  },
   webMiniTick() {
     if (this.unloaded || document.hidden) return;
     this.app.workspace.getLeavesOfType("webviewer").forEach((leaf) => {
@@ -10002,7 +8546,6 @@ var webMethods = {
   webWire(view) {
     const wv = view.webview;
     if (!this.wvWired) this.wvWired = /* @__PURE__ */ new WeakSet();
-    if (wv) this.webTintSync();
     if (!wv || this.wvWired.has(wv)) return;
     this.wvWired.add(wv);
     this.registerDomEvent(wv, "dom-ready", () => {
@@ -10013,24 +8556,16 @@ var webMethods = {
     this.registerDomEvent(wv, "did-stop-loading", () => this.webReadTint(view));
     this.registerDomEvent(wv, "did-navigate-in-page", () => this.webReadTint(view));
     if (view.webviewMounted) this.webInject(view, true);
-  },
-  // 보이는 웹 페이지 색을 주기적으로 다시 읽는다 (플러그인 전체에 하나). 웹 뷰어가 모두 닫히거나 설정을 끄면 스스로 멈추고,
-  // 다시 웹 탭을 맞출 때(webWire) 켠다
-  webTintSync() {
-    if (this.webTintPoll || this.unloaded || !this.settings.webTint) return;
-    this.webTintPoll = window.setInterval(() => {
-      const leaves = this.app.workspace.getLeavesOfType("webviewer");
-      if (this.unloaded || !this.settings.webTint || !leaves.length) {
-        window.clearInterval(this.webTintPoll);
-        this.webTintPoll = 0;
-        return;
-      }
-      if (document.hidden) return;
-      leaves.forEach((leaf) => {
-        const tabs = leaf.parent && leaf.parent.containerEl;
-        if (tabs && this.activeLeafOf(tabs) === leaf) this.webReadTint(leaf.view);
-      });
-    }, WEB_TINT_POLL_MS);
+    if (!this.webTintPoll) {
+      this.webTintPoll = window.setInterval(() => {
+        if (this.unloaded || !this.settings.webTint) return;
+        this.app.workspace.getLeavesOfType("webviewer").forEach((leaf) => {
+          const tabs = leaf.parent && leaf.parent.containerEl;
+          if (tabs && this.activeLeafOf(tabs) === leaf) this.webReadTint(leaf.view);
+        });
+      }, WEB_TINT_POLL_MS);
+      this.registerInterval(this.webTintPoll);
+    }
   },
   // 웹 뷰어 마우스 옆 버튼 (WEB_MOUSE_SCRIPT): 페이지가 준비될 때마다 넣는다. 몰입형 웹 보기와 상관없이
   webMouseWire(view) {
@@ -10151,75 +8686,22 @@ var webMethods = {
     const leaf = view.leaf;
     const tabs = leaf && leaf.parent && leaf.parent.containerEl;
     if (!tabs || this.activeLeafOf(tabs) !== leaf) return;
+    const dark = tabs.ownerDocument.body.classList.contains("theme-dark");
     const tint = view.mode === "webview" ? view.lgTint : null;
-    this.paintTabTint(tabs, tint ? this.darkDim(tint, tabs.ownerDocument) : null);
-  },
-  // 다크 모드면 탭 줄 색에 검정을 조금 섞는다 (사용자 요청: 웹 페이지 색, 폴더 색 탭 줄도 웹 뷰어와 같게).
-  // 밝은 색일수록 더: OKLab 명도 WEB_DARK_DIM_FROM 부터 섞기 시작해 흰색에서 WEB_DARK_DIM 까지
-  darkDim(c, doc) {
-    if (!doc.body.classList.contains("theme-dark")) return c;
-    const L0 = colorLightness(c, doc);
+    const L0 = tint && dark ? colorLightness(tint, tabs.ownerDocument) : null;
     const k = L0 == null ? 0 : WEB_DARK_DIM * Math.min(1, Math.max(0, (L0 - WEB_DARK_DIM_FROM) / (1 - WEB_DARK_DIM_FROM)));
-    return k > 0 ? colorDim(c, k, doc) : c;
-  },
-  // 태블릿 상태 표시줄 자리(시계·배터리 줄)도 맨 위 탭 줄 유리판 색으로 (사용자 요청). Obsidian 은 모바일에서 편집창 칸(.mod-root)에
-  // 안전 영역만큼 위 여백을 두고 시스템 상태 표시줄 색으로 칠해, 탭 줄 색이 바뀌어도 그 줄은 그대로였다. 유리판은 탭 묶음이 넘침을 잘라
-  // 위로 늘릴 수 없어, 맨 위 줄 탭 묶음(여럿이면 지금 묶음)의 색을 편집창 칸에 옮겨 단다(테마 .lg-status-tinted, --lg-status-tint)
-  statusTint() {
-    const root = this.app.workspace.rootSplit && this.app.workspace.rootSplit.containerEl;
-    if (!root) return;
-    const tops = Array.from(root.querySelectorAll(".workspace-tabs.mod-top"));
-    const top = tops.find((t) => t.classList.contains("mod-active")) || tops[0];
-    const c = root.ownerDocument.body.classList.contains("is-tablet") && top && top.classList.contains("lg-web-tinted") ? top.style.getPropertyValue("--lg-web-tint") : "";
-    const ws = this.app.workspace;
-    const els2 = [root, ws.leftSplit && ws.leftSplit.containerEl, ws.rightSplit && ws.rightSplit.containerEl].filter((e) => !!e);
-    for (const el of els2) {
-      el.classList.toggle("lg-status-tinted", !!c);
-      if (c) {
-        if (el.style.getPropertyValue("--lg-status-tint") !== c) el.style.setProperty("--lg-status-tint", c);
-      } else el.style.removeProperty("--lg-status-tint");
-    }
-  },
-  // 탭 줄 유리판·버튼을 한 색으로 칠한다(웹 페이지 대표 색, 폴더 색 탭 줄). c 가 비면 되돌린다.
-  // folder: 폴더 색이면 .lg-folder-tinted. 그 위 버튼은 기본 유리라 유리 세트를 섞지 않는다 (사용자 요청).
-  // 버튼 유리 채움은 기본 유리 바탕(--lg-glass-bg)을 폴더 색에 소프트 라이트로 섞은 색(--lg-folder-fill, 테마가 채움에 쓴다):
-  // 채움에만 섞기를 걸면 알약이 층을 따로 묶어 판까지 닿지 않아, 판 색에 섞은 결과를 미리 계산해 넣는다 (사용자 요청: 채움에만 소프트 라이트).
-  // 외곽선·양옆 선도 원래 색(검정)을 폴더 색에 소프트 라이트로 섞은 색(--lg-folder-edge)으로 (사용자 요청). 폴더 기호 마스크(--lg-folder-line, body)와 이름을 나눈다
-  // pill: 폴더 색 탭 줄에서 알약만 따로 따르는 색(Notebook Navigator 폴더 글자색). 없으면 c 를 따른다. c 없이 pill 만 있으면 유리판은 칠하지 않는다
-  paintTabTint(tabs, c, folder = false, pill2 = "") {
+    const c = k > 0 ? colorDim(tint, k, tabs.ownerDocument) : tint;
     if (c) tabs.setCssProps({ "--lg-web-tint": c });
-    else tabs.style.removeProperty("--lg-web-tint");
     tabs.classList.toggle("lg-web-tinted", !!c);
-    const base = folder ? pill2 || c : null;
-    tabs.classList.toggle("lg-folder-tinted", !!base);
-    const doc = tabs.ownerDocument;
-    const src = base ? resolveRgb(doc, "var(--lg-glass-bg)") : null;
-    const dst = base && src ? resolveRgb(doc, base) : null;
-    if (src && dst) tabs.setCssProps({ "--lg-folder-fill": softLight(src, dst), "--lg-folder-edge": softLight([0, 0, 0], dst) });
-    else {
-      tabs.style.removeProperty("--lg-folder-fill");
-      tabs.style.removeProperty("--lg-folder-edge");
-    }
     const header = tabs.querySelector(":scope > .workspace-tab-header-container");
-    const L = c && !folder ? colorLightness(c, tabs.ownerDocument) : null;
+    const L = c ? colorLightness(c, tabs.ownerDocument) : null;
     if (header) {
       header.classList.toggle("lg-glass-mix", L != null);
       const t = L != null ? Math.round(Math.min(1, Math.max(0, (GLASS_MIX_HI - L) / (GLASS_MIX_HI - GLASS_MIX_LO))) * 1e3) / 1e3 : 0;
       if (L != null) header.setCssProps({ "--lg-glass-t": String(t) });
       else header.style.removeProperty("--lg-glass-t");
       header.classList.toggle("lg-glass-dk", L != null && t >= 0.5);
-      const fill = tabs.style.getPropertyValue("--lg-folder-fill");
-      const rgb = fill ? resolveRgb(tabs.ownerDocument, fill) : null;
-      const lum = fill ? colorLightness(fill, tabs.ownerDocument) : null;
-      if (rgb && lum != null) {
-        const mx = Math.max(...rgb) / 255;
-        const mn = Math.min(...rgb) / 255;
-        const sat = mx > 0 ? (mx - mn) / mx : 0;
-        const k = Math.min(1, Math.max(0, lum - sat));
-        header.setCssProps({ "--lg-folder-hi-a": (0.2 + 0.3 * k).toFixed(3) });
-      } else header.style.removeProperty("--lg-folder-hi-a");
     }
-    this.statusTint();
   },
   // 색을 칠한 웹 탭 줄에서 연 메뉴·주소 카드·주소 제안도 같은 색 유리로 (사용자 요청). from 이 그 탭 줄이나 이미 칠한 팝업 안에 있으면
   // 탭 줄의 색(--lg-web-tint)과 유리 섞기 비율(--lg-glass-t)을 el 에 옮긴다. 팝업은 body 에 붙어 탭 줄 변수를 물려받지 못한다
@@ -10231,7 +8713,7 @@ var webMethods = {
       tint = pop.style.getPropertyValue("--lg-web-tint");
       t = pop.style.getPropertyValue("--lg-glass-t");
     } else {
-      const tabs = from.closest(".mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted)");
+      const tabs = from.closest(".mod-root .workspace-tabs.lg-web-tinted");
       if (!tabs) return;
       const header = tabs.querySelector(":scope > .workspace-tab-header-container");
       tint = tabs.style.getPropertyValue("--lg-web-tint");
@@ -10250,7 +8732,7 @@ var webMethods = {
     });
     for (const doc of this.docs) {
       if (!doc.body) continue;
-      doc.querySelectorAll(".lg-web-tinted").forEach((el) => el.classList.remove("lg-web-tinted", "lg-folder-tinted"));
+      doc.querySelectorAll(".lg-web-tinted").forEach((el) => el.classList.remove("lg-web-tinted"));
       doc.querySelectorAll(".mod-root .lg-glass-mix").forEach((el) => {
         el.classList.remove("lg-glass-mix", "lg-glass-dk");
         el.style.removeProperty("--lg-glass-t");
@@ -10271,1288 +8753,8 @@ var webMethods = {
   }
 };
 
-// src/vault-clear.ts
-var import_obsidian16 = require("obsidian");
-var CORE_VIEWS = /* @__PURE__ */ new Set(["file-explorer", "search", "bookmarks", "tag", "outline", "backlink", "outgoing-link", "all-properties", "file-properties", "localgraph", "graph", "empty"]);
-var SKIP_TAGS = /* @__PURE__ */ new Set(["CANVAS", "SVG", "IFRAME", "WEBVIEW", "VIDEO", "IMG"]);
-var MARKS = ["lg-vault-pad", "lg-vault-lift"];
-var vaultClearMethods = {
-  vaultClearAll() {
-    if (import_obsidian16.Platform.isMobile || this.unloaded) return;
-    const ws = this.app.workspace;
-    ws.iterateAllLeaves((leaf) => {
-      if (leaf.getRoot() === ws.leftSplit) this.vaultClear(leaf);
-    });
-  },
-  // 한 보기를 맞춘다. 보기 칸·크기·자식이 바뀌면 다시 맞추게 감시를 단다(보기 칸마다 한 번)
-  vaultClear(leaf) {
-    const root = leaf.view && leaf.view.containerEl;
-    if (!root) return;
-    const clear = () => root.querySelectorAll(".lg-vault-pad, .lg-vault-lift").forEach((e) => {
-      e.classList.remove(...MARKS);
-      e.style.removeProperty("--lg-vault-pb");
-      e.style.removeProperty("--lg-vault-mb");
-    });
-    const type = leaf.view.getViewType();
-    const doc = root.ownerDocument;
-    const vault = doc.querySelector(".workspace-split.mod-left-split .workspace-sidedock-vault-profile");
-    if (CORE_VIEWS.has(type) || !vault || !vault.getClientRects().length || !root.getClientRects().length) return clear();
-    const lr = root.getBoundingClientRect();
-    const vr = vault.getBoundingClientRect();
-    const h = Math.round(lr.bottom - vr.top);
-    if (h <= 0) return clear();
-    if (!root.lgVaultObs) {
-      const win = doc.defaultView || window;
-      let timer = 0;
-      const again = () => {
-        if (timer) return;
-        timer = win.setTimeout(() => {
-          timer = 0;
-          if (!this.unloaded && root.isConnected) this.vaultClear(leaf);
-        }, 150);
-      };
-      const mo = new win.MutationObserver(again);
-      mo.observe(root, { childList: true, subtree: true });
-      const ro = new win.ResizeObserver(again);
-      ro.observe(root);
-      root.lgVaultObs = mo;
-      this.observers.push(mo, ro);
-      this.register(() => {
-        clear();
-        delete root.lgVaultObs;
-      });
-    }
-    const content = root.querySelector(":scope > .view-content") || root;
-    const pads = [];
-    const lifts = [];
-    const bottomOf = (e) => e.getBoundingClientRect().bottom;
-    const atBottom = (e) => els(e.children).filter((k) => {
-      if (SKIP_TAGS.has(k.tagName.toUpperCase())) return false;
-      const r = k.getBoundingClientRect();
-      return r.height > 0 && r.width > 0 && Math.abs(r.bottom - lr.bottom) <= 1.5;
-    });
-    const scrollable = (e) => {
-      const oy = getComputedStyle(e).overflowY;
-      return oy === "auto" || oy === "scroll";
-    };
-    const walk = (e, depth) => {
-      if (depth > 12) return;
-      const kids = atBottom(e);
-      const wrapper = e.scrollHeight <= e.clientHeight + 1 && kids.some((k) => k.getBoundingClientRect().height >= e.clientHeight - 1);
-      if (scrollable(e) && !wrapper) {
-        pads.push(e);
-        return;
-      }
-      if (!kids.length) {
-        if (e !== content && e.getBoundingClientRect().height < lr.height * 0.5) lifts.push(e);
-        return;
-      }
-      kids.forEach((k) => walk(k, depth + 1));
-    };
-    clear();
-    if (Math.abs(bottomOf(content) - lr.bottom) <= 1.5) walk(content, 0);
-    for (const e of pads) {
-      e.style.setProperty("--lg-vault-pb", getComputedStyle(e).paddingBottom);
-      e.classList.add("lg-vault-pad");
-    }
-    for (const e of lifts) {
-      e.style.setProperty("--lg-vault-mb", getComputedStyle(e).marginBottom);
-      e.classList.add("lg-vault-lift");
-    }
-    root.style.setProperty("--lg-vault-gap", `${h}px`);
-  }
-};
-
-// src/widget.ts
-var import_obsidian17 = require("obsidian");
-var WG_MS = 600;
-var WG_SHRINK = 0.3;
-var WG_GROW = 0.4;
-var WG_EASE = "cubic-bezier(0.3, 0, 0.1, 1)";
-var WG_DELAY_MS = 60;
-var WG_SCALE = 0.92;
-var WG_GAP = 16;
-var WG_BAR_CLOSE_MS = 250;
-var WG_BAR_IDLE_MS = 2500;
-var WG_DRAG_NEAR = 40;
-var WG_SHOW_MS = 240;
-var WG_HIDE_MS = 200;
-var wgShow = (x) => {
-  x.animate([{ scale: "0.4" }, { scale: "1" }], { duration: WG_SHOW_MS, easing: EASE.settle });
-  x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: WG_SHOW_MS * 0.3 });
-};
-var wgHide = (x) => [
-  x.animate([{ scale: "1" }, { scale: "0.6" }], { duration: WG_HIDE_MS, easing: EASE.exit, fill: "forwards" }),
-  x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: WG_HIDE_MS * 0.5, delay: WG_HIDE_MS * 0.5, fill: "forwards" })
-];
-var WG_ARROW_NEAR = 40;
-var WG_SHORT_H = 240;
-var WG_WHEEL_STEP = 100;
-var WG_WHEEL_IDLE_MS = 180;
-var widgetMethods = {
-  // 위젯 방식 패널 (CSS: .workspace-split.lg-tab-widget). 데스크톱만. 패널마다 마우스 감시를 한 번 단다
-  markTabWidget(split, side) {
-    if (!split || !split.containerEl) return;
-    const el = split.containerEl;
-    const on = this.tabAnimOf(side) === "widget";
-    el.classList.toggle("lg-tab-widget", on);
-    if (!on) {
-      el.querySelectorAll(".lg-wg-dots, .lg-wg-title").forEach((d) => d.remove());
-      el.querySelectorAll(".lg-wg-open").forEach((t) => t.classList.remove("lg-wg-open"));
-      el.querySelectorAll(".lg-wg-short").forEach((t) => t.classList.remove("lg-wg-short"));
-      el.querySelectorAll(".lg-wg-leaf-up, .lg-wg-leaf-down").forEach((l) => l.classList.remove("lg-wg-leaf-up", "lg-wg-leaf-down"));
-      return;
-    }
-    this.widgetDragWire();
-    if (el.lgWgWired) return;
-    el.lgWgWired = true;
-    let frame = 0;
-    let last = null;
-    this.registerDomEvent(el, "pointermove", (e) => {
-      last = e;
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        frame = 0;
-        if (!this.unloaded) this.widgetHover(el, last);
-      });
-    });
-    this.registerDomEvent(el, "pointerleave", () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-      this.widgetHover(el, null);
-    });
-    this.register(() => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-    });
-  },
-  // 위젯 방식 패널이 하나라도 있으면 편집창 툴바를 좌우 끝까지 쓴다 (사용자 요청, 테마 body.lg-wg-bar): 편집창 맨 위 줄의 탭 묶음 중 왼쪽 끝 묶음은 왼쪽 패널 폭만큼,
-  // 오른쪽 끝 묶음은 오른쪽 패널 폭만큼 툴바를 늘리고(.lg-wg-xl/xr, --lg-wg-xl/xr), 패널은 툴바 아래에서 시작한다(--lg-wg-tbh, 툴바 높이).
-  // 툴바가 접혀 있을 때(.lg-mini)는 높이를 새로 재지 않는다
-  widgetToolbar() {
-    const doc = document;
-    const ws = this.app.workspace;
-    const wl = this.tabAnimOf("left") === "widget";
-    const wr = this.tabAnimOf("right") === "widget";
-    const on = (wl || wr) && !this.unloaded;
-    doc.body.classList.toggle("lg-wg-bar", on);
-    doc.body.classList.toggle("lg-wg-r", on && wr);
-    doc.body.classList.toggle("lg-wg-l", on && wl);
-    const rootEl = ws.rootSplit && ws.rootSplit.containerEl;
-    const groups = rootEl ? els(rootEl.querySelectorAll(".workspace-tabs")) : [];
-    if (!on || !rootEl) {
-      groups.forEach((t) => t.classList.remove("lg-wg-xl", "lg-wg-xr", "lg-wg-full", "lg-wg-fl", "lg-wg-fr"));
-      if (rootEl) rootEl.querySelectorAll(".lg-wg-ptgl").forEach((b) => b.remove());
-      doc.body.style.removeProperty("--lg-wg-tbh");
-      this.wgAllFull = false;
-      return;
-    }
-    const put = (el, name, v) => {
-      if (el.style.getPropertyValue(name) !== v) el.style.setProperty(name, v);
-    };
-    const rr = rootEl.getBoundingClientRect();
-    const side = (s) => s && s.containerEl ? s.containerEl.getBoundingClientRect().width : 0;
-    let lw = -1;
-    let rw = -1;
-    const widths = () => {
-      if (lw < 0) {
-        lw = side(ws.leftSplit);
-        rw = side(ws.rightSplit);
-      }
-    };
-    let tbh = 0;
-    let allFull = true;
-    for (const t of groups) {
-      const header = t.querySelector(":scope > .workspace-tab-header-container");
-      if (!header) continue;
-      const r = t.getBoundingClientRect();
-      const top = Math.abs(r.top - rr.top) < 1;
-      const atL = top && Math.abs(r.left - rr.left) < 1;
-      const atR = top && Math.abs(r.right - rr.right) < 1;
-      const one = atL && atR;
-      const full = one && wl && wr;
-      const fl = one && wl && !wr;
-      const fr = one && wr && !wl;
-      const fixed = full || fl || fr;
-      const xl = atL && wl && !fixed ? (widths(), lw) : 0;
-      const xr = atR && wr && !fixed ? (widths(), rw) : 0;
-      if (top && !fixed) allFull = false;
-      t.classList.toggle("lg-wg-full", full);
-      t.classList.toggle("lg-wg-fl", fl);
-      t.classList.toggle("lg-wg-fr", fr);
-      t.classList.toggle("lg-wg-xl", xl > 0);
-      t.classList.toggle("lg-wg-xr", xr > 0);
-      put(header, "--lg-wg-xl", `${xl}px`);
-      put(header, "--lg-wg-xr", `${xr}px`);
-      put(header, "--lg-wg-y", `${rr.top}px`);
-      this.widgetPanelBtn(header, "left", atL && wl);
-      this.widgetPanelBtn(header, "right", atR && wr);
-      if (top && !t.classList.contains("lg-mini")) tbh = Math.max(tbh, header.offsetHeight);
-    }
-    if (tbh) put(doc.body, "--lg-wg-tbh", `${tbh}px`);
-    this.wgAllFull = allFull;
-    if (!this.wgToolbarRo) {
-      this.wgToolbarRo = new ResizeObserver(() => {
-        if (!this.wgAllFull) this.widgetToolbar();
-      });
-      for (const s of [ws.leftSplit, ws.rightSplit, ws.rootSplit]) if (s && s.containerEl) this.wgToolbarRo.observe(s.containerEl);
-      const ro = this.wgToolbarRo;
-      this.register(() => ro.disconnect());
-    }
-  },
-  // 위젯 패널의 열기·닫기 버튼 (사용자 요청): 위젯 안에 두지 않고 편집창 툴바 맨 왼쪽·오른쪽에 패널이 열려 있든 닫혀 있든 늘 둔다.
-  // 패널을 닫으면 Obsidian 이 같은 자리에 제 토글을 띄우지만, 버튼이 바뀌며 깜빡이지 않게 그것은 숨기고(테마) 이 버튼 하나로 여닫는다.
-  // 기호는 Obsidian 토글의 것을 그대로 옮겨 그린다
-  widgetPanelBtn(header, side, want) {
-    const cls = side === "left" ? "lg-wg-ptgl-l" : "lg-wg-ptgl-r";
-    const had = header.querySelector(`:scope > .${cls}`);
-    if (!want || had) {
-      if (!want && had) had.remove();
-      return;
-    }
-    const ws = this.app.workspace;
-    const split = side === "left" ? ws.leftSplit : ws.rightSplit;
-    const label = side === "left" ? tr("\uC67C\uCABD \uD328\uB110 \uC5F4\uAE30\xB7\uB2EB\uAE30", "Toggle left sidebar") : tr("\uC624\uB978\uCABD \uD328\uB110 \uC5F4\uAE30\xB7\uB2EB\uAE30", "Toggle right sidebar");
-    const btn = this.makeButton("lg-panel-toggle", side === "left" ? "panel-left" : "panel-right", label, () => split.collapsed ? split.expand() : split.collapse());
-    btn.classList.add("lg-wg-ptgl", cls);
-    if (side === "left") btn.classList.add("lg-panel-toggle-left");
-    const svg = header.ownerDocument.querySelector(`.sidebar-toggle-button.mod-${side} svg`);
-    const own = btn.querySelector("svg");
-    if (svg && own) own.replaceWith(svg.cloneNode(true));
-    if (side === "left") {
-      const band = header.querySelector(":scope > .lg-drag-band");
-      if (band) band.after(btn);
-      else header.prepend(btn);
-    } else header.appendChild(btn);
-  },
-  // 위젯 방식에서 창 제어 알약(오른쪽 위)을 그 아래 툴바 알약과 같은 바탕으로 (사용자 요청): 오른쪽 끝 툴바가 폴더 색으로 칠해져 있으면
-  // 그 알약 채움 바탕(--lg-folder-fill)을 옮겨 단다(테마 .lg-wg-wc, --lg-wc-bg). 창 제어 알약은 편집창 밖 요소라 변수를 물려받지 못한다
-  widgetWc() {
-    const wc = document.querySelector(".titlebar-button-container.mod-right");
-    if (!wc) return;
-    const rootEl = this.app.workspace.rootSplit && this.app.workspace.rootSplit.containerEl;
-    const tabs = rootEl ? rootEl.querySelector(".workspace-tabs.lg-wg-full, .workspace-tabs.lg-wg-fr, .workspace-tabs.lg-wg-xr") : null;
-    const bg = document.body.classList.contains("lg-wg-bar") && tabs && tabs.classList.contains("lg-folder-tinted") ? tabs.style.getPropertyValue("--lg-folder-fill") : "";
-    wc.classList.toggle("lg-wg-wc", !!bg);
-    if (bg) {
-      if (wc.style.getPropertyValue("--lg-wc-bg") !== bg) wc.style.setProperty("--lg-wc-bg", bg);
-    } else wc.style.removeProperty("--lg-wc-bg");
-  },
-  // 탭 끌기(Obsidian 탭은 브라우저 끌어 놓기를 쓴다): 끄는 동안에는 마우스 이동이 오지 않아 탭 줄이 반응 없음으로 접혔다 (사용자 지적).
-  // 끄는 동안은 접지 않고, 끈 채 조절 표시 근처(WG_DRAG_NEAR)에 오면 그 묶음의 탭 줄을 펼친다 (다른 패널의 탭을 옮겨 넣을 때). 끝나면 바로 접는다
-  widgetDragWire() {
-    if (this.wgDragWired) return;
-    this.wgDragWired = true;
-    let frame = 0;
-    let at = null;
-    const check = () => {
-      frame = 0;
-      if (!at || !this.wgDragging) return;
-      for (const tabsEl of els(document.querySelectorAll(".lg-tab-widget .workspace-tabs"))) {
-        const dots = tabsEl.querySelector(":scope > .lg-wg-dots");
-        if (!dots) continue;
-        const r = dots.getBoundingClientRect();
-        const near = at.x >= r.left - WG_DRAG_NEAR && at.x <= r.right + WG_DRAG_NEAR && at.y >= r.top - WG_DRAG_NEAR && at.y <= r.bottom + WG_DRAG_NEAR;
-        if (near && !tabsEl.classList.contains("lg-wg-open")) this.widgetBar(tabsEl, true);
-      }
-    };
-    this.registerDomEvent(document, "dragstart", () => {
-      this.wgDragging = true;
-      window.setTimeout(() => {
-        if (!this.wgDragging) return;
-        document.querySelectorAll(".lg-tab-widget .workspace-tabs.lg-wg-open").forEach((t) => t.classList.add("lg-wg-drag"));
-      }, 0);
-    });
-    this.registerDomEvent(
-      document,
-      "dragover",
-      (e) => {
-        if (!this.wgDragging) return;
-        at = { x: e.clientX, y: e.clientY };
-        if (!frame) frame = window.requestAnimationFrame(check);
-      },
-      { passive: true }
-    );
-    const end = () => {
-      if (!this.wgDragging) return;
-      this.wgDragging = false;
-      at = null;
-      document.querySelectorAll(".lg-tab-widget .workspace-tabs.lg-wg-drag").forEach((t) => t.classList.remove("lg-wg-drag"));
-      document.querySelectorAll(".lg-tab-widget .workspace-tabs.lg-wg-open").forEach((t) => this.widgetBar(t, false));
-    };
-    this.registerDomEvent(document, "dragend", end);
-    this.registerDomEvent(document, "drop", () => window.setTimeout(end, 0));
-  },
-  // 탭 묶음을 맞춘다 (renderNavRow 가 부른다): 탭 이름·조절 표시를 고치고, 고른 탭이 바뀌었으면 카드를 넘긴다
-  widgetSync(tabsEl, leaf) {
-    if (!tabsEl.closest(".lg-tab-widget")) {
-      tabsEl.lgWgLeaf = null;
-      return;
-    }
-    const group = leaf && leaf.parent && "children" in leaf.parent ? leaf.parent.children : null;
-    this.widgetTitle(tabsEl, leaf);
-    this.widgetDots(tabsEl, group, leaf);
-    if (!tabsEl.lgWgRo) {
-      let lastH = -1;
-      const ro = new ResizeObserver(() => {
-        const h = tabsEl.clientHeight;
-        if (h === lastH) return;
-        lastH = h;
-        if (!this.unloaded && tabsEl.closest(".lg-tab-widget")) this.widgetTitle(tabsEl, this.activeLeafOf(tabsEl));
-      });
-      ro.observe(tabsEl);
-      tabsEl.lgWgRo = ro;
-      this.register(() => ro.disconnect());
-    }
-    const prev = tabsEl.lgWgLeaf;
-    tabsEl.lgWgLeaf = leaf;
-    const stepped = tabsEl.lgWgDir;
-    tabsEl.lgWgDir = 0;
-    if (prev && leaf && prev !== leaf && !stepped && tabsEl.classList.contains("lg-wg-open")) {
-      window.clearTimeout(tabsEl.lgWgCloseTimer);
-      tabsEl.lgWgCloseTimer = window.setTimeout(() => this.widgetBar(tabsEl, false), WG_BAR_CLOSE_MS);
-    }
-    if (!prev || !leaf || prev === leaf || !group) return;
-    const from = group.indexOf(prev);
-    const to = group.indexOf(leaf);
-    if (from < 0 || to < 0 || !tabsEl.offsetParent) return;
-    this.widgetFlip(tabsEl, prev, leaf, stepped || (to > from ? 1 : -1));
-  },
-  // 버튼 줄 밑 왼쪽에 지금 탭 이름 (강조색, 사용자 요청)
-  widgetTitle(tabsEl, leaf) {
-    const header = tabsEl.querySelector(":scope > .workspace-tab-header-container");
-    if (!header) return;
-    let t = header.querySelector(":scope > .lg-wg-title");
-    if (!t) t = header.createDiv({ cls: ["lg-wg-title", INJECTED] });
-    let text = t.querySelector(":scope > span");
-    if (!text) {
-      t.empty();
-      text = t.createSpan();
-    }
-    const name = leaf ? leaf.getDisplayText() : "";
-    if (text.textContent !== name) text.setText(name);
-    if (!laidOut(header)) return;
-    const frame = tabsEl.querySelector(":scope > .workspace-tab-container");
-    const short = !!frame && frame.clientHeight < WG_SHORT_H;
-    tabsEl.classList.toggle("lg-wg-short", short);
-    if (short) {
-      tabsEl.classList.toggle("lg-wg-title-up", !!name);
-      this.widgetLeafUp(leaf, !!name);
-      return;
-    }
-    const room = t.offsetLeft + text.offsetLeft + text.offsetWidth + 8;
-    const leftOf = (el) => {
-      let x = 0;
-      let e = el;
-      while (e && e !== header) {
-        x += e.offsetLeft;
-        e = e.offsetParent;
-      }
-      return e === header ? x : Infinity;
-    };
-    const busy = els(header.querySelectorAll(".lg-nav-btn:not(.lg-nav-leaving), .lg-panel-toggle, .lg-nav-more:not(.lg-nav-more-off), .sidebar-toggle-button")).some(
-      (b) => b.offsetWidth > 0 && b.getClientRects().length > 0 && leftOf(b) < room
-    );
-    tabsEl.classList.toggle("lg-wg-title-up", !busy && !!name);
-    this.widgetLeafUp(leaf, !busy && !!name);
-  },
-  // 내용 위 여백(--header-height)은 보기마다 제 이름 자리로 정한다 (테마 .lg-wg-leaf-up·.lg-wg-leaf-down). 묶음의 이름 자리(.lg-wg-title-up)는 지금 보기를 따라
-  // 바뀌어, 숨은 보기의 위 여백도 같이 바뀌었다: 버튼 없는 보기로 갔다 오면 개요가 줄어든 여백으로 먼저 보여 스크롤이 당겨졌고, 버튼 뒤에 비치던 내용이 내려가 있었다
-  // (사용자 지적, 측정: 개요 위 여백 80 → 47px, 스크롤 60 → 51). 숨은 보기는 마지막 값을 그대로 지닌다
-  widgetLeafUp(leaf, up) {
-    const el = leaf && leaf.containerEl;
-    if (!el) return;
-    if (el.classList.contains("lg-wg-leaf-up") !== up) el.classList.toggle("lg-wg-leaf-up", up);
-    if (el.classList.contains("lg-wg-leaf-down") === up) el.classList.toggle("lg-wg-leaf-down", !up);
-  },
-  // 조절 표시: 세로로 [︿] 점들 [﹀]. 점은 탭마다 하나, 고른 탭은 흰 점. 화살표는 이전·다음 탭으로, 점을 누르면 탭 줄을 띄운다.
-  // 탭 줄이 떠 있는 동안에는 점을 숨기고 표시가 우리 알약으로 탭 줄 길이만큼 커져 위아래에 화살표만 남는다
-  widgetDots(tabsEl, group, leaf) {
-    let dots = tabsEl.querySelector(":scope > .lg-wg-dots");
-    if (!dots) {
-      dots = tabsEl.createDiv({ cls: ["lg-wg-dots", INJECTED] });
-      const prev = dots.createDiv({ cls: ["lg-wg-arrow", "lg-wg-prev"] });
-      (0, import_obsidian17.setIcon)(prev, "chevron-up");
-      dots.createDiv({ cls: "lg-wg-pips" });
-      const next = dots.createDiv({ cls: ["lg-wg-arrow", "lg-wg-next"] });
-      (0, import_obsidian17.setIcon)(next, "chevron-down");
-      dots.addEventListener("pointerdown", (e) => e.stopPropagation());
-      dots.addEventListener("wheel", (e) => this.widgetWheel(tabsEl, e), { passive: false });
-      const inner = tabsEl.querySelector(":scope > .workspace-tab-header-container > .workspace-tab-header-container-inner");
-      if (inner)
-        this.registerDomEvent(inner, "wheel", (e) => {
-          if (tabsEl.classList.contains("lg-wg-open") && tabsEl.closest(".lg-tab-widget")) this.widgetWheel(tabsEl, e);
-        }, { passive: false });
-      dots.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const arrow = isEl(e.target) ? e.target.closest(".lg-wg-arrow") : null;
-        if (arrow) {
-          this.widgetStep(tabsEl, arrow.classList.contains("lg-wg-next") ? 1 : -1);
-          this.widgetIdle(tabsEl);
-        } else if (!tabsEl.classList.contains("lg-wg-open")) this.widgetBar(tabsEl, true);
-      });
-    }
-    const pips = dots.querySelector(":scope > .lg-wg-pips");
-    if (!pips) return;
-    const n = group ? group.length : 0;
-    let at = group && leaf ? group.indexOf(leaf) : -1;
-    const p = tabsEl.lgWgWheel ? tabsEl.lgWgWheel.pending : 0;
-    if (p && n && at >= 0) at = ((at + p) % n + n) % n;
-    while (pips.childElementCount < n) pips.createDiv({ cls: "lg-wg-pip" });
-    while (pips.childElementCount > n && pips.lastElementChild) pips.lastElementChild.remove();
-    els(pips.children).forEach((p2, i) => p2.classList.toggle("is-active", i === at));
-    if (dots.style.getPropertyValue("--lg-wg-n") !== String(n)) dots.setCssProps({ "--lg-wg-n": String(n) });
-  },
-  // 조절 표시(접힌 점·펼친 알약·탭 줄)에서 휠을 돌리면 이전·다음 탭으로 넘긴다 (사용자 요청). 아래로 돌리면 다음 탭.
-  // 돌리는 동안은 넘기지 않고 칸 수만 모아 조절 표시에 갈 곳을 바로 보여 주고(widgetPreview), 휠이 멈추면 그 탭으로 한 번에 넘긴다
-  // (사용자 요청: 드르륵 돌려도 한 칸씩만 넘어가거나, 한 번 넘어갔다가 다시 넘어가지 않게)
-  widgetWheel(tabsEl, e) {
-    e.preventDefault();
-    e.stopPropagation();
-    const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    const w = tabsEl.lgWgWheel || (tabsEl.lgWgWheel = { acc: 0, pending: 0, timer: 0 });
-    if (Math.sign(d) !== Math.sign(w.acc)) w.acc = 0;
-    w.acc += e.deltaMode === 1 ? d * 16 : d;
-    let n = 0;
-    while (Math.abs(w.acc) >= WG_WHEEL_STEP) {
-      const s = Math.sign(w.acc);
-      n += s;
-      w.acc -= s * WG_WHEEL_STEP;
-    }
-    if (n) {
-      w.pending += n;
-      this.widgetPreview(tabsEl, w.pending);
-    }
-    window.clearTimeout(w.timer);
-    w.timer = window.setTimeout(() => {
-      w.timer = 0;
-      w.acc = 0;
-      const p = w.pending;
-      w.pending = 0;
-      this.widgetPreview(tabsEl, 0);
-      if (p) this.widgetStep(tabsEl, p);
-    }, WG_WHEEL_IDLE_MS);
-    this.widgetIdle(tabsEl);
-  },
-  // 휠로 갈 곳(지금 탭에서 p 칸, 끝에서 한 바퀴)을 조절 표시에 미리 보여 준다: 접힌 점은 그 점을 흰 점으로, 펼친 탭 줄은 그 탭을 고른 탭처럼
-  // (.lg-wg-pick, 고른 탭 하이라이트는 그동안 끈다 .lg-wg-picking). p 가 0 이면 원래대로
-  widgetPreview(tabsEl, p) {
-    const leaf = this.activeLeafOf(tabsEl);
-    const group = leaf && leaf.parent && "children" in leaf.parent ? leaf.parent.children : null;
-    if (!leaf || !group) return;
-    const n = group.length;
-    const cur = group.indexOf(leaf);
-    const to = p ? ((cur + p) % n + n) % n : cur;
-    const pips = tabsEl.querySelector(":scope > .lg-wg-dots > .lg-wg-pips");
-    if (pips) els(pips.children).forEach((el, i) => el.classList.toggle("is-active", i === to));
-    const heads = els(tabsEl.querySelectorAll(":scope > .workspace-tab-header-container > .workspace-tab-header-container-inner > .workspace-tab-header"));
-    heads.forEach((h, i) => h.classList.toggle("lg-wg-pick", !!p && i === to && to !== cur));
-    tabsEl.classList.toggle("lg-wg-picking", !!p && to !== cur);
-  },
-  // 이전·다음 탭으로
-  widgetStep(tabsEl, d) {
-    const leaf = this.activeLeafOf(tabsEl);
-    const group = leaf && leaf.parent && "children" in leaf.parent ? leaf.parent.children : null;
-    if (!leaf || !group) return;
-    const n = group.length;
-    const next = group[((group.indexOf(leaf) + d) % n + n) % n];
-    if (!next || next === leaf) return;
-    tabsEl.lgWgDir = Math.sign(d);
-    this.app.workspace.setActiveLeaf(next, { focus: true });
-    window.setTimeout(() => tabsEl.lgWgDir = 0, 0);
-  },
-  // 탭 줄이 떠 있는 동안 마우스가 조절 표시·탭 줄 위에 있으면 두고, 벗어나면 조금 뒤 접는다
-  widgetHover(split, e) {
-    for (const dots of els(split.querySelectorAll(".workspace-tabs > .lg-wg-dots"))) {
-      let near = false;
-      if (e) {
-        const r = dots.getBoundingClientRect();
-        near = e.clientX >= r.left - WG_ARROW_NEAR && e.clientX <= r.right + WG_ARROW_NEAR && e.clientY >= r.top - WG_ARROW_NEAR && e.clientY <= r.bottom + WG_ARROW_NEAR;
-      }
-      if (dots.classList.contains("lg-wg-near") !== near) dots.classList.toggle("lg-wg-near", near);
-    }
-    for (const tabsEl of els(split.querySelectorAll(".workspace-tabs.lg-wg-open"))) {
-      const dots = tabsEl.querySelector(":scope > .lg-wg-dots");
-      const inner = tabsEl.querySelector(":scope > .workspace-tab-header-container > .workspace-tab-header-container-inner");
-      const over = !!e && isEl(e.target) && [dots, inner].some((x) => !!x && x.contains(e.target));
-      if (over) this.widgetIdle(tabsEl);
-      else {
-        window.clearTimeout(tabsEl.lgWgCloseTimer);
-        tabsEl.lgWgCloseTimer = window.setTimeout(() => this.widgetBar(tabsEl, false), WG_BAR_CLOSE_MS);
-      }
-    }
-  },
-  // 탭 줄을 띄운 채 마우스가 그 둘레에 있으면 접기를 미룬다. 아무 반응이 없으면 WG_BAR_IDLE_MS 뒤 접는다
-  widgetIdle(tabsEl) {
-    if (!tabsEl.classList.contains("lg-wg-open")) return;
-    window.clearTimeout(tabsEl.lgWgCloseTimer);
-    tabsEl.lgWgCloseTimer = window.setTimeout(() => this.widgetBar(tabsEl, false), WG_BAR_IDLE_MS);
-  },
-  // 기호만 있는 세로 탭 줄을 조절 표시 자리에 띄운다(open). 표시는 우리 알약으로 탭 줄 길이만큼 커지고, 탭 줄은 커지며 나타나 작아지며 사라진다.
-  // 탭 줄 자리는 틀 높이 가운데(테마 --lg-wg-h), 알약 길이는 탭 줄 길이(--lg-wg-bh)로 잡는다
-  widgetBar(tabsEl, open) {
-    window.clearTimeout(tabsEl.lgWgCloseTimer);
-    const inner = tabsEl.querySelector(":scope > .workspace-tab-header-container > .workspace-tab-header-container-inner");
-    const dots = tabsEl.querySelector(":scope > .lg-wg-dots");
-    const was = tabsEl.classList.contains("lg-wg-open");
-    const closing = tabsEl.lgWgCloseAnims;
-    if (closing) {
-      tabsEl.lgWgCloseAnims = null;
-      closing.forEach((a) => a.cancel());
-    }
-    if (!open) {
-      if (!was || this.wgDragging) return;
-      if (document.querySelector(".menu:not(.lg-menu-ghost)")) {
-        tabsEl.lgWgCloseTimer = window.setTimeout(() => this.widgetBar(tabsEl, false), WG_BAR_CLOSE_MS);
-        return;
-      }
-      const close = () => {
-        tabsEl.classList.remove("lg-wg-open", "lg-wg-drag");
-        this.widgetBarMark(tabsEl);
-        if (dots) {
-          dots.style.removeProperty("--lg-wg-bh");
-          wgShow(dots);
-        }
-      };
-      const anims = [inner, dots].filter((x) => !!x).flatMap((x) => wgHide(x));
-      if (!anims.length) return close();
-      tabsEl.lgWgCloseAnims = anims;
-      anims[0].onfinish = () => {
-        if (tabsEl.lgWgCloseAnims !== anims) return;
-        tabsEl.lgWgCloseAnims = null;
-        close();
-        anims.forEach((a) => a.cancel());
-      };
-      return;
-    }
-    tabsEl.setCssProps({ "--lg-wg-h": `${tabsEl.clientHeight}px` });
-    tabsEl.classList.add("lg-wg-open");
-    this.widgetBarMark(tabsEl);
-    tabsEl.classList.toggle("lg-wg-drag", !!this.wgDragging);
-    if (inner) {
-      if (dots) dots.setCssProps({ "--lg-wg-bh": `${inner.offsetWidth}px` });
-      for (const x of [inner, dots]) if (x) wgShow(x);
-    }
-    this.widgetIdle(tabsEl);
-  },
-  // 탭 줄을 띄운 동안 패널 폭 조절 손잡이를 끈다 (테마 .lg-wg-bar-open): 펼친 알약이 패널 끝 너머로 넘쳐, 알약 끝의 탭·화살표를 누르려다
-  // 패널 폭 조절이 잡혔다 (사용자 지적). 패널 안 묶음 중 하나라도 펼쳐 있으면 켠다
-  widgetBarMark(tabsEl) {
-    const split = tabsEl.closest(".mod-left-split, .mod-right-split");
-    if (!split) return;
-    const on = !!split.querySelector(".workspace-tabs.lg-wg-open");
-    if (split.classList.contains("lg-wg-bar-open") !== on) split.classList.toggle("lg-wg-bar-open", on);
-  },
-  // 카드 넘기기: 유리 틀(내용 칸)은 그대로 두고 그 안에서 옛 보기·새 보기를 각자 카드로 그려(.lg-wg-card) 틀에 가려진 채 옮긴다.
-  // 이동은 처음부터 끝까지 이어지고, 옛 카드는 처음에 재빨리 작아져 밀려 나가고 새 카드는 그 바로 뒤를 작은 채 따라와 커지면서 틀을 채운다.
-  // Obsidian 이 숨긴 옛 보기(display: none)를 움직이는 동안만 다시 보이게 하고, 끝나면 그때도 고른 탭이 아니면 다시 숨긴다
-  widgetFlip(tabsEl, from, to, dir) {
-    if (tabsEl.lgWgEnd) tabsEl.lgWgEnd();
-    const cont = tabsEl.querySelector(":scope > .workspace-tab-container");
-    const oldEl = from.containerEl;
-    const newEl2 = to.containerEl;
-    if (!cont || !oldEl || !newEl2 || oldEl.parentElement !== cont || newEl2.parentElement !== cont) return;
-    const h = cont.clientHeight;
-    const dyIn = h * WG_SCALE + WG_GAP;
-    const dyOut = h * (1 + WG_SCALE) / 2 + WG_GAP;
-    const hidden = oldEl.style.display === "none";
-    oldEl.style.removeProperty("display");
-    oldEl.classList.add("lg-wg-card", "lg-wg-old");
-    newEl2.classList.add("lg-wg-card");
-    const out = -dir * dyOut;
-    const opt = { duration: WG_MS, delay: WG_DELAY_MS, fill: "both" };
-    const s = String(WG_SCALE);
-    const anims = [
-      oldEl.animate([{ translate: "0 0" }, { translate: `0 ${out}px` }], { ...opt, easing: WG_EASE }),
-      oldEl.animate([{ scale: "1", easing: EASE.settle }, { scale: s, offset: WG_SHRINK }, { scale: s }], opt),
-      newEl2.animate([{ translate: `0 ${dir * dyIn}px` }, { translate: "0 0" }], { ...opt, easing: WG_EASE }),
-      newEl2.animate([{ scale: s }, { scale: s, offset: WG_GROW, easing: EASE.settle }, { scale: "1" }], opt)
-    ];
-    let ended = false;
-    this.panelBusyUntil = Math.max(this.panelBusyUntil || 0, window.performance.now() + WG_DELAY_MS + WG_MS + 50);
-    let follow = 0;
-    const sugg = () => {
-      const host = newEl2.querySelector(".lg-sugg-host");
-      if (host && host.lgSuggPlace) host.lgSuggPlace();
-    };
-    const suggOpen = () => !!document.querySelector(".suggestion-container.mod-search-suggestion");
-    const tick = () => {
-      if (suggOpen()) sugg();
-      follow = window.requestAnimationFrame(tick);
-    };
-    follow = window.requestAnimationFrame(tick);
-    if (suggOpen()) document.body.classList.add("lg-wg-flip");
-    const end = () => {
-      if (ended) return;
-      ended = true;
-      window.cancelAnimationFrame(follow);
-      anims.forEach((a) => a.cancel());
-      oldEl.classList.remove("lg-wg-card", "lg-wg-old");
-      newEl2.classList.remove("lg-wg-card");
-      if (hidden && !(from.tabHeaderEl && from.tabHeaderEl.classList.contains("is-active"))) oldEl.setCssProps({ display: "none" });
-      newEl2.querySelectorAll(".nav-files-container").forEach((list) => this.applyStripes(list));
-      sugg();
-      if (!document.querySelector(".lg-wg-card") && document.body.classList.contains("lg-wg-flip")) document.body.classList.remove("lg-wg-flip");
-      if (tabsEl.lgWgEnd === end) tabsEl.lgWgEnd = null;
-    };
-    tabsEl.lgWgEnd = end;
-    anims[3].onfinish = end;
-    window.setTimeout(end, WG_DELAY_MS + WG_MS + 200);
-  }
-};
-
-// src/drawer-split.ts
-var import_obsidian18 = require("obsidian");
-var drawerSplitMethods = {
-  drawerSplitOn() {
-    return import_obsidian18.Platform.isTablet;
-  },
-  // 서랍 ··· 메뉴에 아래 칸 고르기를 단다 (sidebar setupDrawerMore 가 부른다)
-  drawerSplitMenu(menu, drawer, side) {
-    if (!this.drawerSplitOn()) return;
-    const d = drawer;
-    const cur = d.children[d.currentTab || 0];
-    const pinned = this.settings.drawerBottom[side] || "";
-    const others = d.children.filter((l) => l !== cur);
-    if (!others.length) return;
-    menu.addSeparator();
-    menu.addItem((item) => {
-      item.setTitle(tr("\uC544\uB798 \uCE78\uC5D0 \uD568\uAED8 \uBCF4\uAE30", "Show below")).setIcon("rows-2");
-      const sub = item.setSubmenu();
-      for (const l of others) {
-        const type = l.view.getViewType();
-        sub.addItem(
-          (si) => si.setTitle(l.getDisplayText()).setIcon(l.view.getIcon()).setChecked(type === pinned).onClick(() => this.drawerSplitSet(drawer, side, type === pinned ? "" : type))
-        );
-      }
-      if (pinned) sub.addItem((si) => si.setTitle(tr("\uB098\uB204\uC9C0 \uC54A\uAE30", "No split")).setIcon("square").onClick(() => this.drawerSplitSet(drawer, side, "")));
-    });
-  },
-  drawerSplitSet(drawer, side, type) {
-    this.settings.drawerBottom = { ...this.settings.drawerBottom, [side]: type };
-    void this.saveSettings();
-    this.drawerSplitSync(drawer, side);
-  },
-  // 서랍마다 한 번: 위 칸 보기가 바뀌면(고른 칸 교체) 아래 칸을 다시 맞춘다
-  drawerSplitWire(drawer, side) {
-    const c = drawer && drawer.containerEl;
-    const content = c && c.querySelector(".workspace-drawer-active-tab-content");
-    if (!drawer || !c || !content || c.lgDsplitWired) return;
-    c.lgDsplitWired = true;
-    const obs = new MutationObserver(() => !this.unloaded && this.drawerSplitSync(drawer, side));
-    obs.observe(content, { childList: true });
-    this.observers.push(obs);
-    this.register(() => {
-      c.lgDsplitWired = false;
-      const slot = c.querySelector(".lg-dsplit");
-      if (slot) {
-        slot.querySelectorAll(":scope > .workspace-leaf").forEach((l) => l.remove());
-        slot.remove();
-      }
-      c.classList.remove("lg-dsplit-on");
-    });
-    this.drawerSplitSync(drawer, side);
-  },
-  drawerSplitSync(drawer, side) {
-    const d = drawer;
-    const c = d.containerEl;
-    const box = c.querySelector(".workspace-drawer-tab-container");
-    if (!box) return;
-    const type = this.drawerSplitOn() ? this.settings.drawerBottom[side] || "" : "";
-    const cur = d.children[d.currentTab || 0];
-    const leaf = type ? d.children.find((l) => l.view.getViewType() === type) || null : null;
-    const show = !!leaf && leaf !== cur;
-    let slot = box.querySelector(":scope > .lg-dsplit");
-    if (!show) {
-      if (slot) {
-        slot.querySelectorAll(":scope > .workspace-leaf").forEach((l) => {
-          if (!cur || l !== cur.containerEl) l.remove();
-        });
-      }
-      c.classList.toggle("lg-dsplit-on", false);
-      return;
-    }
-    if (!slot) {
-      slot = box.createDiv({ cls: ["lg-dsplit", INJECTED] });
-      slot.createDiv({ cls: "lg-dsplit-title" });
-    }
-    const title = slot.querySelector(":scope > .lg-dsplit-title");
-    if (title && title.textContent !== leaf.getDisplayText()) title.setText(leaf.getDisplayText());
-    slot.querySelectorAll(":scope > .workspace-leaf").forEach((l) => l !== leaf.containerEl && l.remove());
-    if (leaf.containerEl.parentElement !== slot) slot.appendChild(leaf.containerEl);
-    c.classList.toggle("lg-dsplit-on", true);
-    void leaf.loadIfDeferred();
-    window.requestAnimationFrame(() => {
-      if (!this.unloaded && leaf.containerEl.parentElement === slot) leaf.onResize();
-    });
-  }
-};
-
-// src/phone-row-menu.ts
-var import_obsidian19 = require("obsidian");
-var EDGE = 8;
-var PLATE_PAD = 4;
-var SPARE = 40;
-var RISE = 32;
-var SUB_SCALE = 0.94;
-var LIFT_SCALE = 1.02;
-var PULL_SLOP = 6;
-var PULL_MAX = 24;
-var PULL_MOVE = 0.35;
-var PULL_MOVE_WALL = 0.13;
-var GLIDE = "cubic-bezier(0.22, 1, 0.36, 1)";
-var CLOSE_MS = 300;
-var glideMs = (dist) => 380 + Math.min(100, Math.abs(dist) * 0.25);
-var unfold = (el, dy) => el.animate(
-  [
-    { opacity: 0, transform: `translateY(${dy.toFixed(1)}px) scale(0.3)` },
-    { offset: 0.35, opacity: 1 },
-    { opacity: 1, transform: "translateY(0) scale(1)" }
-  ],
-  { duration: glideMs(dy), easing: GLIDE, fill: "backwards" }
-);
-var rubber = (d) => Math.sign(d) * PULL_MAX * (1 - 1 / (1 + Math.abs(d) * 0.4 / PULL_MAX));
-var popup = (menu, cls) => {
-  if (typeof menu.setSheetOnPhone !== "function" || !menu.dom) return false;
-  menu.setSheetOnPhone(false);
-  menu.dom.setAttribute("role", "menu");
-  menu.dom.classList.add(cls);
-  return true;
-};
-var subMenus = (menu) => (menu.items || []).map((it) => it instanceof import_obsidian19.MenuItem ? it.submenu : null).filter((s) => !!s);
-var phoneRowMenuMethods = {
-  phoneRowMenus() {
-    if (!import_obsidian19.Platform.isPhone) return;
-    const mark = (menu, source) => {
-      if (source !== "file-explorer-context-menu" || document.body.classList.contains("has-native-chrome")) return;
-      if (popup(menu, "lg-row-menu")) this.rowMenu = menu;
-    };
-    this.registerEvent(this.app.workspace.on("file-menu", (menu, _file, source) => mark(menu, source)));
-    this.registerEvent(this.app.workspace.on("files-menu", (menu, _files, source) => mark(menu, source)));
-    this.registerEvent(this.app.workspace.on("leaf-menu", (menu, leaf) => {
-      if (document.body.classList.contains("has-native-chrome") || !leaf.view.containerEl.closest(".workspace-drawer")) return;
-      const section = (it) => it.section;
-      if ((menu.items || []).some((it) => section(it) === "title")) return;
-      if (!popup(menu, "lg-more-menu")) return;
-      this.rowMenu = menu;
-      menu.items = (menu.items || []).filter((it) => section(it) !== "close");
-    }));
-  },
-  // 지금 보기의 추가 옵션이 비어 있으면(나가는 링크 등) 서랍 ··· 버튼을 숨긴다 (사용자 요청, 테마 .lg-no-more).
-  // Obsidian 이 메뉴를 열 때와 같은 순서로 화면에 띄우지 않는 메뉴를 채워 세어 본다. 항목이 있던 보기는 다시 세지 않는다
-  // (빈 보기는 늦게 채워질 수 있어 서랍 내용이 바뀔 때마다 다시 센다. 측정: 빈 보기 약 0.1ms)
-  phoneMoreSync(drawer) {
-    const d = drawer;
-    if (!import_obsidian19.Platform.isPhone || !d.containerEl.querySelector(PHONE_MORE)) return;
-    const leaf = d.children[d.currentTab || 0];
-    if (!leaf || leaf.isDeferred || d.lgMoreView === leaf.view) return;
-    const open = this.rowMenu;
-    const probe = new import_obsidian19.Menu();
-    try {
-      leaf.view.onPaneMenu(probe, "more-options");
-      this.app.workspace.trigger("leaf-menu", probe, leaf);
-    } catch (err) {
-      console.error("[glass-shelf] more", err);
-      return;
-    } finally {
-      this.rowMenu = open;
-    }
-    const some = !probe.items || probe.items.length > 0;
-    d.lgMoreView = some ? leaf.view : null;
-    d.containerEl.classList.toggle("lg-no-more", !some);
-  },
-  // 하위 메뉴도 시트가 아니라 떠 있는 메뉴로
-  phoneSubs(el) {
-    const owner = this.rowMenu;
-    if (owner && owner.dom === el) for (const sub of subMenus(owner)) popup(sub, "lg-row-submenu");
-  },
-  // 메뉴가 붙은 직후(그리기 전) 줄을 띄우고 메뉴를 그 밑에 편다
-  phoneRowMenu(el, press) {
-    const doc = el.ownerDocument;
-    const win = doc.defaultView || window;
-    this.phoneSubs(el);
-    const row = doc.querySelector(".nav-files-container .tree-item-self.has-active-menu");
-    if (!row) return;
-    const grown = parseFloat(win.getComputedStyle(row).scale) || 1;
-    const r = unscaled(row.getBoundingClientRect(), grown);
-    const plateH = r.height + PLATE_PAD * 2;
-    const bodyCs = win.getComputedStyle(doc.body);
-    const inset = (side) => Math.max(EDGE, parseFloat(bodyCs.getPropertyValue(`--safe-area-inset-${side}`)) || 0);
-    const floor = win.innerHeight - inset("bottom");
-    const ceil = inset("top");
-    el.style.removeProperty("max-height");
-    const W = el.offsetWidth;
-    const want = el.offsetHeight + 1;
-    const left = (win.innerWidth - W) / 2;
-    const from = r.top - PLATE_PAD;
-    const down = floor - want - MENU_DROP - plateH - RISE;
-    const up = from > down + RISE && from + plateH / 2 > win.innerHeight / 2;
-    let to = from;
-    if (up) {
-      to = Math.max(from, Math.min(floor - plateH, win.innerHeight / 3 + want + MENU_DROP));
-    } else if (from > down + RISE) {
-      to = Math.min(from, Math.max(win.innerHeight / 3 - plateH / 2 - RISE, down));
-      const over = to - down - RISE;
-      if (over > 0 && over < SPARE) to = down + RISE;
-    }
-    const room = up ? to - MENU_DROP - ceil : floor - to - plateH - MENU_DROP;
-    const top = up ? to - MENU_DROP - Math.min(want, room) : to + plateH + MENU_DROP;
-    el.setCssStyles({ left: `${left}px`, top: `${top}px`, maxHeight: `${room}px`, width: `${W}px` });
-    el.classList.add("lg-morph-w", "lg-bottom-auto");
-    this.liftRow(el, row, r, from, to, plateH, grown);
-    this.softMenu(el, up);
-    const ox = Math.max(0, Math.min(W, (press ? press.x : r.left + r.width / 2) - left));
-    const oy = to + plateH / 2 - top;
-    el.setCssStyles({ transformOrigin: `${ox.toFixed(1)}px ${oy.toFixed(1)}px` });
-    el.lgOrigin = { x: left + ox, y: top + oy };
-    unfold(el, from - to);
-    el.classList.add("lg-menu-ready");
-    this.menuHi(el);
-    this.layerStill(el);
-    el.lgReady = true;
-  },
-  // 누른 줄의 사본과 그 바탕을 띄워 from 에서 to 로 올린다. 메뉴가 닫히면(closeMenu) 원래 크기로 작아지며 제자리로 내려놓는다. grown: 누르는 동안 커진 배율
-  liftRow(menu, row, r, from, to, plateH, grown) {
-    const body = row.ownerDocument.body;
-    const lift = body.createDiv({ cls: [INJECTED, "lg-lift"], attr: { "aria-hidden": "true" } });
-    const dim = lift.createDiv("lg-lift-dim");
-    const plate = lift.createDiv("lg-lift-plate");
-    plate.setCssStyles({ left: `${EDGE}px`, right: `${EDGE}px`, top: `${from}px`, height: `${plateH}px` });
-    const copy = row.cloneNode(true);
-    copy.classList.remove("has-active-menu", "has-focus", "is-active", "is-selected", "mobile-tap");
-    copy.classList.add("lg-lift-row");
-    copy.style.removeProperty("margin-inline-start");
-    copy.setCssStyles({ left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
-    let shell = copy;
-    for (let up = row.parentElement; up && up !== body; up = up.parentElement) {
-      const s = up.cloneNode(false);
-      s.classList.add("lg-lift-shell");
-      s.setCssStyles({ display: "contents" });
-      s.append(shell);
-      shell = s;
-    }
-    lift.append(shell);
-    row.classList.add("lg-lifted");
-    const move = [copy, plate];
-    const y = to - from;
-    const rise = { duration: glideMs(y), easing: GLIDE, fill: "both" };
-    for (const m of move) m.animate([{ translate: "0 0", scale: grown }, { translate: `0 ${y}px`, scale: LIFT_SCALE }], rise);
-    plate.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: "both" });
-    dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: glideMs(y), easing: "ease-out", fill: "both" });
-    menu.lgLift = (ghost) => {
-      menu.lgLift = null;
-      const back = { duration: CLOSE_MS, easing: GLIDE, fill: "forwards" };
-      if (ghost) {
-        ghost.animate([{ opacity: 1, transform: "none" }, { offset: 0.75, opacity: 0 }, { opacity: 0, transform: `translateY(${(-y).toFixed(1)}px) scale(0.3)` }], back).onfinish = () => ghost.remove();
-      }
-      for (const m of move) m.animate([{ translate: `0 ${y}px`, scale: LIFT_SCALE }, { translate: "0 0", scale: 1 }], back);
-      plate.animate([{ opacity: 1 }, { offset: 0.6, opacity: 1 }, { opacity: 0 }], back);
-      dim.classList.add("lg-lift-off");
-      const end = dim.animate([{ opacity: 1 }, { opacity: 0 }], back);
-      end.onfinish = end.oncancel = () => {
-        row.classList.remove("lg-lifted");
-        lift.remove();
-      };
-    };
-  },
-  // 말랑한 몸: 벽(up: 메뉴가 위로 열려 벽이 아래인지)을 두고 끈 만큼 눌리고 늘어나며 조금 따라온다. 휴대폰 터치(softMenu)와 PC 마우스(softMouse)가 같이 쓴다
-  softBody(el, up) {
-    let now = { sx: 1, sy: 1, x: 0, y: 0 };
-    let spring = null;
-    const pull = (dx, dy) => {
-      const W = el.offsetWidth;
-      const H = Math.max(el.offsetHeight, 160);
-      const rx = rubber(dx);
-      const ry = rubber(dy);
-      const away = up() ? -ry : ry;
-      const wide = Math.abs(rx) * 0.6;
-      now = {
-        sx: 1 - away * 0.4 / W + wide / W,
-        sy: 1 + away / H - Math.abs(rx) * 0.5 / H,
-        x: Math.sign(rx) * wide / 2 + rx * PULL_MOVE,
-        y: ry * (away < 0 ? PULL_MOVE_WALL : PULL_MOVE)
-      };
-      el.setCssStyles({ transition: "none", transformOrigin: up() ? "50% 100%" : "50% 0", scale: `${now.sx.toFixed(4)} ${now.sy.toFixed(4)}`, translate: `${now.x.toFixed(2)}px ${now.y.toFixed(2)}px` });
-    };
-    const release = () => {
-      const f = now;
-      now = { sx: 1, sy: 1, x: 0, y: 0 };
-      el.style.removeProperty("scale");
-      el.style.removeProperty("translate");
-      el.style.removeProperty("transition");
-      if (f.sx === 1 && f.sy === 1 && !f.x && !f.y) return null;
-      const N = 24;
-      const frames = Array.from({ length: N + 1 }, (_, i) => {
-        const t = i / N;
-        const k = i === N ? 0 : Math.exp(-5.5 * t) * Math.cos(13 * t);
-        return { scale: `${(1 + (f.sx - 1) * k).toFixed(4)} ${(1 + (f.sy - 1) * k).toFixed(4)}`, translate: `${(f.x * k).toFixed(2)}px ${(f.y * k).toFixed(2)}px` };
-      });
-      spring = el.animate(frames, { duration: 650, easing: "linear" });
-      return spring;
-    };
-    const stop = () => {
-      if (spring) spring.cancel();
-      spring = null;
-    };
-    return { pull, release, stop };
-  },
-  // PC: 컴팩트 모드를 끈 메뉴를 마우스로 누른 채 끌면 휴대폰처럼 말랑하게 (사용자 요청). 벽은 메뉴가 열린 쪽(누른 자리·버튼).
-  // 끌고 놓은 것은 항목 누름이 아니다. 입력 칸·끌어 옮기는 손잡이와 스크롤바에서는 하지 않는다
-  softMouse(el) {
-    if (el.lgSoft) return;
-    el.lgSoft = true;
-    let up = false;
-    const { pull, release, stop } = this.softBody(el, () => up);
-    el.addEventListener("mousedown", (e) => {
-      const t = e.target;
-      if (e.button !== 0 || !isEl(t) || this.reduceMotion() || t.closest("input, textarea, select, button, [contenteditable='true'], [draggable='true'], .slider, .checkbox-container, .bases-toolbar-menu")) return;
-      const list = el.querySelector(".menu-scroll");
-      if (list && t === list && e.offsetX >= list.clientWidth) return;
-      stop();
-      const win = el.ownerDocument.defaultView || window;
-      const r = el.getBoundingClientRect();
-      up = !!el.lgOrigin && el.lgOrigin.y > r.top + r.height / 2;
-      const origin = el.style.transformOrigin;
-      let on = false;
-      const move = (m) => {
-        const dx = m.clientX - e.clientX;
-        const dy = m.clientY - e.clientY;
-        if (!(m.buttons & 1) || !el.isConnected) return end();
-        if (!on && Math.hypot(dx, dy) < PULL_SLOP) return;
-        on = true;
-        pull(dx, dy);
-      };
-      const hush = (m) => {
-        if (on) m.stopPropagation();
-      };
-      const end = () => {
-        win.removeEventListener("mousemove", move, true);
-        win.removeEventListener("mouseup", end, true);
-        win.removeEventListener("pointerover", hush, true);
-        if (!on) return;
-        const spring = release();
-        if (spring) spring.onfinish = () => el.setCssStyles({ transformOrigin: origin });
-        const eat = (c) => {
-          c.preventDefault();
-          c.stopImmediatePropagation();
-        };
-        win.addEventListener("click", eat, { capture: true });
-        win.setTimeout(() => win.removeEventListener("click", eat, { capture: true }), 0);
-      };
-      win.addEventListener("mousemove", move, true);
-      win.addEventListener("mouseup", end, true);
-      win.addEventListener("pointerover", hush, true);
-    });
-  },
-  // 말랑한 메뉴: 떠오른 줄을 벽이라 치고, 줄 쪽으로 밀면 위아래로 눌리며 옆으로 퍼지고, 반대로 당기면 길어지며 좁아진다.
-  // 옆으로 끌면 그쪽으로 넓어지며 위아래가 줄어든다. 놓으면 출렁이며 돌아온다. 스크롤할 게 남은 방향이면 스크롤이 먼저고, 끝에 닿은 뒤부터 늘어난다.
-  // 여는 애니메이션이 transform 을 쥐고 있어 scale·translate 속성으로 따로 건다
-  // up: 메뉴가 줄 위로 열렸는지 (벽이 아래)
-  softMenu(el, up) {
-    const list = el.querySelector(".menu-scroll");
-    if (!list) return;
-    let start = null;
-    let edge = null;
-    const { pull, release: letGo, stop } = this.softBody(el, () => up);
-    const more = (dy) => dy < 0 ? list.scrollTop + list.clientHeight < list.scrollHeight - 1 : list.scrollTop > 1;
-    const release = () => {
-      start = null;
-      edge = null;
-      letGo();
-    };
-    el.addEventListener("touchstart", (e) => {
-      stop();
-      const t = e.touches[0];
-      start = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, mode: "" } : null;
-      edge = null;
-    }, { passive: true });
-    el.addEventListener("touchmove", (e) => {
-      if (!start) return;
-      const t = e.touches[0];
-      const dx = t.clientX - start.x;
-      const dy = t.clientY - start.y;
-      if (!start.mode) {
-        if (Math.hypot(dx, dy) < PULL_SLOP) return;
-        start.mode = Math.abs(dy) > Math.abs(dx) && more(dy) ? "scroll" : "pull";
-      }
-      if (start.mode === "pull") {
-        if (e.cancelable) e.preventDefault();
-        pull(dx, dy);
-        return;
-      }
-      if (edge === null) {
-        if (more(dy)) return;
-        edge = t.clientY;
-      }
-      const past = t.clientY - edge;
-      if (Math.sign(past) === -Math.sign(dy)) edge = t.clientY;
-      pull(0, Math.sign(past) === -Math.sign(dy) ? 0 : past);
-    }, { passive: false });
-    el.addEventListener("touchend", release, { passive: true });
-    el.addEventListener("touchcancel", release, { passive: true });
-  },
-  // 하위 메뉴: 좁은 화면이라 옆에 둘 자리가 없어, 부모 메뉴 위에 좌우 가운데로 겹쳐 연다. 그동안 부모는 살짝 작아지고 어두워지며,
-  // 하위 메뉴 바깥을 누르면 하위 메뉴만 닫히고 부모로 돌아온다 (사용자 요청)
-  phoneRowSubmenu(el) {
-    const doc = el.ownerDocument;
-    const win = doc.defaultView || window;
-    const parent = doc.querySelector("body > :is(.lg-row-menu, .lg-more-menu):not(.lg-menu-ghost)");
-    const owner = this.rowMenu;
-    if (!parent || !owner) return;
-    const p = parent.getBoundingClientRect();
-    const it = parent.querySelector(".menu-item.selected");
-    const ir = (it || parent).getBoundingClientRect();
-    const mid = it ? ir.top + ir.height / 2 : p.top + p.height / 2;
-    el.style.removeProperty("max-height");
-    const W = el.offsetWidth;
-    const H = el.offsetHeight;
-    const corner = parent.matches(".lg-more-menu");
-    const mx = corner ? p.right - p.width * SUB_SCALE / 2 : p.left + p.width / 2;
-    const left = Math.max(EDGE, Math.min(mx - W / 2, win.innerWidth - W - EDGE));
-    const top = Math.max(EDGE, Math.min(mid - H / 2, p.bottom - H));
-    el.setCssStyles({ left: `${left}px`, top: `${top}px`, transformOrigin: `50% ${(mid - top).toFixed(1)}px` });
-    el.lgOrigin = { x: left + W / 2, y: mid };
-    el.classList.add("lg-bottom-auto", "lg-menu-ready");
-    unfold(el, 0);
-    this.menuHi(el);
-    this.layerStill(el);
-    el.lgReady = true;
-    const sub = subMenus(owner).find((s) => s.dom === el);
-    const shield = createDiv({ cls: [INJECTED, "lg-sub-shield"] });
-    shield.addEventListener("mousedown", (e) => e.stopPropagation());
-    shield.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (sub) sub.hide();
-    });
-    doc.body.insertBefore(shield, el);
-    const shade = parent.createDiv({ cls: [INJECTED, "lg-sub-shade"] });
-    parent.setCssStyles({ transformOrigin: corner ? "100% 100%" : "50% 50%" });
-    parent.classList.add("lg-sub-open");
-    shade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out", fill: "both" });
-    el.lgLift = () => {
-      el.lgLift = null;
-      shield.remove();
-      parent.classList.remove("lg-sub-open");
-      const off = shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" });
-      off.onfinish = off.oncancel = () => shade.remove();
-    };
-  }
-};
-
-// src/widget-tablet.ts
-var import_obsidian20 = require("obsidian");
-var DWG_MS = 520;
-var DWG_SCALE = 0.92;
-var DWG_SWIPE = 48;
-var DWG_WHEEL_STEP = 100;
-var DWG_WHEEL_IDLE_MS = 180;
-var widgetTabletMethods = {
-  // 태블릿 서랍을 위젯으로 (core refresh 의 모바일 쪽에서 부른다)
-  drawerWidget(drawer, side) {
-    const c = drawer && drawer.containerEl;
-    if (!drawer || !c) return;
-    const on = import_obsidian20.Platform.isTablet && this.tabAnimOf(side) === "widget";
-    if (c.classList.contains("lg-dwg") !== on) c.classList.toggle("lg-dwg", on);
-    const box = c.querySelector(".workspace-drawer-tab-container");
-    const content = c.querySelector(".workspace-drawer-active-tab-content");
-    if (!box || !content) return;
-    if (on) content.dataset.ignoreSwipe = "true";
-    else if (content.dataset.ignoreSwipe) delete content.dataset.ignoreSwipe;
-    if (!on) {
-      box.querySelectorAll(".lg-dwg-dots, .lg-dwg-title").forEach((e) => e.remove());
-      return;
-    }
-    const bar = c.ownerDocument.querySelector(".mod-root .workspace-tabs.mod-top > .workspace-tab-header-container");
-    const top = bar && bar.getClientRects().length ? `${Math.round(bar.getBoundingClientRect().bottom)}px` : "";
-    if (top && c.style.getPropertyValue("--lg-dwg-top") !== top) c.style.setProperty("--lg-dwg-top", top);
-    if (!c.lgDwgWired) {
-      c.lgDwgWired = true;
-      const obs = new MutationObserver((recs) => {
-        if (this.unloaded || !c.classList.contains("lg-dwg")) return;
-        let gone = null;
-        let came = null;
-        for (const r of recs) {
-          r.removedNodes.forEach((n) => {
-            if (isEl(n) && n.classList.contains("workspace-leaf")) gone = n;
-          });
-          r.addedNodes.forEach((n) => {
-            if (isEl(n) && n.classList.contains("workspace-leaf")) came = n;
-          });
-        }
-        this.drawerWidgetSync(drawer);
-        if (gone && came && gone !== came) this.drawerWidgetFlip(drawer, gone, came);
-      });
-      obs.observe(content, { childList: true });
-      this.observers.push(obs);
-      this.drawerWidgetSwipe(drawer, content);
-      this.registerDomEvent(content, "wheel", (e) => {
-        if (c.classList.contains("lg-dwg") && Math.abs(e.deltaX) > Math.abs(e.deltaY)) this.drawerWidgetWheel(drawer, e, e.deltaX);
-      }, { passive: false });
-      this.registerDomEvent(box, "wheel", (e) => {
-        if (!c.classList.contains("lg-dwg") || !isEl(e.target) || !e.target.closest(".lg-dwg-dots")) return;
-        this.drawerWidgetWheel(drawer, e, Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX);
-      }, { passive: false });
-    }
-    this.drawerWidgetSync(drawer);
-  },
-  // 고정한 서랍(태블릿에서 서랍을 고정하면 편집창 옆에 붙는다)이 위젯이면 편집창 툴바를 그쪽 화면 끝까지 늘린다 (사용자 요청: 위젯의 핵심.
-  // 데스크톱 위젯 툴바 .lg-wg-fl·.lg-wg-fr 과 같은 방식): 맨 위 줄 왼쪽·오른쪽 끝 탭 묶음에 .lg-dwg-fl·.lg-dwg-fr 을 붙이고 테마가 툴바를 화면 기준으로 고정한다.
-  // 고정 여부(isPinned)·접힘(collapsed)은 Obsidian 서랍 값을 읽기만 한다
-  drawerWidgetBar() {
-    const ws = this.app.workspace;
-    const pinned = (s) => {
-      const d = s;
-      return !!d && import_obsidian20.Platform.isTablet && !!d.isPinned && !d.collapsed && d.containerEl.classList.contains("lg-dwg");
-    };
-    const l = pinned(ws.leftSplit);
-    const r = pinned(ws.rightSplit);
-    const root = ws.rootSplit && ws.rootSplit.containerEl;
-    if (!root) return;
-    const rr = root.getBoundingClientRect();
-    for (const t of els(root.querySelectorAll(".workspace-tabs.mod-top"))) {
-      const b = t.getBoundingClientRect();
-      const fl = l && Math.abs(b.left - rr.left) < 1;
-      const fr = r && Math.abs(b.right - rr.right) < 1;
-      if (t.classList.contains("lg-dwg-fl") !== fl) t.classList.toggle("lg-dwg-fl", fl);
-      if (t.classList.contains("lg-dwg-fr") !== fr) t.classList.toggle("lg-dwg-fr", fr);
-      const y = `${Math.round(b.top)}px`;
-      if ((fl || fr) && t.style.getPropertyValue("--lg-dwg-y") !== y) t.style.setProperty("--lg-dwg-y", y);
-    }
-  },
-  // 점(탭마다 하나, 고른 탭은 진한 점)과 틀 안 왼쪽 위 탭 이름
-  drawerWidgetSync(drawer) {
-    const d = drawer;
-    const box = d.containerEl.querySelector(".workspace-drawer-tab-container");
-    if (!box) return;
-    const cur = d.currentTab || 0;
-    let title = box.querySelector(":scope > .lg-dwg-title");
-    if (!title) {
-      title = box.createDiv({ cls: ["lg-wg-title", "lg-dwg-title", INJECTED] });
-      title.createSpan();
-    }
-    const span = title.querySelector(":scope > span");
-    const name = d.children[cur] ? d.children[cur].getDisplayText() : "";
-    if (span && span.textContent !== name) span.setText(name);
-    let dots = box.querySelector(":scope > .lg-dwg-dots");
-    if (!dots) {
-      dots = box.createDiv({ cls: ["lg-dwg-dots", INJECTED] });
-      dots.addEventListener("click", (e) => {
-        const pip = isEl(e.target) ? e.target.closest(".lg-wg-pip") : null;
-        if (!pip || !dots) return;
-        const i = els(dots.children).indexOf(pip);
-        const leaf = d.children[i];
-        if (leaf) void this.app.workspace.revealLeaf(leaf);
-      });
-    }
-    const n = d.children.length;
-    while (dots.childElementCount < n) dots.createDiv({ cls: "lg-wg-pip" });
-    while (dots.childElementCount > n && dots.lastElementChild) dots.lastElementChild.remove();
-    els(dots.children).forEach((p, i) => {
-      if (p.classList.contains("is-active") !== (i === cur)) p.classList.toggle("is-active", i === cur);
-    });
-    dots.classList.toggle("lg-dwg-one", n < 2);
-  },
-  // 틀 위에서 좌우로 밀면 탭을 넘긴다. 위아래 스크롤은 브라우저에 맡긴다(테마 touch-action: pan-y).
-  // 서랍을 닫는 Obsidian 의 밀기는 data-ignore-swipe 가 달린 요소 안에서 시작한 터치를 건너뛴다(Obsidian 이 마련한 표시, drawerWidget 이 단다).
-  // 그대로 두면 왼쪽으로 밀 때 서랍이 따라 밀려 닫혔다(측정). 틀 밖(서랍 아래 줄·바탕)에서 밀면 원래대로 닫힌다
-  drawerWidgetSwipe(drawer, content) {
-    const d = drawer;
-    let x0 = 0;
-    let y0 = 0;
-    let mode = "";
-    this.registerDomEvent(content, "touchstart", (e) => {
-      if (!d.containerEl.classList.contains("lg-dwg") || e.touches.length !== 1) return;
-      x0 = e.touches[0].clientX;
-      y0 = e.touches[0].clientY;
-      mode = "";
-    }, { passive: true });
-    this.registerDomEvent(content, "touchmove", (e) => {
-      if (!d.containerEl.classList.contains("lg-dwg") || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - x0;
-      const dy = e.touches[0].clientY - y0;
-      if (!mode && Math.hypot(dx, dy) > 10) mode = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
-    }, { passive: true });
-    this.registerDomEvent(content, "touchend", (e) => {
-      if (mode !== "x") return;
-      const t = e.changedTouches[0];
-      const dx = t ? t.clientX - x0 : 0;
-      mode = "";
-      if (Math.abs(dx) < DWG_SWIPE) return;
-      const n = d.children.length;
-      if (n < 2) return;
-      const step = dx < 0 ? 1 : -1;
-      const next = d.children[((d.currentTab || 0) + step + n) % n];
-      d.containerEl.lgDwgDir = step;
-      void this.app.workspace.revealLeaf(next);
-    });
-  },
-  // 휠 양을 모아 한 칸(DWG_WHEEL_STEP)마다 넘길 칸을 세고, 멈추면(DWG_WHEEL_IDLE_MS) 그만큼 넘긴다. 아래·오른쪽으로 돌리면 다음 탭
-  drawerWidgetWheel(drawer, e, delta) {
-    const d = drawer;
-    const c = d.containerEl;
-    e.preventDefault();
-    e.stopPropagation();
-    const w = c.lgDwgWheel || (c.lgDwgWheel = { acc: 0, pending: 0, timer: 0 });
-    if (Math.sign(delta) !== Math.sign(w.acc)) w.acc = 0;
-    w.acc += e.deltaMode === 1 ? delta * 16 : delta;
-    while (Math.abs(w.acc) >= DWG_WHEEL_STEP) {
-      const s = Math.sign(w.acc);
-      w.pending += s;
-      w.acc -= s * DWG_WHEEL_STEP;
-    }
-    window.clearTimeout(w.timer);
-    w.timer = window.setTimeout(() => {
-      w.timer = 0;
-      w.acc = 0;
-      const p = w.pending;
-      w.pending = 0;
-      const n = d.children.length;
-      if (!p || n < 2) return;
-      const next = d.children[(((d.currentTab || 0) + p) % n + n) % n];
-      c.lgDwgDir = Math.sign(p);
-      void this.app.workspace.revealLeaf(next);
-    }, DWG_WHEEL_IDLE_MS);
-  },
-  // 카드를 좌우로 넘긴다: 옛 카드는 재빨리 작아져 밀려 나가고, 새 카드는 작은 채 바로 뒤를 따라와 커지며 틀을 채운다 (데스크톱 위젯 넘기기를 가로로)
-  drawerWidgetFlip(drawer, oldEl, newEl2) {
-    const d = drawer;
-    const content = d.containerEl.querySelector(".workspace-drawer-active-tab-content");
-    if (!content || !content.offsetParent) return;
-    const dir = d.containerEl.lgDwgDir || 1;
-    d.containerEl.lgDwgDir = 0;
-    const w = content.clientWidth;
-    const dxIn = w * DWG_SCALE + 16;
-    const dxOut = w * (1 + DWG_SCALE) / 2 + 16;
-    oldEl.classList.add("lg-dwg-old", "lg-dwg-card");
-    newEl2.classList.add("lg-dwg-card");
-    content.appendChild(oldEl);
-    const opt = { duration: DWG_MS, fill: "both" };
-    const s = String(DWG_SCALE);
-    const ease = "cubic-bezier(0.3, 0, 0.1, 1)";
-    const anims = [
-      oldEl.animate([{ translate: "0 0" }, { translate: `${-dir * dxOut}px 0` }], { ...opt, easing: ease }),
-      oldEl.animate([{ scale: "1", easing: EASE.settle }, { scale: s, offset: 0.3 }, { scale: s }], opt),
-      newEl2.animate([{ translate: `${dir * dxIn}px 0` }, { translate: "0 0" }], { ...opt, easing: ease }),
-      newEl2.animate([{ scale: s }, { scale: s, offset: 0.4, easing: EASE.settle }, { scale: "1" }], opt)
-    ];
-    let done = false;
-    const end = () => {
-      if (done) return;
-      done = true;
-      anims.forEach((a) => a.cancel());
-      oldEl.classList.remove("lg-dwg-old", "lg-dwg-card");
-      newEl2.classList.remove("lg-dwg-card");
-      const cur = d.children[d.currentTab || 0];
-      if (!cur || cur.containerEl !== oldEl) oldEl.remove();
-    };
-    anims[3].onfinish = end;
-    window.setTimeout(end, DWG_MS + 200);
-  }
-};
-
 // src/main.ts
-var Base = import_obsidian21.Plugin;
+var Base = import_obsidian16.Plugin;
 var GlassShelfCompanion = class extends Base {
   // 테마가 켜져 있는 동안의 모든 동작은 자식 Component(this.core) 하나에 묶는다. 테마가 바뀌면(켜짐·꺼짐) 그 자식만 떼고 붙인다.
   // 예전엔 플러그인이 스스로 껐다 켰는데(app.plugins 비공개 API), 그 방식은 심사 지적 대상이고 끌 때마다 옛 인스턴스가 남기는 것이 생겼다 (검토 지적).
@@ -11568,4 +8770,4 @@ var GlassShelfCompanion = class extends Base {
     await this.syncCore();
   }
 };
-Object.assign(GlassShelfCompanion.prototype, coreMethods, eventsMethods, eventsPressMethods, eventsMenusMethods, pressMethods, kanbanMethods, menusMethods, morphMethods, foldersMethods, sidebarMethods, tabsMethods, webMethods, vaultClearMethods, widgetMethods, drawerSplitMethods, phoneRowMenuMethods, widgetTabletMethods);
+Object.assign(GlassShelfCompanion.prototype, coreMethods, eventsMethods, eventsPressMethods, eventsMenusMethods, pressMethods, kanbanMethods, menusMethods, morphMethods, foldersMethods, sidebarMethods, tabsMethods, webMethods);
