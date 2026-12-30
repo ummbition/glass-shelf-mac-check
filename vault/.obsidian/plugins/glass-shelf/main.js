@@ -73,6 +73,7 @@ var tgPad = (cs, win) => {
   return Math.round(p * r) / r;
 };
 var THEME_NAME = "Glass Shelf";
+var unscaled = (r, k) => new DOMRect(r.left + (r.width - r.width / k) / 2, r.top + (r.height - r.height / k) / 2, r.width / k, r.height / k);
 
 // src/settings.ts
 var DEFAULTS = {
@@ -172,7 +173,7 @@ var HOVER_GLASS = [
   ".mod-right-split .workspace-tab-header",
   // 위젯 조절 표시를 펼쳤을 때의 위아래 화살표 (탭 기호처럼 한 자리)
   ".lg-wg-open > .lg-wg-dots > .lg-wg-arrow",
-  ".titlebar-button-container.mod-right .titlebar-button",
+  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button",
   "input.task-list-item-checkbox"
 ].join(", ");
 var PRESS_POP = [
@@ -233,7 +234,7 @@ var PRESS_RIPPLE = [
   ".lg-path-pill .clickable-icon",
   ".side-dock-actions .side-dock-ribbon-action",
   ".side-dock-settings .side-dock-ribbon-action",
-  ".titlebar-button-container.mod-right .titlebar-button"
+  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button"
 ].join(", ");
 var PRESS_PILL = ".lg-kb-group, .lg-tab-tools, .lg-tab-nav, .lg-nav-run, .lg-path-pill, .side-dock-actions, .side-dock-settings, .workspace-tab-header-container-inner, .titlebar-button-container.mod-right, .workspace-drawer-vault-switcher";
 var PRESS_GROUP = ".lg-kb-group, .lg-tab-tools, .lg-tab-nav, .lg-nav-run, .lg-path-pill";
@@ -246,7 +247,7 @@ var PRESS_SCALE = [
   ".lg-path-pill .clickable-icon",
   ".side-dock-actions .side-dock-ribbon-action",
   ".side-dock-settings .side-dock-ribbon-action",
-  ".titlebar-button-container.mod-right .titlebar-button",
+  "body.lg-wc-compact .titlebar-button-container.mod-right .titlebar-button",
   ".mod-left-split .workspace-tab-header-container .workspace-tab-header",
   ".mod-right-split .workspace-tab-header-container .workspace-tab-header",
   ".workspace-drawer-vault-switcher"
@@ -344,11 +345,14 @@ var LENS_TOGGLE = { minify: 1.2, flat: 0.9, edge: 0.1, reach: 0.86, shape: 1 };
 var LENS_SLIDER = { minify: 1, flat: 0.9, edge: 0.2, reach: 0.55, shape: 1 };
 var MAP_CACHE = 200;
 var WARM_MAX = 40;
+var SHADE_SLACK = 12;
+var SHADE_PAD = 40;
 var LENS_SHADE = 0.04;
 var LENS_TAB = { minify: 1.2, flat: 0.94, edge: 2, reach: 1.1, shape: 1, line: true, box: true };
 var LENS_TAB_PC = { ...LENS_TAB, minify: 1.25 };
 var LENS_TAB_TEXT = { minify: 1, flat: 0.6, edge: 0.2, reach: 0.9, shape: 1 };
 var PRESS_WHITE = "var(--lg-press)";
+var FILTER_CACHE = import_obsidian2.Platform.isMobile ? 80 : 160;
 var PRESS_IMG = "var(--lg-cres-img), none";
 var Refractor = class {
   constructor() {
@@ -524,8 +528,9 @@ var Refractor = class {
     const run = (dl) => {
       this.bakeIdle = 0;
       if (!this.enabled) return this.bakeQueue.clear();
+      const t0 = performance.now();
       for (const e of this.bakeQueue) {
-        if (dl && dl.timeRemaining() < 4 && !dl.didTimeout) break;
+        if (dl && (dl.didTimeout ? performance.now() - t0 > 6 : dl.timeRemaining() < 4)) break;
         this.bakeQueue.delete(e);
         if (e.lgRefract && this.tracked.has(e)) this.update(e, true);
       }
@@ -567,7 +572,12 @@ var Refractor = class {
     if (outward) strength = baked.scale;
     const key = outward ? `lg-rf-${w}x${h}-${lensTag}${shade ? `-sh${shade}` : ""}` : `lg-rf-${w}x${h}-${String(strength).replace(/\./g, "p")}${chroma ? "c" : ""}-b${bz}-s${sp}-m${bm}`;
     const st = this.store(doc);
-    if (st.filters.has(key)) return key;
+    const kept = st.filters.get(key);
+    if (kept) {
+      st.filters.delete(key);
+      st.filters.set(key, kept);
+      return key;
+    }
     const f = doc.createElementNS(SVG_NS, "filter");
     f.setAttribute("id", key);
     f.setAttribute("x", "0");
@@ -596,9 +606,9 @@ var Refractor = class {
     comp.setAttribute("operator", "over");
     comp.setAttribute("result", "map");
     f.appendChild(comp);
-    const disp = (scale, result) => {
+    const disp = (scale, result, input = "SourceGraphic") => {
       const d = doc.createElementNS(SVG_NS, "feDisplacementMap");
-      d.setAttribute("in", "SourceGraphic");
+      d.setAttribute("in", input);
       d.setAttribute("in2", "map");
       d.setAttribute("scale", String(scale));
       d.setAttribute("xChannelSelector", "R");
@@ -633,6 +643,21 @@ var Refractor = class {
       keep("db", 2, "b");
       blend("r", "g", "rg");
       blend("rg", "b");
+    } else if (shade && import_obsidian2.Platform.isPhone) {
+      const ci = doc.createElementNS(SVG_NS, "feImage");
+      ci.setAttribute("preserveAspectRatio", "none");
+      ci.setAttribute("result", "cimg");
+      ci.setAttribute("data-lg-shade", "1");
+      f.setAttribute("data-lg-w", String(w));
+      f.setAttribute("data-lg-h", String(h));
+      f.appendChild(ci);
+      const c = doc.createElementNS(SVG_NS, "feComposite");
+      c.setAttribute("in", "cimg");
+      c.setAttribute("in2", "SourceGraphic");
+      c.setAttribute("operator", "over");
+      c.setAttribute("result", "dark");
+      f.appendChild(c);
+      disp(strength, "out", "dark");
     } else if (shade) {
       disp(strength, "out");
       const ci = doc.createElementNS(SVG_NS, "feImage");
@@ -677,14 +702,28 @@ var Refractor = class {
     }
     st.defs.appendChild(f);
     st.filters.set(key, f);
-    if (st.filters.size > 80) this.pruneFilters(doc, st, key);
+    if (st.filters.size > FILTER_CACHE) this.pruneFilters(doc, st, key);
     return key;
   }
   // 렌즈 그늘 필터의 알약 모양 그림을 지금 자리로 (렌즈 좌표). 같은 값이면 쓰지 않는다 (쓰면 필터를 다시 계산한다)
-  shadeAt(doc, id, x, y, w, h, rx) {
+  // bar: 찌그러뜨리기 전 알약 크기 (휴대폰은 이 크기의 그림 하나를 늘려 쓴다: 그림이 바뀌지 않아 다시 읽지 않는다)
+  shadeAt(doc, id, x, y, w, h, rx, bar) {
     const f = this.store(doc).filters.get(id);
     const ci = f && f.querySelector('[data-lg-shade="1"]');
     if (!ci) return;
+    if (import_obsidian2.Platform.isPhone) {
+      const M = SHADE_PAD, bw = bar.width, bh = bar.height, n = (v) => v.toFixed(2);
+      const r = Math.min(bw / 2, rx * bw / w);
+      const lw = parseFloat(f.getAttribute("data-lg-w")), lh = parseFloat(f.getAttribute("data-lg-h"));
+      const top = Math.round((lh - h) / 2 * 2) / 2;
+      const ky = (lh - top * 2) / bh;
+      const mid = x + rx < -SHADE_SLACK && x + w - rx > lw + SHADE_SLACK;
+      const kx = mid ? 1 : w / bw;
+      const left = mid ? (lw - bw) / 2 : x;
+      const at = { href: this.shadePic(bw, bh, r), x: n(left - M * kx), y: n(top - M * ky), width: n((bw + M * 2) * kx), height: n((bh + M * 2) * ky) };
+      for (const [k, v] of Object.entries(at)) if (ci.getAttribute(k) !== v) ci.setAttribute(k, v);
+      return;
+    }
     const W = Math.max(1, Math.round(w)), H = Math.max(1, Math.round(h));
     const R = Math.min(W / 2, Math.round(rx)), Ry = H / 2;
     const href = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><rect width="${W}" height="${H}" rx="${R}" ry="${Ry}" fill="#fff"/></svg>`)}`;
@@ -697,14 +736,42 @@ var Refractor = class {
     set("width", String(W));
     set("height", String(H));
   }
-  // 필터가 많이 쌓이면 지금 어떤 요소도 쓰지 않는 것을 지운다
+  // 휴대폰 그늘 그림: 알약 자리만 비운 옅은 검정. 벡터(SVG)로 두면 필터 값이 바뀌는 프레임마다 다시 그려 느려서, 한 번 그린 PNG 로 둔다
+  shadePic(w, h, r) {
+    const key = [w, h, r].map((v) => v.toFixed(1)).join("x");
+    const pics = this.shadeImg = this.shadeImg || /* @__PURE__ */ new Map();
+    const had = pics.get(key);
+    if (had) return had;
+    const M = SHADE_PAD, k = 2;
+    const cv = createEl("canvas");
+    cv.width = Math.round((w + M * 2) * k);
+    cv.height = Math.round((h + M * 2) * k);
+    const ctx = cv.getContext("2d");
+    ctx.scale(cv.width / (w + M * 2), cv.height / (h + M * 2));
+    ctx.fillStyle = `rgb(0 0 0 / ${LENS_SHADE})`;
+    ctx.beginPath();
+    ctx.rect(0, 0, w + M * 2, h + M * 2);
+    ctx.moveTo(M + w - r, M);
+    ctx.ellipse(M + w - r, M + h / 2, r, h / 2, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.ellipse(M + r, M + h / 2, r, h / 2, 0, Math.PI / 2, Math.PI * 3 / 2);
+    ctx.closePath();
+    ctx.fill("evenodd");
+    const url = cv.toDataURL();
+    if (pics.size >= 4) pics.delete(pics.keys().next().value);
+    pics.set(key, url);
+    return url;
+  }
+  // 필터가 많이 쌓이면 지금 어떤 요소도 쓰지 않는 것을 오래된 것부터 지운다 (예전엔 안 쓰는 것을 모두 지워, 미리 만들어 둔 탭 렌즈 필터를
+  // 전환 중에 다시 만들었다)
   pruneFilters(doc, st, keep) {
     const inUse = /* @__PURE__ */ new Set([keep]);
     doc.querySelectorAll('[style*="lg-rf-"]').forEach((el) => {
       const m = (el.getAttribute("style") || "").match(/lg-rf-[^)\s;]+/g);
       if (m) m.forEach((id) => inUse.add(id));
     });
+    if (this.held) for (const v of this.held.values()) (v.match(/lg-rf-[^)\s;]+/g) || []).forEach((id) => inUse.add(id));
     for (const [id, node] of st.filters) {
+      if (st.filters.size <= FILTER_CACHE * 0.75) break;
       if (inUse.has(id)) continue;
       node.remove();
       st.filters.delete(id);
@@ -714,7 +781,7 @@ var Refractor = class {
     const cv = createEl("canvas");
     cv.width = w;
     cv.height = h;
-    const ctx = cv.getContext("2d");
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
     const img = ctx.createImageData(w, h);
     const d = img.data;
     const r = Math.min(w, h) / 2;
@@ -831,7 +898,7 @@ var Refractor = class {
     const cv = createEl("canvas");
     cv.width = w;
     cv.height = h;
-    const ctx = cv.getContext("2d");
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
     const img = ctx.createImageData(w, h);
     const d = img.data;
     for (let j = 0; j < w * h; j++) {
@@ -938,6 +1005,8 @@ var softLight = function(src, dst) {
 var resolveRgb = function(doc, value) {
   const h = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(value.trim());
   if (h) return [parseInt(h[1], 16), parseInt(h[2], 16), parseInt(h[3], 16)];
+  const flat = /^rgb\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*\)$/.exec(value.trim());
+  if (flat) return [+flat[1], +flat[2], +flat[3]];
   const el = newEl(doc, "div");
   el.style.color = value;
   el.hide();
@@ -2676,9 +2745,8 @@ var eventsMethods = {
   attachModalWatch(doc, win) {
     const watchModal = (m) => {
       if (!m.classList || !(m.classList.contains("modal-container") || m.classList.contains("bases-toolbar-menu"))) return;
-      if (!this.ddWatched) this.ddWatched = /* @__PURE__ */ new WeakSet();
-      if (this.ddWatched.has(m)) return;
-      this.ddWatched.add(m);
+      if (!this.ddWatch) this.ddWatch = /* @__PURE__ */ new WeakMap();
+      if (this.ddWatch.has(m)) return;
       this.markDropdownRows(m);
       let pend = 0;
       const o = new win.MutationObserver(() => {
@@ -2690,21 +2758,33 @@ var eventsMethods = {
       });
       o.observe(m, { childList: true, subtree: true });
       this.observers.push(o);
+      this.ddWatch.set(m, o);
+    };
+    const unwatch = (m) => {
+      const o = this.ddWatch && this.ddWatch.get(m);
+      if (!o || m.isConnected) return;
+      o.disconnect();
+      this.ddWatch.delete(m);
+      this.observers = this.observers.filter((x) => x !== o);
     };
     els(doc.body.children).forEach(watchModal);
-    const bodyObs = new win.MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach(watchModal)));
+    const bodyObs = new win.MutationObserver((recs) => recs.forEach((r) => {
+      r.addedNodes.forEach(watchModal);
+      r.removedNodes.forEach(unwatch);
+    }));
     bodyObs.observe(doc.body, { childList: true });
     this.observers.push(bodyObs);
   },
   // 마지막으로 누른 곳(파일 탐색기·좌우 패널) 표시
   attachExplorerFocus(doc, win) {
+    if (import_obsidian6.Platform.isMobile) doc.body.classList.add("lg-explorer-on");
     this.registerDomEvent(
       doc,
       "pointerdown",
       (e) => {
         const t = e.target;
         if (!isEl(t) || t.closest(".menu, .modal-container, .notice-container, .tooltip")) return;
-        doc.body.classList.toggle("lg-explorer-on", !!t.closest('.workspace-leaf-content[data-type="file-explorer"]'));
+        doc.body.classList.toggle("lg-explorer-on", import_obsidian6.Platform.isMobile && e.pointerType === "touch" || !!t.closest('.workspace-leaf-content[data-type="file-explorer"]'));
         const sp = t.closest(".workspace-split.mod-sidedock");
         doc.querySelectorAll(".workspace-split.mod-sidedock").forEach((s) => s.classList.toggle("lg-split-on", s === sp));
       },
@@ -3656,6 +3736,7 @@ var LENS_CLEAR_K = 2.2;
 var LENS_TG_TALL = 3;
 var shadeSeq = 0;
 var scaleOf = (ow, r) => ow && Math.abs(r.width - ow) >= 1 ? r.width / ow : 1;
+var ROLES = [".workspace-tab-header-inner-icon", ".workspace-tab-header-inner-icon > svg", ".workspace-tab-header-inner-title"];
 var CLONE_BOX = ["display", "flex-direction", "flex-wrap", "align-items", "justify-content", "gap", "padding", "font-size", "font-weight", "line-height", "letter-spacing", "text-align", "white-space"];
 var CLONE_SIZE = ["width", "height", "min-width", "margin", "flex-grow", "flex-shrink", "flex-basis", "align-self", "order"];
 var TAB_LENS_MS = 80;
@@ -3679,9 +3760,23 @@ var TAB_REF_RATIO = 1.3;
 var HOLD_IN_MS = 110;
 var HOLD_H = 1.3;
 var HOLD_W = 0.35;
-var HOLD_FOLLOW_MS = 45;
+var HOLD_FOLLOW_MS = 22;
+var GLIDE_MS = 55;
+var GLIDE_SIZE_MS = 38;
+var JELLY_MS = 420;
+var JELLY_DAMP = 0.3;
+var JELLY_REST = 0.65;
+var JELLY_PUSH = 10;
+var GLIDE_SWAP = 0.2;
+var GLIDE_NEAR = 0.7;
 var HOLD_EDGE = 3;
+var DROP_MS = 200;
 var HOLD_STRETCH = 0.16;
+var springTo = (x, v, to, tau, dt) => {
+  const d = x - to, c = (v + d / tau) * dt, e = Math.exp(-dt / tau);
+  return [to + (d + c) * e, (v - c / tau) * e];
+};
+var stretchOf = (v) => HOLD_STRETCH * (1 - Math.exp(-Math.abs(v) * 0.12 / HOLD_STRETCH));
 var tabTravelMs = (dist) => Math.min(220, 130 + dist * 0.6);
 var tabTravelEase = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
 var SegmentLens = class {
@@ -3696,6 +3791,9 @@ var SegmentLens = class {
     this.g0 = 0;
     this.hold = null;
     this.dropped = null;
+    this.glide = null;
+    this.near = null;
+    this.shape = null;
     this.outEl = null;
     this.outSig = "";
     this.lensInk = { icon: "", title: "" };
@@ -3734,8 +3832,13 @@ var SegmentLens = class {
   moveTo(fromTab, toTab) {
     if (this.off()) return this.stop();
     if (this.hold) return;
-    if (this.dropped && performance.now() - this.dropped.t > 100) this.dropped = null;
+    if (this.dropped && this.dropped.to === toTab) return this.inkFrom(toTab);
+    this.dropped = null;
     if (!fromTab.getBoundingClientRect().width || !toTab.getBoundingClientRect().width) return;
+    if (this.tall()) {
+      if (toTab.hasClass("is-active")) this.inkFrom(toTab);
+      return this.glideTo(toTab, this.rectOf(fromTab));
+    }
     const from = this.raf && this.cur ? Object.assign({}, this.cur) : this.rectOf(fromTab);
     this.g0 = this.raf && this.cur ? this.g : 0;
     const to = this.rectOf(toTab);
@@ -3777,15 +3880,19 @@ var SegmentLens = class {
     const from = this.raf && this.cur ? Object.assign({}, this.cur) : this.rectOf(tab);
     this.g0 = this.raf && this.cur ? this.g : 0;
     this.inkFrom(tab);
+    this.dropped = null;
     const now = performance.now();
-    this.hold = { finger: x, cx: from.cx, v: 0, t0: now, last: now, from, near: tab };
+    this.hold = { finger: x, cx: from.cx, v: this.glide ? this.glide.v : 0, t0: now, last: now, from, near: tab, tau: GLIDE_MS, free: false };
+    this.glide = null;
     this.ensureEl();
     this.header.addClass("lg-seg-held");
     this.arm();
     return true;
   }
   holdMove(x) {
-    if (this.hold) this.hold.finger = x;
+    if (!this.hold) return;
+    this.hold.finger = x;
+    this.hold.free = true;
   }
   // 손가락에 가장 가까운 탭
   holdTab() {
@@ -3796,14 +3903,86 @@ var SegmentLens = class {
     return best && best.tab;
   }
   // 놓음: 지금 자리에서 to 탭의 선택 알약으로 줄어든다
-  // tap: 짧은 누름. 보통 누름의 도착 움직임(넓어졌다 줄어듦)을 그대로 쓴다
+  // tap: 짧은 누름. 누를 때 출발한 속도 그대로 누른 탭까지 간다 (glideTo)
   holdEnd(to, tap = false) {
-    if (!this.hold) return;
+    const h = this.hold;
+    if (!h) return;
     this.hold = null;
     this.header.removeClass("lg-seg-held");
-    this.dropped = this.cur && !tap ? { w: this.cur.w, h: this.cur.h, t: performance.now() } : null;
-    if (to && to.isConnected) this.moveTo(to, to);
-    else this.stop();
+    if (!to || !to.isConnected) return this.stop();
+    if (this.shape && !tap) this.dropped = { from: this.shape, to, t0: 0 };
+    else {
+      const u = Math.min(1, (performance.now() - h.t0) / HOLD_IN_MS);
+      this.glideTo(to, h.from, h.v, (1 - this.g0) * 6 * u * (1 - u) / HOLD_IN_MS);
+    }
+  }
+  // 휴대폰: 누른 탭으로 한 번에 옮겨 간다. 자리와 크기가 저마다 용수철이라 도중에 멈추는 단계가 없다. 도착하며 찌그러졌다 늘어났다
+  // 복구하는 것도(사용자 요청) 단계가 아니라, 렌즈가 줄어드는 힘에 밀린 용수철의 출렁임으로 이어진다.
+  // 데스크톱의 단계별 움직임(커짐 → 이동 → 찌그러짐 → 늘어남 → 원상복구)을 쓰면, 누르는 순간 출발한 렌즈가 떼는 순간 멈췄다 다시 출발하고
+  // 폭·높이가 줄었다 늘었다 해 툭툭 끊겨 보였다 (사용자 지적)
+  glideTo(to, from, v = 0, kv = 0) {
+    const old = this.glide;
+    if (old) {
+      old.to = to;
+      return;
+    }
+    const at = this.raf && this.cur ? this.cur : from;
+    this.glide = { to, cx: at.cx, cy: at.cy, v, k: this.raf && this.cur ? this.g : 0, kv, q: stretchOf(v), qv: 0, dir: 0, off: 0, last: 0 };
+    this.ensureEl();
+    this.arm();
+  }
+  // 보기 바꾸기를 렌즈가 거의 도착한 때로 미룬다: 내용을 새로 그리느라 화면이 잠깐(휴대폰 측정 25~65ms) 멈추는데,
+  // 떼자마자 바꾸면 렌즈가 가장 빠를 때 걸려 중간에 멈칫했다 (사용자 지적). 옮겨 가는 중이 아니면 바로 한다
+  whenNear(fn) {
+    this.near = fn;
+    if (!this.glide) this.flush();
+  }
+  flush() {
+    const fn = this.near;
+    this.near = null;
+    if (fn) fn();
+  }
+  advanceGlide(now, s) {
+    const m = this.measure();
+    const x = m.tabs.find((t) => t.tab === s.to);
+    if (!x) return this.stop();
+    const dt = s.last ? Math.min(34, Math.max(1, now - s.last)) : 8;
+    s.last = now;
+    const b = x.tr;
+    const cx = b.left - m.hr.left + b.width / 2;
+    [s.cx, s.v] = springTo(s.cx, s.v, cx, GLIDE_MS, dt);
+    const far = Math.min(1, Math.abs(s.cx - cx) / (b.width * GLIDE_NEAR));
+    [s.k, s.kv] = springTo(s.k, s.kv, far * far * (3 - 2 * far), GLIDE_SIZE_MS, dt);
+    s.k = Math.min(1, Math.max(0, s.k));
+    const want = stretchOf(s.v) - JELLY_PUSH * Math.max(0, -s.kv);
+    const wv = 2 * Math.PI / JELLY_MS;
+    const damp = s.k < 0.05 && s.q > 0 && s.qv < 0 ? JELLY_REST : JELLY_DAMP;
+    for (let left = dt; left > 0; left -= 4) {
+      const h = Math.min(4, left);
+      s.qv += (wv * wv * (want - s.q) - 2 * damp * wv * s.qv) * h;
+      s.q += s.qv * h;
+    }
+    if (Math.abs(s.cx - cx) < 0.2 && s.k < 4e-3 && Math.abs(s.q) < 3e-3 && Math.abs(s.qv) < 5e-5) return this.stop();
+    if (Math.abs(s.cx - cx) > 1) s.dir = Math.sign(cx - s.cx);
+    if (this.near && Math.abs(s.cx - cx) < b.width * GLIDE_SWAP) window.setTimeout(() => this.flush());
+    const bw = b.width + b.height * TAB_REF_RATIO * HOLD_W * s.k;
+    s.off += (-s.dir * b.width * s.q * (1 - far) / 2 - s.off) * (1 - Math.exp(-dt / 25));
+    const at = { cx: s.cx + s.off, cy: b.top - m.hr.top + b.height / 2 };
+    const flat = 1 - 0.5 * Math.min(1, s.k * 4);
+    this.paint(m, at, at.cx, at.cy, bw, b.height * (1 + (HOLD_H - 1) * s.k), 1 + s.q, 1 - s.q * flat, s.k);
+  }
+  advanceDrop(now, d) {
+    if (!d.t0) d.t0 = now;
+    const u = (now - d.t0) / DROP_MS;
+    const m = this.measure();
+    const x = m.tabs.find((v) => v.tab === d.to);
+    if (u >= 1 || !x) return this.stop();
+    const k = 1 - Math.pow(1 - u, 3);
+    const lerp = (p, q) => p + (q - p) * k;
+    const f = d.from;
+    const cx = lerp(f.cx, x.tr.left - m.hr.left + x.tr.width / 2);
+    const cy = lerp(f.cy, x.tr.top - m.hr.top + x.tr.height / 2);
+    this.paint(m, { cx, cy }, cx, cy, lerp(f.bw, x.tr.width), lerp(f.bh, x.tr.height), lerp(f.sx, 1), lerp(f.sy, 1), lerp(f.g, 0));
   }
   advanceHold(now, h) {
     const m = this.measure();
@@ -3818,16 +3997,20 @@ var SegmentLens = class {
     const want = x < lo ? lo - rubber2(lo - x) : x > hi ? hi + rubber2(x - hi) : x;
     const dt = Math.min(40, Math.max(1, now - h.last));
     h.last = now;
-    const cx = h.cx + (want - h.cx) * (1 - Math.exp(-dt / HOLD_FOLLOW_MS));
-    h.v += ((cx - h.cx) / dt - h.v) * (1 - Math.exp(-dt / 60));
-    h.cx = cx;
+    h.tau += ((h.free ? HOLD_FOLLOW_MS : GLIDE_MS) - h.tau) * (1 - Math.exp(-dt / 60));
+    [h.cx, h.v] = springTo(h.cx, h.v, want, h.tau, dt);
+    const cx = h.cx;
     const b = m.tabs.reduce((a, t) => Math.abs(mid(t) - cx) < Math.abs(mid(a) - cx) ? t : a).tr;
     const u = Math.min(1, (now - h.t0) / HOLD_IN_MS);
     const k = u * u * (3 - 2 * u);
     const lerp = (p, q) => p + (q - p) * k;
-    const d = Math.min(HOLD_STRETCH, Math.abs(h.v) * 0.12);
+    const d = stretchOf(h.v);
     const cy = lerp(h.from.cy, b.top - m.hr.top + b.height / 2);
     this.paint(m, { cx, cy }, cx, cy, lerp(h.from.w, b.width + b.height * TAB_REF_RATIO * HOLD_W), lerp(h.from.h, b.height * HOLD_H), 1 + d, 1 - d / 2, lerp(Math.max(this.g0, 0.02), 1));
+  }
+  // 휴대폰 서랍의 렌즈: 탭 줄보다 높다
+  tall() {
+    return this.keepH && import_obsidian9.Platform.isPhone;
   }
   // 휴대폰에서 꾹 눌러 끄는 중이거나, 놓은 렌즈가 줄어드는 중
   dragged() {
@@ -4009,7 +4192,9 @@ var SegmentLens = class {
             if (!s || s.closest("svg") && s.tagName.toLowerCase() !== "svg") return;
             const cs = getComputedStyle(s);
             d.style.color = (s.closest(".workspace-tab-header-inner-icon") ? inks[0] : s.closest(".workspace-tab-header-inner-title") ? inks[1] : "") || cs.color;
-            d.style.opacity = cs.opacity;
+            const same = plain && x.tab.hasClass("is-active") && ROLES.find((q) => s.matches(q));
+            const twin = same && plain.tab.querySelector(same);
+            d.style.opacity = twin ? getComputedStyle(twin).opacity : cs.opacity;
             for (const k of i === 0 ? CLONE_BOX : [...CLONE_BOX, ...CLONE_SIZE]) d.style.setProperty(k, cs.getPropertyValue(k));
           });
           box.appendChild(c);
@@ -4055,12 +4240,12 @@ var SegmentLens = class {
     const hGrow = this.keepH ? r.height * MOBILE_TAB_GROW : Hc * TAB_LENS_H2;
     const h2 = !this.keepH && this.plugin.reduceMotion() ? h1 : hGrow;
     const w2 = r.width + hGrow * TAB_REF_RATIO - R + (this.keepH ? MOBILE_TAB_GROW_FWD : TAB_GROW_FWD);
-    const legs = [[r.width, r.height, w1, h1], [w1, h1, w2, h2], [w2, h2, r.width, r.height]];
-    if (import_obsidian9.Platform.isPhone && this.keepH) legs.push([r.width, r.height, r.width + R * HOLD_W, r.height * HOLD_H]);
+    const legs = this.tall() ? [[r.width, r.height, r.width + R * HOLD_W, r.height * HOLD_H]] : [[r.width, r.height, w1, h1], [w1, h1, w2, h2], [w2, h2, r.width, r.height]];
     const sizes = [];
     for (const [w0, h0, wa, ha] of legs) for (let k = 0; k <= 1.0001; k += 0.05) sizes.push([w0 + (wa - w0) * k, h0 + (ha - h0) * k]);
-    const bent = !import_obsidian9.Platform.isMobile ? sizes : import_obsidian9.Platform.isPhone && this.keepH ? sizes.slice(-21) : [];
+    const bent = !import_obsidian9.Platform.isMobile || this.tall() ? sizes : [];
     const texts = bent.map(([w, h]) => [w, h, 1]);
+    const bar = this.tall() ? this.inner.getBoundingClientRect() : null;
     const win = this.header.ownerDocument.defaultView || window;
     const ref = this.plugin.refractor;
     const idle = (fn) => win.requestIdleCallback ? win.requestIdleCallback(fn, { timeout: 2e3 }) : win.setTimeout(fn, 50);
@@ -4070,15 +4255,21 @@ var SegmentLens = class {
         const sz = sizes.shift();
         const [w, h, txt] = sz ? [sz[0], sz[1], 0] : texts.shift();
         try {
-          this.filterAt(w, h, txt ? LENS_TAB_TEXT : LENS_TAB, !txt && !this.keepH);
+          this.filterAt(w, h, txt ? LENS_TAB_TEXT : LENS_TAB, !txt && (!this.keepH || this.tall()));
         } catch (err) {
           console.error("[glass-shelf] prebake", err);
           return;
         }
       }
       if (sizes.length || texts.length) next();
+      else if (bar) this.shadeWarm(bar);
     });
     next();
+  }
+  // 휴대폰 렌즈 그늘 그림(refract.ts shadePic)을 이 탭 줄 크기로 그려 둔다
+  shadeWarm(bar) {
+    const rx = parseFloat(getComputedStyle(this.header).getPropertyValue("--lg-pill-rx")) || 0.5;
+    this.plugin.refractor.shadePic(bar.width, bar.height, Math.min(bar.width / 2, bar.height * rx));
   }
   // 묶음의 탭을 모두 미리 굽는다 (같은 크기는 한 번). 탭이 늘거나 폭이 바뀌면 다시 불러도 된다
   prebakeAll() {
@@ -4091,6 +4282,9 @@ var SegmentLens = class {
     this.cur = null;
     if (this.hold) this.header.removeClass("lg-seg-held");
     this.hold = null;
+    this.dropped = null;
+    this.glide = null;
+    this.shape = null;
     if (this.el) {
       this.el.classList.toggle("lg-seg-on", false);
       this.el.classList.toggle("lg-seg-off", true);
@@ -4098,6 +4292,7 @@ var SegmentLens = class {
     }
     this.header.removeClass("lg-seg-moving");
     this.textOff();
+    this.flush();
   }
   step(now) {
     try {
@@ -4109,6 +4304,8 @@ var SegmentLens = class {
   }
   advance(now) {
     if (this.hold && this.el && this.el.isConnected) return this.advanceHold(now, this.hold);
+    if (this.dropped && this.el && this.el.isConnected) return this.advanceDrop(now, this.dropped);
+    if (this.glide && this.el && this.el.isConnected) return this.advanceGlide(now, this.glide);
     if (!this.el || !this.el.isConnected || !this.from || !this.to) return this.stop();
     const t = now - this.t0;
     const D = this.dur;
@@ -4123,11 +4320,10 @@ var SegmentLens = class {
     const clamp01 = (x) => Math.min(1, Math.max(0, x));
     const Hc = m.innerH || b.h;
     const R = b.h * TAB_REF_RATIO;
-    const drop = this.dropped;
-    const w1 = drop ? drop.w : b.w + R * (TAB_LENS_W - 1);
-    const h1 = drop ? drop.h : this.keepH ? b.h : Hc;
+    const w1 = b.w + R * (TAB_LENS_W - 1);
+    const h1 = this.keepH ? b.h : Hc;
     const hGrow = this.keepH ? b.h * MOBILE_TAB_GROW : Hc * TAB_LENS_H2;
-    const h2 = drop || !this.keepH && this.plugin.reduceMotion() ? h1 : hGrow;
+    const h2 = !this.keepH && this.plugin.reduceMotion() ? h1 : hGrow;
     const tabsEl = this.header.closest(".workspace-tabs");
     const small = !this.keepH && !!tabsEl && !this.plugin.tabWideOf(tabsEl) && this.plugin.settings.tabLabel === "icon";
     const f = small ? TAB_SQUASH_SMALL : 1;
@@ -4135,7 +4331,7 @@ var SegmentLens = class {
     const ST = TAB_STRETCH * f;
     const STH = TAB_STRETCH_H * f;
     const FWD = this.keepH ? MOBILE_TAB_GROW_FWD : TAB_GROW_FWD;
-    const w2 = drop ? w1 : b.w + hGrow * TAB_REF_RATIO - R + FWD;
+    const w2 = b.w + hGrow * TAB_REF_RATIO - R + FWD;
     const lead = b.cx + dir * b.w / 2 + dir * FWD * (1 - smooth(clamp01((t - D) / TAB_SHRINK_MS)));
     let bw;
     let bh;
@@ -4203,6 +4399,7 @@ var SegmentLens = class {
   paint(m, b, cx, cy, bw, bh, sx, sy, g) {
     this.cur = { cx, cy, w: bw * sx, h: bh * sy };
     this.g = g;
+    this.shape = { cx, cy, bw, bh, sx, sy, g };
     const el = this.el;
     el.style.left = `${(b.cx - bw / 2).toFixed(2)}px`;
     el.style.top = `${(b.cy - bh / 2).toFixed(2)}px`;
@@ -4214,12 +4411,12 @@ var SegmentLens = class {
     el.classList.toggle("lg-seg-on", true);
     if (el.style.getPropertyValue("--lg-g") !== g.toFixed(3)) el.style.setProperty("--lg-g", g.toFixed(3));
     if (this.refract && g > 0) {
-      const shade = !this.keepH || this.dragged();
+      const shade = !this.keepH || this.tall();
       const id = this.filterAt(bw, bh, LENS_TAB, shade);
       const v = `url(#${id})`;
       if (this.lensEl.style.getPropertyValue("--lg-refract") !== v) this.lensEl.style.setProperty("--lg-refract", v);
       const ir = m.ir, x0 = cx - bw * sx / 2 - (ir.left - m.hr.left), y0 = cy - bh * sy / 2 - (ir.top - m.hr.top);
-      if (shade) this.plugin.refractor.shadeAt(this.header.ownerDocument, id, -x0 / sx, -y0 / sy, ir.width / sx, ir.height / sy, ir.height * this.rx / sx);
+      if (shade) this.plugin.refractor.shadeAt(this.header.ownerDocument, id, -x0 / sx, -y0 / sy, ir.width / sx, ir.height / sy, ir.height * this.rx / sx, ir);
     }
     this.textLens(cx - bw * sx / 2, cy - bh * sy / 2, bw * sx, bh * sy, g, m, bw, bh);
     this.raf = window.requestAnimationFrame((tt) => this.step(tt));
@@ -5261,7 +5458,8 @@ function itemTop(el, menu) {
 }
 var ARROW_H = 11;
 var ARROW_W = 10;
-var HI_REACH = 0.6;
+var HI_REACH = 0.85;
+var HI_STOPS = [0, 0.25, 0.65, 1];
 var ARROW_R = 5.5;
 function arrowBaseT(yb) {
   return ARROW_R / Math.tan((Math.PI - Math.atan(yb / ARROW_W)) / 2);
@@ -5434,6 +5632,7 @@ var menusMethods = {
         if (!import_obsidian11.Platform.isPhone) this.layerStill(menu);
         menu.lgReady = true;
         if (!this.reduceMotion()) this.followHover(menu);
+        if (!import_obsidian11.Platform.isMobile) this.softMouse(menu);
       }
     };
     win.requestAnimationFrame(() => run(0));
@@ -5853,7 +6052,7 @@ var menusMethods = {
       const defs = hi.createSvg("defs");
       for (const [k, c] of [["t", "--lg-hi-t-c"], ["b", "--lg-hi-b-c"]]) {
         const g = defs.createSvg("linearGradient", { cls: `lg-hi-g${k}`, attr: { id: `${gid}-${k}`, gradientUnits: "userSpaceOnUse", y1: "0", y2: "0" } });
-        for (let i = 0; i < 4; i++) g.createSvg("stop", { attr: { style: `stop-color: var(${c})` } });
+        for (let i = 0; i < HI_STOPS.length * 2; i++) g.createSvg("stop", { attr: { style: `stop-color: var(${c})` } });
       }
       hi.createSvg("path", { cls: "lg-hi-top", attr: { fill: "none", stroke: `url(#${gid}-t)`, "stroke-width": "1" } });
       hi.createSvg("path", { cls: "lg-hi-bot", attr: { fill: "none", stroke: `url(#${gid}-b)`, "stroke-width": "1" } });
@@ -5926,13 +6125,16 @@ var menusMethods = {
     bot.setAttribute("d", line(!!at && at.down));
     bot.setAttribute("transform", `matrix(1 0 0 -1 0 ${f(Hb + M * 2)})`);
     const xe = pt(p0)[0];
-    const xm = pt((p0 + Math.PI / 2) / 2)[0];
+    const xd = Math.min(W / 2, Math.max(40, W * 0.2));
+    const n0 = HI_STOPS.length;
     grads.forEach((grad) => {
       grad.setAttribute("x1", "0");
       grad.setAttribute("x2", f(W));
       grad.querySelectorAll("stop").forEach((st, i) => {
-        st.setAttribute("offset", String([xe / W, xm / W, 1 - xm / W, 1 - xe / W][i]));
-        st.setAttribute("stop-opacity", i === 0 || i === 3 ? "0" : "1");
+        const k = i < n0 ? i : n0 * 2 - 1 - i;
+        const at0 = (xe + (xd - xe) * k / (n0 - 1)) / W;
+        st.setAttribute("offset", String(i < n0 ? at0 : 1 - at0));
+        st.setAttribute("stop-opacity", String(HI_STOPS[k]));
       });
     });
   },
@@ -6972,7 +7174,8 @@ var foldersMethods = {
     list.classList.add("lg-has-stripes");
     if (!this.stripeBars) this.stripeBars = /* @__PURE__ */ new WeakMap();
     const rows = m.rows, rects = m.rects, lr = m.lr;
-    const top = (rc) => rc.top - lr.top + list.scrollTop;
+    const scrolled = list.scrollTop;
+    const top = (rc) => rc.top - lr.top + scrolled;
     let step = list.lgStripeStep || 0;
     if (!step) {
       step = Infinity;
@@ -6984,29 +7187,36 @@ var foldersMethods = {
       else list.lgStripeStep = step;
     }
     const pad = parseFloat(getComputedStyle(list).paddingTop) || 0;
+    const left = `${m.gl + list.scrollLeft}px`;
+    const width = `${list.clientWidth - m.gl}px`;
     const k0 = rows.length ? Math.round((top(rects[0]) - pad) / step) : 0;
-    const bl = m.gl;
-    const keep = /* @__PURE__ */ new Set();
+    const ends = /* @__PURE__ */ new Map();
+    const endOf = (c) => {
+      let v = ends.get(c);
+      if (v === void 0) ends.set(c, v = lr.top + (c.getBoundingClientRect().bottom - lr.top) * m.k);
+      return v;
+    };
+    const put = [];
     rows.forEach((r, i) => {
       if ((k0 + i) % 2 !== 1) return;
       const rc = rects[i];
       let bottom = rc.bottom;
       for (let c = r.parentElement && r.parentElement.closest(".tree-item-children"); c && list.contains(c); c = c.parentElement && c.parentElement.closest(".tree-item-children")) {
-        bottom = Math.min(bottom, lr.top + (c.getBoundingClientRect().bottom - lr.top) * m.k);
+        bottom = Math.min(bottom, endOf(c));
       }
       const h = bottom - rc.top;
-      if (h <= 0.5) return;
+      if (h > 0.5) put.push({ r, top: `${top(rc)}px`, height: `${h}px` });
+    });
+    const keep = /* @__PURE__ */ new Set();
+    for (const { r, ...at } of put) {
       let bar = this.stripeBars.get(r);
       if (!bar || bar.parentElement !== layer) {
         bar = layer.createDiv("lg-stripe-bar");
         this.stripeBars.set(r, bar);
       }
       keep.add(bar);
-      bar.style.top = `${top(rc)}px`;
-      bar.style.left = `${bl + list.scrollLeft}px`;
-      bar.style.width = `${list.clientWidth - bl}px`;
-      bar.style.height = `${h}px`;
-    });
+      bar.setCssStyles({ ...at, left, width });
+    }
     for (const bar of els(layer.children)) if (!keep.has(bar)) bar.remove();
     this.stripeUnder(list);
   },
@@ -7047,19 +7257,21 @@ var foldersMethods = {
     const rows = [];
     const rects = [];
     for (const r of list.querySelectorAll(".tree-item-self")) {
-      const rc = un(r.getBoundingClientRect());
+      let rc = un(r.getBoundingClientRect());
       if (!rc.width) continue;
+      if (import_obsidian12.Platform.isMobile && rc.width > r.offsetWidth + 0.6) rc = unscaled(rc, parseFloat(getComputedStyle(r).scale) || 1);
       rows.push(r);
       rects.push(rc);
       if (!wide || rc.width > wide.width) wide = rc;
     }
+    const inner = list.clientLeft + list.clientWidth;
     rows.forEach((r, i) => {
       const l = `${Math.round((rects[i].left - lr.left - gl) * 10) / 10}px`;
       if (r.style.getPropertyValue("--lg-row-ext-l") !== l) r.style.setProperty("--lg-row-ext-l", l);
     });
     const out = { rows, rects, lr, gl, k };
     if (!wide) return out;
-    const right = Math.max(0, lr.left + (list.clientLeft + list.clientWidth) - wide.right - (import_obsidian12.Platform.isMobile ? gl : 0));
+    const right = Math.max(0, lr.left + inner - wide.right - (import_obsidian12.Platform.isMobile ? gl : 0));
     const rr = `${Math.round(right * 10) / 10}px`;
     if (list.style.getPropertyValue("--lg-row-ext-r") !== rr) list.style.setProperty("--lg-row-ext-r", rr);
     return out;
@@ -7110,6 +7322,7 @@ var holdTabs = (list, lens) => {
   const active = () => list.querySelector(":scope > .workspace-tab-header.is-active");
   const start = (e) => {
     cancel();
+    lens.flush();
     const t = e.touches[0];
     const tab = e.target.closest(".workspace-tab-header");
     if (e.touches.length !== 1 || !tab) return;
@@ -7138,12 +7351,16 @@ var holdTabs = (list, lens) => {
     const held = e.timeStamp - p.t;
     const menu = !p.moved && held >= MENU_MS;
     const to = menu ? from : p.moved ? lens.holdTab() : p.tab;
-    lens.holdEnd(to, !p.moved && held < TAP_MS);
+    const tap = !p.moved && held < TAP_MS;
+    lens.holdEnd(to, tap);
     if (menu) {
       replay = true;
       p.tab.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, view: win, clientX: p.x, clientY: p.y }));
       replay = false;
-    } else if (to && to !== from) to.click();
+    } else if (to && to !== from) {
+      if (tap) lens.whenNear(() => to.click());
+      else to.click();
+    }
   };
   const cancel = () => {
     if (press && press.on) lens.holdEnd(active());
@@ -7865,7 +8082,7 @@ var sidebarMethods = {
       const pillLeave = animate2 && oldRun > 0 && newRun === 0;
       const pillEnter = animate2 && oldRun === 0 && newRun > 0;
       const olds = els(row.querySelectorAll(".lg-nav-btn:not(.lg-nav-leaving)"));
-      if (animate2) olds.forEach((old) => this.navBtnMeasure(old));
+      if (animate2) this.navBtnMeasure(olds);
       if (pillLeave) this.navPillPin(run);
       const restEmpty = animate2 && rest.querySelector(":scope > .lg-nav-btn:not(.lg-nav-leaving)") && !kinds.some((k) => k !== "run");
       if (restEmpty) {
@@ -8082,13 +8299,20 @@ var sidebarMethods = {
   // 사라지는 버튼은 원래 자리 그대로 띄워(배치에서 빼) 새 버튼이 처음부터 제자리에 놓이게 한다 (CSS: .lg-nav-leaving).
   // 부모(알약 .lg-nav-run 또는 원형 버튼 묶음)는 바꾸지 않는다: 원형 버튼의 유리는 부모 기준 규칙이라 옮기면 사라진다.
   // 띄우는 기준은 위치 기준 요소(offsetParent)
-  navBtnMeasure(p) {
-    const cb = p.offsetParent;
-    if (!cb) return;
-    const cr = cb.getBoundingClientRect();
-    const br = p.getBoundingClientRect();
-    p.setCssProps({ "--lg-gx": `${br.left - cr.left - cb.clientLeft}px`, "--lg-gy": `${br.top - cr.top - cb.clientTop}px`, "--lg-gw": `${br.width}px`, "--lg-gh": `${br.height}px` });
-    p.lgMeasured = true;
+  // 모두 잰 다음에 쓴다: 번갈아 하면 버튼마다 배치를 다시 계산한다
+  navBtnMeasure(btns) {
+    const at = btns.map((p) => {
+      const cb = p.offsetParent;
+      if (!cb) return null;
+      const cr = cb.getBoundingClientRect();
+      const br = p.getBoundingClientRect();
+      return { "--lg-gx": `${br.left - cr.left - cb.clientLeft}px`, "--lg-gy": `${br.top - cr.top - cb.clientTop}px`, "--lg-gw": `${br.width}px`, "--lg-gh": `${br.height}px` };
+    });
+    btns.forEach((p, i) => {
+      if (!at[i]) return;
+      p.setCssProps(at[i]);
+      p.lgMeasured = true;
+    });
   },
   // 둘째 줄이 빠질 때 내용이 올라오는 움직임: 헤더는 내용 위에 떠 있고 내용은 탭 줄 높이(--header-height)만큼 내려 두므로,
   // 그 값을 옛 높이에서 새 높이로 프레임마다 줄인다. 그동안 헤더 자체는 새 높이로 묶어 탭 알약이 움직이지 않게 한다
@@ -8497,7 +8721,10 @@ var sidebarMethods = {
     this.registerDomEvent(inner, "scroll", () => inner.style.setProperty("--lg-sx", `${inner.scrollLeft}px`), { passive: true });
     const win = header.ownerDocument.defaultView || window;
     let rb = 0;
+    let bakeT = 0;
     const ro = new win.ResizeObserver(() => {
+      win.clearTimeout(bakeT);
+      bakeT = win.setTimeout(() => !this.unloaded && header.isConnected && lens.prebakeAll(), 300);
       if (rb) return;
       rb = win.requestAnimationFrame(() => {
         rb = 0;
@@ -9339,6 +9566,11 @@ var tabsMethods = {
         });
         obs.observe(box, { childList: true });
         this.observers.push(obs);
+        view.register(() => {
+          obs.disconnect();
+          this.titleWatched.delete(box);
+          this.observers = this.observers.filter((x) => x !== obs);
+        });
       }
     }
   },
@@ -10764,8 +10996,11 @@ var PLATE_PAD = 4;
 var SPARE = 40;
 var RISE = 32;
 var SUB_SCALE = 0.94;
+var LIFT_SCALE = 1.02;
 var PULL_SLOP = 6;
 var PULL_MAX = 24;
+var PULL_MOVE = 0.35;
+var PULL_MOVE_WALL = 0.13;
 var GLIDE = "cubic-bezier(0.22, 1, 0.36, 1)";
 var CLOSE_MS = 300;
 var glideMs = (dist) => 380 + Math.min(100, Math.abs(dist) * 0.25);
@@ -10839,7 +11074,8 @@ var phoneRowMenuMethods = {
     this.phoneSubs(el);
     const row = doc.querySelector(".nav-files-container .tree-item-self.has-active-menu");
     if (!row) return;
-    const r = row.getBoundingClientRect();
+    const grown = parseFloat(win.getComputedStyle(row).scale) || 1;
+    const r = unscaled(row.getBoundingClientRect(), grown);
     const plateH = r.height + PLATE_PAD * 2;
     const bodyCs = win.getComputedStyle(doc.body);
     const inset = (side) => Math.max(EDGE, parseFloat(bodyCs.getPropertyValue(`--safe-area-inset-${side}`)) || 0);
@@ -10864,7 +11100,7 @@ var phoneRowMenuMethods = {
     const top = up ? to - MENU_DROP - Math.min(want, room) : to + plateH + MENU_DROP;
     el.setCssStyles({ left: `${left}px`, top: `${top}px`, maxHeight: `${room}px`, width: `${W}px` });
     el.classList.add("lg-morph-w", "lg-bottom-auto");
-    this.liftRow(el, row, r, from, to, plateH);
+    this.liftRow(el, row, r, from, to, plateH, grown);
     this.softMenu(el, up);
     const ox = Math.max(0, Math.min(W, (press ? press.x : r.left + r.width / 2) - left));
     const oy = to + plateH / 2 - top;
@@ -10876,8 +11112,8 @@ var phoneRowMenuMethods = {
     this.layerStill(el);
     el.lgReady = true;
   },
-  // 누른 줄의 사본과 그 바탕을 띄워 from 에서 to 로 올린다. 메뉴가 닫히면(closeMenu) 제자리로 내려놓는다
-  liftRow(menu, row, r, from, to, plateH) {
+  // 누른 줄의 사본과 그 바탕을 띄워 from 에서 to 로 올린다. 메뉴가 닫히면(closeMenu) 원래 크기로 작아지며 제자리로 내려놓는다. grown: 누르는 동안 커진 배율
+  liftRow(menu, row, r, from, to, plateH, grown) {
     const body = row.ownerDocument.body;
     const lift = body.createDiv({ cls: [INJECTED, "lg-lift"], attr: { "aria-hidden": "true" } });
     const dim = lift.createDiv("lg-lift-dim");
@@ -10901,7 +11137,7 @@ var phoneRowMenuMethods = {
     const move = [copy, plate];
     const y = to - from;
     const rise = { duration: glideMs(y), easing: GLIDE, fill: "both" };
-    for (const m of move) m.animate([{ translate: "0 0" }, { translate: `0 ${y}px` }], rise);
+    for (const m of move) m.animate([{ translate: "0 0", scale: grown }, { translate: `0 ${y}px`, scale: LIFT_SCALE }], rise);
     plate.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, fill: "both" });
     dim.animate([{ opacity: 0 }, { opacity: 1 }], { duration: glideMs(y), easing: "ease-out", fill: "both" });
     menu.lgLift = (ghost) => {
@@ -10910,7 +11146,7 @@ var phoneRowMenuMethods = {
       if (ghost) {
         ghost.animate([{ opacity: 1, transform: "none" }, { offset: 0.75, opacity: 0 }, { opacity: 0, transform: `translateY(${(-y).toFixed(1)}px) scale(0.3)` }], back).onfinish = () => ghost.remove();
       }
-      for (const m of move) m.animate([{ translate: `0 ${y}px` }, { translate: "0 0" }], back);
+      for (const m of move) m.animate([{ translate: `0 ${y}px`, scale: LIFT_SCALE }, { translate: "0 0", scale: 1 }], back);
       plate.animate([{ opacity: 1 }, { offset: 0.6, opacity: 1 }, { opacity: 0 }], back);
       dim.classList.add("lg-lift-off");
       const end = dim.animate([{ opacity: 1 }, { opacity: 0 }], back);
@@ -10919,6 +11155,95 @@ var phoneRowMenuMethods = {
         lift.remove();
       };
     };
+  },
+  // 말랑한 몸: 벽(up: 메뉴가 위로 열려 벽이 아래인지)을 두고 끈 만큼 눌리고 늘어나며 조금 따라온다. 휴대폰 터치(softMenu)와 PC 마우스(softMouse)가 같이 쓴다
+  softBody(el, up) {
+    let now = { sx: 1, sy: 1, x: 0, y: 0 };
+    let spring = null;
+    const pull = (dx, dy) => {
+      const W = el.offsetWidth;
+      const H = Math.max(el.offsetHeight, 160);
+      const rx = rubber(dx);
+      const ry = rubber(dy);
+      const away = up() ? -ry : ry;
+      const wide = Math.abs(rx) * 0.6;
+      now = {
+        sx: 1 - away * 0.4 / W + wide / W,
+        sy: 1 + away / H - Math.abs(rx) * 0.5 / H,
+        x: Math.sign(rx) * wide / 2 + rx * PULL_MOVE,
+        y: ry * (away < 0 ? PULL_MOVE_WALL : PULL_MOVE)
+      };
+      el.setCssStyles({ transition: "none", transformOrigin: up() ? "50% 100%" : "50% 0", scale: `${now.sx.toFixed(4)} ${now.sy.toFixed(4)}`, translate: `${now.x.toFixed(2)}px ${now.y.toFixed(2)}px` });
+    };
+    const release = () => {
+      const f = now;
+      now = { sx: 1, sy: 1, x: 0, y: 0 };
+      el.style.removeProperty("scale");
+      el.style.removeProperty("translate");
+      el.style.removeProperty("transition");
+      if (f.sx === 1 && f.sy === 1 && !f.x && !f.y) return null;
+      const N = 24;
+      const frames = Array.from({ length: N + 1 }, (_, i) => {
+        const t = i / N;
+        const k = i === N ? 0 : Math.exp(-5.5 * t) * Math.cos(13 * t);
+        return { scale: `${(1 + (f.sx - 1) * k).toFixed(4)} ${(1 + (f.sy - 1) * k).toFixed(4)}`, translate: `${(f.x * k).toFixed(2)}px ${(f.y * k).toFixed(2)}px` };
+      });
+      spring = el.animate(frames, { duration: 650, easing: "linear" });
+      return spring;
+    };
+    const stop = () => {
+      if (spring) spring.cancel();
+      spring = null;
+    };
+    return { pull, release, stop };
+  },
+  // PC: 컴팩트 모드를 끈 메뉴를 마우스로 누른 채 끌면 휴대폰처럼 말랑하게 (사용자 요청). 벽은 메뉴가 열린 쪽(누른 자리·버튼).
+  // 끌고 놓은 것은 항목 누름이 아니다. 입력 칸·끌어 옮기는 손잡이와 스크롤바에서는 하지 않는다
+  softMouse(el) {
+    if (el.lgSoft) return;
+    el.lgSoft = true;
+    let up = false;
+    const { pull, release, stop } = this.softBody(el, () => up);
+    el.addEventListener("mousedown", (e) => {
+      const t = e.target;
+      if (e.button !== 0 || !isEl(t) || this.reduceMotion() || t.closest("input, textarea, select, button, [contenteditable='true'], [draggable='true'], .slider, .checkbox-container, .bases-toolbar-menu")) return;
+      const list = el.querySelector(".menu-scroll");
+      if (list && t === list && e.offsetX >= list.clientWidth) return;
+      stop();
+      const win = el.ownerDocument.defaultView || window;
+      const r = el.getBoundingClientRect();
+      up = !!el.lgOrigin && el.lgOrigin.y > r.top + r.height / 2;
+      const origin = el.style.transformOrigin;
+      let on = false;
+      const move = (m) => {
+        const dx = m.clientX - e.clientX;
+        const dy = m.clientY - e.clientY;
+        if (!(m.buttons & 1) || !el.isConnected) return end();
+        if (!on && Math.hypot(dx, dy) < PULL_SLOP) return;
+        on = true;
+        pull(dx, dy);
+      };
+      const hush = (m) => {
+        if (on) m.stopPropagation();
+      };
+      const end = () => {
+        win.removeEventListener("mousemove", move, true);
+        win.removeEventListener("mouseup", end, true);
+        win.removeEventListener("pointerover", hush, true);
+        if (!on) return;
+        const spring = release();
+        if (spring) spring.onfinish = () => el.setCssStyles({ transformOrigin: origin });
+        const eat = (c) => {
+          c.preventDefault();
+          c.stopImmediatePropagation();
+        };
+        win.addEventListener("click", eat, { capture: true });
+        win.setTimeout(() => win.removeEventListener("click", eat, { capture: true }), 0);
+      };
+      win.addEventListener("mousemove", move, true);
+      win.addEventListener("mouseup", end, true);
+      win.addEventListener("pointerover", hush, true);
+    });
   },
   // 말랑한 메뉴: 떠오른 줄을 벽이라 치고, 줄 쪽으로 밀면 위아래로 눌리며 옆으로 퍼지고, 반대로 당기면 길어지며 좁아진다.
   // 옆으로 끌면 그쪽으로 넓어지며 위아래가 줄어든다. 놓으면 출렁이며 돌아온다. 스크롤할 게 남은 방향이면 스크롤이 먼저고, 끝에 닿은 뒤부터 늘어난다.
@@ -10929,44 +11254,15 @@ var phoneRowMenuMethods = {
     if (!list) return;
     let start = null;
     let edge = null;
-    let now = { sx: 1, sy: 1, x: 0, y: 0 };
-    let spring = null;
-    const pull = (dx, dy) => {
-      const W = el.offsetWidth;
-      const H = Math.max(el.offsetHeight, 160);
-      const rx = rubber(dx);
-      const ry = rubber(dy);
-      const away = up ? -ry : ry;
-      const wide = Math.abs(rx) * 0.6;
-      now = {
-        sx: 1 - away * 0.4 / W + wide / W,
-        sy: 1 + away / H - Math.abs(rx) * 0.5 / H,
-        x: Math.sign(rx) * wide / 2 + rx * 0.1,
-        y: ry * 0.07
-      };
-      el.setCssStyles({ transition: "none", transformOrigin: up ? "50% 100%" : "50% 0", scale: `${now.sx.toFixed(4)} ${now.sy.toFixed(4)}`, translate: `${now.x.toFixed(2)}px ${now.y.toFixed(2)}px` });
-    };
+    const { pull, release: letGo, stop } = this.softBody(el, () => up);
     const more = (dy) => dy < 0 ? list.scrollTop + list.clientHeight < list.scrollHeight - 1 : list.scrollTop > 1;
     const release = () => {
-      const f = now;
       start = null;
       edge = null;
-      now = { sx: 1, sy: 1, x: 0, y: 0 };
-      el.style.removeProperty("scale");
-      el.style.removeProperty("translate");
-      el.style.removeProperty("transition");
-      if (f.sx === 1 && f.sy === 1 && !f.x && !f.y) return;
-      const N = 24;
-      const frames = Array.from({ length: N + 1 }, (_, i) => {
-        const t = i / N;
-        const k = i === N ? 0 : Math.exp(-5.5 * t) * Math.cos(13 * t);
-        return { scale: `${(1 + (f.sx - 1) * k).toFixed(4)} ${(1 + (f.sy - 1) * k).toFixed(4)}`, translate: `${(f.x * k).toFixed(2)}px ${(f.y * k).toFixed(2)}px` };
-      });
-      spring = el.animate(frames, { duration: 650, easing: "linear" });
+      letGo();
     };
     el.addEventListener("touchstart", (e) => {
-      if (spring) spring.cancel();
-      spring = null;
+      stop();
       const t = e.touches[0];
       start = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, mode: "" } : null;
       edge = null;

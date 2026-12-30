@@ -257,14 +257,10 @@ body {
      예전엔 외곽선을 그림자(--lg-rim-out)로 그 바깥에 따로 그어, 테두리(화면 픽셀 1칸으로 맞춰짐)와 그림자(0.7px 그대로 번짐)의 굵기·선명도가 달랐다 */
   --lg-cres-img-plain: linear-gradient(var(--lg-cres-dir), rgb(0 0 0 / var(--lg-ol-a)), rgb(0 0 0 / var(--lg-cres-a)) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / var(--lg-cres-a)) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / var(--lg-ol-a)));
   --lg-cres-img: linear-gradient(var(--lg-cres-dir), var(--lg-ol-c), var(--lg-cres-c) min(var(--lg-cres-fade), 50%), var(--lg-cres-c) max(calc(100% - var(--lg-cres-fade)), 50%), var(--lg-ol-c));
-  --lg-rim-in-plain:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / 0.5),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / 0.5);
+  --lg-hi-c0: rgb(255 255 255 / 0.5); /* 틴트를 받지 않는 하이라이트 색 (사이드바 탭 렌즈) */
   --lg-hi-t-c: rgb(255 255 255 / 0.5); /* 위 하이라이트 색 (라이트 50%, 사용자 요청, 예전 70%). 아래 하이라이트도 같은 값 (사용자 요청: 위 기준으로 위아래 같게) */
   --lg-hi-b-c: rgb(255 255 255 / 0.5);
   --lg-rim-out: var(--lg-rim-out-plain);
-  --lg-rim-in: var(--lg-rim-in-plain);
-  --lg-rim: var(--lg-rim-out), var(--lg-rim-in);
   --lg-shadow: 0 6px 8px 3px rgb(0 0 0 / 0.03), inset 0 6px 8px 3px rgb(0 0 0 / 0.03);
   /* 링 그림자 (사용자 요청, 알약 그림자 비교대에서 고른 값): 알약 유리 아래에 테두리만 있는 고리를 깔아 흐린다. 유리가 뒤를 떠 와 비친다 */
   --lg-ring: 1px solid rgb(0 0 0 / 0.26); /* 26%, 모든 기기 (사용자 요청, 30% → 26%) */
@@ -397,13 +393,10 @@ body.theme-dark {
   --lg-ol-a: 0.16;
 
   --lg-rim-out-plain: 0 0 0 var(--lg-ol-w) rgb(0 0 0 / var(--lg-ol-a));
-  --lg-rim-in-plain:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / 0.2),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / 0.2);
+  --lg-hi-c0: rgb(255 255 255 / 0.2); /* 틴트를 받지 않는 하이라이트 색 (사이드바 탭 렌즈) */
   --lg-hi-t-c: rgb(255 255 255 / 0.2); /* 위 하이라이트 색 (다크 20%, 사용자 요청, 예전 30%. 알약 그림자 하이라이트와 같다) (화살표 팝오버가 따로 그린다) */
   --lg-hi-b-c: rgb(255 255 255 / 0.2);
   --lg-rim-out: var(--lg-rim-out-plain);
-  --lg-rim-in: var(--lg-rim-in-plain);
   /* 선 그림자 (라이트와 같은 값, 사용자 요청). 예전 1px 검정 윤곽선은 역할이 거의 없어 뺐다 (사용자 요청) */
   --lg-shadow: 0 6px 8px 3px rgb(0 0 0 / 0.03), inset 0 6px 8px 3px rgb(0 0 0 / 0.03);
   /* 링 그림자 (사용자 요청, 알약 그림자 비교대에서 고른 값): 알약 유리 아래에 테두리만 있는 고리를 깔아 흐린다. 유리가 뒤를 떠 와 비친다 */
@@ -456,9 +449,7 @@ body.theme-dark {
   --lg-ol-w: 0.8px;
   --lg-ol-a: calc(0.04 * var(--lg-u) + 0.16 * var(--lg-glass-t, 0) + var(--lg-ol-up, 0) * var(--lg-u));
   --lg-rim-out-plain: 0 0 0 var(--lg-ol-w) rgb(0 0 0 / var(--lg-ol-a));
-  --lg-rim-in-plain:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / calc(0.5 * var(--lg-u) + 0.2 * var(--lg-glass-t, 0))),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / calc(0.5 * var(--lg-u) + 0.2 * var(--lg-glass-t, 0)));
+  --lg-hi-c0: rgb(255 255 255 / calc(0.5 * var(--lg-u) + 0.2 * var(--lg-glass-t, 0))); /* 틴트를 받지 않는 하이라이트 색 (사이드바 탭 렌즈) */
   --lg-hi-t-c: rgb(255 255 255 / calc(0.5 * var(--lg-u) + 0.2 * var(--lg-glass-t, 0))); /* 위 하이라이트 색 (화살표 팝오버가 따로 그린다) */
   --lg-hi-b-c: rgb(255 255 255 / calc(0.5 * var(--lg-u) + 0.2 * var(--lg-glass-t, 0)));
   --lg-shadow-sm:
@@ -476,8 +467,6 @@ body.theme-dark {
 /* 세트를 바꾼 자리(.lg-glass-mix): 다른 값에서 만든 값(var() 를 쓴 값)은 선언한 요소에서 풀려 물려오므로 다시 푼다 */
 .lg-glass-mix {
   --lg-rim-out: var(--lg-rim-out-plain);
-  --lg-rim-in: var(--lg-rim-in-plain);
-  --lg-rim: var(--lg-rim-out), var(--lg-rim-in);
   --lg-ol-c: rgb(0 0 0 / var(--lg-ol-a));
   --lg-cres-img-plain: linear-gradient(var(--lg-cres-dir), rgb(0 0 0 / var(--lg-ol-a)), rgb(0 0 0 / var(--lg-cres-a)) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / var(--lg-cres-a)) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / var(--lg-ol-a)));
   --lg-cres-img: var(--lg-cres-img-plain);
@@ -503,9 +492,6 @@ body.lg-tinted {
   --lg-cres-c: color-mix(in srgb, rgb(0 0 0 / var(--lg-cres-a)), color-mix(in srgb, var(--lg-tint-deep) 24%, transparent) var(--lg-tint-w));
   /* 외곽선(테두리 위아래 끝)은 틴트를 켜도 틴트 없을 때와 같은 진하기(--lg-ol-a)로: 예전 55% 는 양옆 선(24%)보다 진해 위아래가 더 진해 보였다 (사용자 지적) */
   --lg-ol-c: color-mix(in srgb, rgb(0 0 0 / var(--lg-ol-a)), color-mix(in srgb, var(--lg-tint-deep) calc(var(--lg-ol-a) * 100%), transparent) var(--lg-tint-w));
-  --lg-rim-in:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.5) * 100%), transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.5) * 100%), transparent);
   --lg-hi-t-c: color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.5) * 100%), transparent); /* 위 하이라이트 색 (화살표 팝오버가 따로 그린다) */
   --lg-hi-b-c: color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.5) * 100%), transparent);
 }
@@ -703,9 +689,6 @@ body.lg-tinted.theme-dark {
     0 0 0 var(--lg-ol-w) color-mix(in srgb, rgb(0 0 0 / var(--lg-ol-a)), color-mix(in srgb, var(--lg-tint-color) 12%, transparent) var(--lg-tint-w));
   --lg-cres-c: color-mix(in srgb, rgb(0 0 0 / var(--lg-cres-a)), color-mix(in srgb, var(--lg-tint-deep) 40%, transparent) var(--lg-tint-w));
   --lg-ol-c: color-mix(in srgb, rgb(0 0 0 / var(--lg-ol-a)), color-mix(in srgb, var(--lg-tint-color) 12%, transparent) var(--lg-tint-w));
-  --lg-rim-in:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.2) * 100%), transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.2) * 100%), transparent);
   --lg-hi-t-c: color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.2) * 100%), transparent); /* 위 하이라이트 색 (화살표 팝오버가 따로 그린다) */
   --lg-hi-b-c: color-mix(in srgb, var(--lg-tint-hi-c) calc(var(--lg-tint-hi-a, 0.2) * 100%), transparent);
 }
@@ -770,8 +753,11 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-a
 .nav-header .nav-buttons-container,
 .status-bar {
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -849,8 +835,11 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-a
   pointer-events: none;
   border-radius: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -901,8 +890,11 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-a
 .mod-left-split .workspace-tab-header-container .workspace-tab-header-container-inner:not(#lg):not(#lg),
 .mod-right-split .workspace-tab-header-container .workspace-tab-header-container-inner:not(#lg):not(#lg) {
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -966,8 +958,11 @@ body.is-tablet.lg-show-path .mod-root {
    그림자는 없다 (사용자 요청: 경로 표시와 상관없이 편집창 탭만, 테두리는 그대로) */
 .workspace .mod-root .workspace-tab-header-container .workspace-tab-header.is-active {
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -1811,7 +1806,8 @@ body:not(.is-mobile) .workspace-split.mod-right-split.lg-tab-widget .workspace-t
 }
 
 /* Sidebar Columns 칸 접기 버튼과 접힌 칸 펼치기 버튼(플러그인 .lg-sc-open): 버튼 줄 오른쪽 끝, ··· 바로 왼쪽 (사용자 요청). 위젯은 탭 줄을 숨겨 버튼이 탭 줄 자리에서 빠졌다 */
-body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > :is(.sidebar-columns-collapse, .lg-sc-open):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .sidebar-columns-collapse:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .lg-sc-open:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
   display: flex;
   flex: none;
   order: 19;
@@ -1819,7 +1815,8 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace
   margin-inline-end: 0; /* 그 플러그인이 양옆에 4px 를 더 줘 ··· 과의 사이가 다른 버튼보다 넓었다 (사용자 지적) */
 }
 
-body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > :is(.sidebar-columns-collapse:not(:disabled), .lg-sc-open) ~ :is(.lg-nav-more, .lg-sc-open):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > :is(.sidebar-columns-collapse:not(:disabled), .lg-sc-open) ~ .lg-nav-more:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > :is(.sidebar-columns-collapse:not(:disabled), .lg-sc-open) ~ .lg-sc-open:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
   order: 20;
   margin-inline-start: 0;
 }
@@ -1842,13 +1839,18 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace
   /* 유리 효과: 알약과 같은 가장자리 선·광택·위아래 하이라이트. 투명하게 하지는 않는다 (사용자 요청) */
   border: var(--lg-cres-bd);
   background-color: var(--lg-band-fill, var(--lg-glass-fill)); /* 틀은 패널 바탕이라 틴트를 섞지 않는다 (사용자 지적: 틴트를 켜면 위젯 틀 바탕색까지 바뀌었다) */
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: auto, 100% 1px, 100% 1px, auto;
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   /* 위아래 하이라이트는 알약(모든 유리 0.8px, 번짐 없음)보다 두껍게 1px (사용자 요청: 큰 틀에서는 더 두껍게 보이게). 알약과 같은 식(--lg-rim-in-plain)을 여기서 다시 쓴다:
      하이라이트 변수는 body 에서 값이 정해져 여기서 두께만 바꿔서는 따라오지 않았다 */
   box-shadow:
-    inset 0 var(--lg-hi-y) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi),
-    inset 0 calc(var(--lg-hi-y) * -1) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi),
+    inset 0 1px 0 0 color-mix(in srgb, var(--lg-wg-hi) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * 2) 0 calc(1px * -1) color-mix(in srgb, var(--lg-wg-hi) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * -1) 0 0 color-mix(in srgb, var(--lg-wg-hi) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * -2) 0 calc(1px * -1) color-mix(in srgb, var(--lg-wg-hi) var(--lg-hi-k1), transparent),
     var(--lg-shadow-sm);
   overflow: hidden;
   mask-image: none;
@@ -1866,7 +1868,11 @@ body.lg-panel-anim:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tab
 }
 
 /* 탭 줄과 그 곁 부품(링 그림자·가운데 맞추기 칸·새 탭·탭 목록)은 숨긴다 */
-body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > :is(.workspace-tab-header-container-inner, .lg-ptab-ring, .lg-side-balance, .workspace-tab-header-new-tab, .workspace-tab-header-tab-list):not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .workspace-tab-header-container-inner:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .lg-ptab-ring:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .lg-side-balance:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .workspace-tab-header-new-tab:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg),
+body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs > .workspace-tab-header-container > .workspace-tab-header-tab-list:not(#lg):not(#lg):not(#lg):not(#lg):not(#lg) {
   display: none;
 }
 
@@ -2136,8 +2142,11 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs.lg-wg-open >
   border-radius: inherit;
   corner-shape: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   /* 펼친 알약은 흐린 유리 (사용자 요청: 띠와 같은 흐림) */
@@ -2242,8 +2251,11 @@ body:not(.is-mobile) .workspace-split.lg-tab-widget .workspace-tabs.lg-wg-open.l
   /* 우리 알약 유리 (사용자 요청): 패널 탭 알약처럼 가장자리 선·광택을 요소 자체에 그린다. 선 두께만큼 넘치는 탭은 위아래로 나눈다 */
   border: var(--lg-cres-bd);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   align-items: center;
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: blur(var(--lg-slab-blur)) var(--lg-pill-tone) var(--lg-haze-post);
@@ -2688,7 +2700,8 @@ body.is-mobile .workspace-drawer.lg-tab-plain .workspace-drawer-tab-options-list
 }
 
 /* 옛 보기 버튼이 줄어들며 사라지는 동안에도 목록 옆을 차지하지 않게 바로 숨긴다 */
-.workspace-split.lg-tab-list .workspace-tabs.mod-top.lg-nn-list > .workspace-tab-header-container > :is(.lg-nav-row, .lg-nav-more):not(#lg):not(#lg):not(#lg):not(#lg) {
+.workspace-split.lg-tab-list .workspace-tabs.mod-top.lg-nn-list > .workspace-tab-header-container > .lg-nav-row:not(#lg):not(#lg):not(#lg):not(#lg),
+.workspace-split.lg-tab-list .workspace-tabs.mod-top.lg-nn-list > .workspace-tab-header-container > .lg-nav-more:not(#lg):not(#lg):not(#lg):not(#lg) {
   display: none;
 }
 
@@ -3056,7 +3069,8 @@ body.lg-wg-bar.lg-wg-r.is-hidden-frameless:not(.is-fullscreen) .mod-root .worksp
 }
 
 /* 메뉴가 열려 있는 동안(플러그인 body.lg-menu-open)은 끌기 영역을 끈다: 끌기 영역은 눌러도 문서에 클릭이 가지 않아, 편집창 첫 줄 알약 사이를 눌러도 메뉴가 닫히지 않았다 (사용자 지적) */
-:is(body.lg-menu-open, body.lg-addr-typing) :is(.lg-drag-band, .lg-tab-nav.lg-nav-empty):not(#lg):not(#lg) {
+:is(body.lg-menu-open, body.lg-addr-typing) .lg-drag-band:not(.lg-none):not(#lg):not(#lg),
+:is(body.lg-menu-open, body.lg-addr-typing) .lg-tab-nav.lg-nav-empty:not(#lg):not(#lg) {
   -webkit-app-region: no-drag;
 }
 
@@ -3116,7 +3130,8 @@ body:not(.lg-ui) .workspace-leaf-content[data-type="outline"] > .view-content {
   padding-top: 0;
 }
 
-.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head :is(.nn-navigation-pane-chrome, .nn-list-pane-chrome):not(#lg) {
+.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head .nn-navigation-pane-chrome:not(#lg),
+.lg-ui :is(.mod-left-split, .mod-right-split) .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head .nn-list-pane-chrome:not(#lg) {
   padding-top: calc(var(--header-height) + 4px);
 }
 
@@ -3129,7 +3144,8 @@ body:not(.lg-ui) .workspace-leaf-content[data-type="outline"] > .view-content {
   background-clip: padding-box;
 }
 
-.lg-ui .workspace-split.lg-tab-list .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head :is(.nn-navigation-pane-chrome, .nn-list-pane-chrome):not(#lg) {
+.lg-ui .workspace-split.lg-tab-list .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head .nn-navigation-pane-chrome:not(#lg),
+.lg-ui .workspace-split.lg-tab-list .workspace-leaf-content[data-type="notebook-navigator"].lg-bare-head .nn-list-pane-chrome:not(#lg) {
   padding-top: 0;
 }
 
@@ -3139,8 +3155,11 @@ body:not(.lg-ui) .workspace-leaf-content[data-type="outline"] > .view-content {
   --claudian-input-wrapper-radius: calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-haze-post);
@@ -3361,6 +3380,28 @@ body.theme-dark {
   body .workspace-leaf-content[data-type="file-explorer"] .tree-item-self.is-clickable:not(.is-active):hover {
     --lg-row-bg: var(--lg-row-hover);
   }
+}
+
+/* 모바일: 누르는 동안 바로 하이라이트 (사용자 요청). Obsidian 은 이 목록에만 눌림 표시를 빼 두어(no-tap-effect), 꾹 누름으로 판단하는
+   0.6초 뒤에야 처음 보였다 (휴대폰 측정) */
+body.is-mobile .workspace-leaf-content[data-type="file-explorer"] .tree-item-self.is-clickable:not(.is-active):active {
+  --lg-row-bg: var(--lg-row-hover);
+}
+
+/* 모바일: 꾹 누르는 동안 줄이 점점 커져 선택되는 순간(0.6초) 다 커지고, 메뉴가 뜨면 살짝 줄고, 닫히면 제자리로 (사용자 요청).
+   짧은 탭·스크롤에는 커지지 않게 조금 늦게 시작한다. 1.04 는 하이라이트가 목록 가장자리에 잘리지 않는 최대다.
+   휴대폰은 메뉴가 뜬 뒤를 플러그인이 띄운 사본(phone-row-menu.ts LIFT_SCALE)이 이어받는다 */
+body.is-mobile .workspace-leaf-content[data-type="file-explorer"] .tree-item-self.is-clickable {
+  transition: background-color 0.1s ease-in-out, color 0.1s ease-in-out, scale 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.is-mobile .workspace-leaf-content[data-type="file-explorer"] .tree-item-self.is-clickable.has-active-menu {
+  scale: 1.02;
+}
+
+body.is-mobile .workspace-leaf-content[data-type="file-explorer"] .tree-item-self.is-clickable:is(:active, .is-being-dragged) {
+  scale: 1.04;
+  transition: background-color 0.1s ease-in-out, color 0.1s ease-in-out, scale 0.4s cubic-bezier(0.4, 0, 0.4, 1) 0.1s;
 }
 
 body {
@@ -3714,7 +3755,10 @@ body.lg-ui:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="kanban"]
 /* 전용 버튼(Bases 툴바, Kanban 보드 버튼 줄)은 large 컨트롤(28px) (사용자 요청). 검색 버튼 위에 놓이는 검색 칸(Bases 검색 줄, Kanban 검색 칸)도
    같은 크기로 맞춘다: 버튼 줄 밖이라 36px 기준으로 놓여 글자 칸·지우기 X 가 아래로 치우쳤다 (사용자 지적).
    데스크톱만: 태블릿은 손가락 크기 알약을 그대로 써야 한다 (태블릿에서 Kanban 버튼 줄이 깨졌다, 사용자 지적). Bases 는 테마만으로도, Kanban 은 플러그인이 버튼 줄을 꾸밀 때만 */
-body:not(.is-mobile) .mod-root :is(.workspace-leaf-content[data-type="bases"] > .view-content > .bases-header, body.lg-ui .workspace-leaf-content[data-type="kanban"] > .view-header, .workspace-leaf-content[data-type="bases"] .bases-search-row, body.lg-ui .workspace-leaf-content[data-type="kanban"] .kanban-plugin__search-wrapper):not(#lg) {
+body:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header:not(lg-none):not(#lg),
+body.lg-ui:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="kanban"] > .view-header:not(lg-none):not(#lg),
+body:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="bases"] .bases-search-row:not(.lg-none):not(lg-none):not(#lg),
+body.lg-ui:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="kanban"] .kanban-plugin__search-wrapper:not(lg-none):not(#lg) {
   --lg-btn: var(--lg-h-large);
   --lg-pill-h: var(--lg-h-large);
 }
@@ -3740,7 +3784,9 @@ body.lg-ui:not(.is-mobile) .mod-root .workspace-leaf-content[data-type="kanban"]
    가장자리 선·외곽선·안쪽 하이라이트·흐림·굴절(::after)과 링 그림자(::before)는 뺀다. 메뉴가 열린 동안은 조금 더 진하게.
    데스크톱·태블릿 (태블릿은 다른 알약처럼 손가락 크기, 사용자 결정). 생김새라 Bases 는 테마만으로도 적용한다 (사용자 요청: 생김새는 테마에).
    Kanban 은 플러그인이 전용 버튼을 묶음(.lg-kb-group)으로 따로 모을 때만: 테마만이면 전용 버튼이 북마크·더 보기 등 다른 보기 헤더 버튼과 한 줄에 섞인다 */
-body:not(.is-phone) .mod-root :is(.workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item > .text-icon-button, body.lg-ui .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .lg-kb-group, body.lg-ui .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .clickable-icon):not(#lg):not(#lg)::after {
+body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item > .text-icon-button:not(lg-none):not(#lg):not(#lg)::after,
+body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .lg-kb-group:not(lg-none):not(#lg):not(#lg)::after,
+body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .clickable-icon:not(lg-none):not(#lg):not(#lg)::after {
   background-color: color-mix(in srgb, var(--lg-gray) calc(var(--lg-track-a) * 100%), transparent);
   background-image: none;
   background-clip: border-box; /* 유리의 첫 층 칸(border-area)이 남으면 채움이 테두리 칸에만 칠해져 가는 고리로 보였다 */
@@ -3754,7 +3800,9 @@ body:not(.is-phone) .mod-root :is(.workspace-leaf-content[data-type="bases"] > .
   background-color: color-mix(in srgb, var(--lg-gray) calc((var(--lg-track-a) + 0.06) * 100%), transparent);
 }
 
-body:not(.is-phone) .mod-root :is(.workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item > .text-icon-button, body.lg-ui .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .lg-kb-group, body.lg-ui .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .clickable-icon):not(#lg):not(#lg)::before {
+body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item > .text-icon-button:not(lg-none):not(#lg):not(#lg)::before,
+body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .lg-kb-group:not(lg-none):not(#lg):not(#lg)::before,
+body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] > .view-header .view-actions > .clickable-icon:not(lg-none):not(#lg):not(#lg)::before {
   display: none;
 }
 
@@ -3767,7 +3815,9 @@ body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view
 }
 
 body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item:not(.bases-toolbar-search) > .text-icon-button:is(.is-active, .lg-on):not(#lg):not(#lg):not(#lg),
-body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item:not(.bases-toolbar-search) > .text-icon-button:is(.is-active, .lg-on):not(#lg):not(#lg):not(#lg) > :is(.text-button-icon, .text-button-label, .flair) {
+body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item:not(.bases-toolbar-search) > .text-icon-button:is(.is-active, .lg-on):not(#lg):not(#lg):not(#lg) > .text-button-icon,
+body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item:not(.bases-toolbar-search) > .text-icon-button:is(.is-active, .lg-on):not(#lg):not(#lg):not(#lg) > .text-button-label,
+body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view-content > .bases-header .bases-toolbar-item:not(.bases-toolbar-search) > .text-icon-button:is(.is-active, .lg-on):not(#lg):not(#lg):not(#lg) > .flair {
   --lg-accent-ink: hsl(0 0% clamp(0%, calc((62% - var(--accent-l, 50%)) * 1000), 100%));
   --icon-color: var(--lg-accent-ink);
   --icon-color-hover: var(--lg-accent-ink);
@@ -3817,7 +3867,19 @@ body:not(.is-phone) .mod-root .workspace-leaf-content[data-type="bases"] > .view
 /* 웹 페이지 색으로 칠한 탭 줄은 틴트 설정(body.lg-tinted)보다 앞선다. 틴트는 유리 위 색 층(--lg-sheen-c)과
    탭 줄 안 버튼의 글자·회색·선 색을 따로 덮으므로, 탭 줄과 그 안 버튼에서 대표 색 기준으로 되돌린다 */
 body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container:not(#lg),
-body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container :is(.view-header-nav-buttons, .lg-nav-run, .lg-path-pill, .lg-tab-nav, .lg-tab-tools, .titlebar-button-container.mod-right, .sidebar-toggle-button .clickable-icon, .view-actions .clickable-icon, .lg-nav-rest > .clickable-icon, .lg-nav-more, .lg-panel-toggle, .lg-rib-menu, .lg-tab-mode):not(#lg) {
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .view-header-nav-buttons:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-nav-run:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-path-pill:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-tab-nav:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-tab-tools:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .titlebar-button-container.mod-right:not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .sidebar-toggle-button .clickable-icon:not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .view-actions .clickable-icon:not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-nav-rest > .clickable-icon:not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-nav-more:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-panel-toggle:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-rib-menu:not(.lg-none):not(#lg),
+body.lg-tinted .mod-root .workspace-tabs.lg-web-tinted:not(.lg-folder-tinted) > .workspace-tab-header-container .lg-tab-mode:not(.lg-none):not(#lg) {
   --lg-sheen-c: transparent;
   --lg-hover-glass: oklch(from var(--lg-web-tint) calc(l + 0.3 - 0.6 * clamp(0, (l - 0.65) * 1000, 1)) calc(c * 1.2) h / 0.25);
   --lg-hl: var(--lg-web-ink);
@@ -3845,10 +3907,6 @@ body .mod-root .workspace-tabs.lg-folder-tinted > .workspace-tab-header-containe
   --lg-gray: rgb(var(--lg-gray-rgb));
   --lg-rim-out: var(--lg-rim-out-plain);
   /* 위아래 하이라이트 진하기는 알약 채움 색의 밝기로 (플러그인 --lg-folder-hi-a: 밝은 색 50% ~ 어두운 색 20%, 웹 페이지 색 탭 줄과 같은 식, 사용자 요청) */
-  --lg-rim-in:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / var(--lg-folder-hi-a, 0.5)),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) rgb(255 255 255 / var(--lg-folder-hi-a, 0.5));
-  --lg-rim: var(--lg-rim-out), var(--lg-rim-in);
   --lg-ol-c: rgb(0 0 0 / var(--lg-ol-a));
   --lg-cres-c: rgb(0 0 0 / var(--lg-cres-a));
   --lg-cres-img: var(--lg-cres-img-plain);
@@ -3873,7 +3931,6 @@ body .mod-root .workspace-tabs.lg-folder-tinted > .workspace-tab-header-containe
   --lg-cres-c: color-mix(in srgb, var(--lg-folder-edge, #000) calc(min(1, var(--lg-cres-a) * 3) * 100%), transparent);
   --lg-rim-out: 0 0 0 var(--lg-ol-w) var(--lg-ol-c);
   --lg-cres-img: linear-gradient(var(--lg-cres-dir), var(--lg-ol-c), var(--lg-cres-c) min(var(--lg-cres-fade), 50%), var(--lg-cres-c) max(calc(100% - var(--lg-cres-fade)), 50%), var(--lg-ol-c));
-  --lg-rim: var(--lg-rim-out), var(--lg-rim-in);
 }
 
 /* 편집창의 선택된 탭 제목은 늘 진하게 (사용자 요청): Obsidian 은 지금 입력받는 탭(--tab-text-color-focused-active-current)만 진하고,
@@ -4375,8 +4432,11 @@ body.lg-mini-bar:not(.is-phone) .mod-root .workspace-tabs.lg-mini:not(.mod-stack
 .lg-path-pill.lg-sugg-host::after,
 .lg-web-card.lg-sugg-host::after {
   background-color: var(--lg-menu-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-menu-shadow);
   -webkit-backdrop-filter: blur(var(--lg-menu-blur)) var(--lg-menu-tone);
@@ -4410,8 +4470,11 @@ body.lg-mini-bar:not(.is-phone) .mod-root .workspace-tabs.lg-mini:not(.mod-stack
   corner-shape: inherit;
   /* 평소에는 편집창 선택 탭과 같은 유리 */
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -4698,7 +4761,8 @@ body.lg-show-path:not(.is-phone) .workspace .mod-root .workspace-tabs:not(.mod-s
 }
 
 /* 탭 안 버튼의 호버 유리: X 는 18px 원(알약 왼쪽 반원과 같은 중심), ≡·새로고침은 탭 높이 알약 (사용자 요청) */
-.mod-root .workspace-tab-header-inner :is(.clickable-icon, .workspace-tab-header-inner-close-button):not(#lg) {
+.mod-root .workspace-tab-header-inner .clickable-icon:not(#lg),
+.mod-root .workspace-tab-header-inner .workspace-tab-header-inner-close-button:not(#lg) {
   --lg-hover-d: 18px;
 }
 
@@ -4752,7 +4816,8 @@ body .workspace .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-heade
    자른 상자 밖으로 나가는 한글·아래로 내려가는 글자(g, y)가 말줄임(overflow: hidden)에 잘리므로 위아래 같은 여백을 둔다 (사용자 지적) */
 .workspace .mod-root .workspace-tab-header-inner-title,
 .workspace-tab-header-inner > .lg-web-host,
-.lg-path-text > :is(.view-header-title-parent, .view-header-title) {
+.lg-path-text > .view-header-title-parent,
+.lg-path-text > .view-header-title {
   text-box: trim-both cap alphabetic;
   padding-block: 0.35em;
   /* 예전엔 잘라 가운데에 둔 뒤 1px 내렸다. 지금은 내리지 않고 가운데 그대로 (사용자 요청) */
@@ -4833,8 +4898,11 @@ body .workspace .mod-root .workspace-tabs:not(.mod-stacked) .workspace-tab-heade
   pointer-events: none;
   border-radius: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in); /* 그림자는 링 (::before) */
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -5179,65 +5247,40 @@ body.lg-wc-compact .titlebar-button-container.mod-right:not(:hover) .titlebar-bu
   }
 }
 
-/* 창 제어 작게를 끄면(body.lg-wc-compact 없음) 맥 신호등처럼 작은 원 세 개 (사용자 요청, 색은 따르지 않는다):
-   묶음 알약 유리·링은 걷고, 최소화·최대화는 옅은 회색 원(회색 단계 진함 --lg-wc-a: 라이트 18%·다크 15%), 닫기는 빨간 원. 지름 --lg-wc-d, 원 사이 --lg-gap.
-   원마다 유리 알약과 같은 테두리(양옆 선·외곽선, 요소 자체 유리라 안쪽)와 위아래 하이라이트를 둔다 (사용자 요청).
-   호버 유리는 원보다 커서 쓰지 않고, 기호는 맥처럼 묶음에 커서를 올렸을 때만 보인다 */
+/* 창 제어 작게를 끄면(body.lg-wc-compact 없음) Obsidian 순정 창 버튼을 크기만 줄인 모습 (사용자 요청, 예전엔 맥처럼 원 세 개):
+   유리·링·누름 효과 없이 기호만 보이고, 올린 버튼에만 각진 네모 바탕이 바로 뜬다. 색도 순정 값(닫기는 빨강에 흰 X). 한 변 --lg-wc-d, 버튼 사이는 순정처럼 붙인다.
+   누름·커서 끌림은 플러그인이 작게 모드에서만 건다 (constants.ts 의 body.lg-wc-compact) */
 body:is(.mod-windows, .mod-linux):not(.lg-wc-compact) {
-  --lg-wc-d: 16px;
-  --lg-wc-a: 18%;
-  --lg-wc-hi: 60%;
-  --lg-wc-w: calc(var(--lg-wc-d) * 3 + var(--lg-gap) * 2 + var(--lg-pad) * 2);
+  --lg-wc-d: 24px;
+  --lg-wc-w: calc(var(--lg-wc-d) * 3 + var(--lg-pad) * 2);
 }
 
 body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg) {
-  gap: var(--lg-gap);
+  gap: 0;
   align-items: center;
 }
 
 body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg)::after,
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg)::before {
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(#lg)::before,
+body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg)::before {
   display: none;
-}
-
-body.theme-dark:is(.mod-windows, .mod-linux):not(.lg-wc-compact) {
-  --lg-wc-a: 15%;
 }
 
 body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg) {
   width: var(--lg-wc-d);
   height: var(--lg-wc-d);
-  background-color: color-mix(in srgb, var(--lg-gray) var(--lg-wc-a), transparent);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, padding-box;
-  border: var(--lg-cres-bd);
-  /* 하이라이트는 알약과 같은 식에 색만 --lg-wc-hi 배로 옅게 (사용자 요청: 작은 원에서는 진해 보였다) */
-  box-shadow:
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-wc-hi), transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-hi-b-c) var(--lg-wc-hi), transparent);
+  border-radius: 0;
+  transition: none;
 }
 
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg)::before {
-  display: none;
-}
+@media (hover: hover) {
+  body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg):hover {
+    background-color: var(--background-modifier-hover);
+  }
 
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button.mod-close:not(#lg):not(#lg) {
-  background-color: #e5484d;
-  color: #fff;
-}
-
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button.mod-close:not(#lg):not(#lg) :is(svg, path) {
-  color: #fff;
-}
-
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button:not(#lg):not(#lg) > svg {
-  width: calc(var(--lg-wc-d) * 0.6);
-  height: calc(var(--lg-wc-d) * 0.6);
-  transition: opacity 180ms var(--lg-ease);
-}
-
-body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right:not(:hover) .titlebar-button:not(#lg):not(#lg) > svg {
-  opacity: 0;
+  body:is(.mod-windows, .mod-linux):not(.lg-wc-compact).is-hidden-frameless:not(.is-fullscreen) .titlebar-button-container.mod-right .titlebar-button.mod-close:not(#lg):not(#lg):hover {
+    background-color: var(--background-modifier-error);
+  }
 }
 
 /* ---------- 그래프 뷰 버튼 (설정·애니메이션): 원형 유리 ---------- */
@@ -5393,6 +5436,13 @@ body.is-popout-modal .titlebar .titlebar-text:not(#lg) {
   --dropdown-radius: 12px;
 }
 
+/* 안드로이드 휴대폰 설정: 항목을 눌러 화면이 옆으로 넘어가는 동안 Obsidian 이 넘어오는 화면에 거는 32px 번진 그림자(진하기 5%)를 뺀다.
+   드롭다운(select)이 있는 화면에서만 매 프레임 화면 조각을 다시 그려 끊겼다 (사용자 지적). 플러그인·테마를 꺼도 같아 Obsidian·웹뷰 쪽 문제다.
+   측정(S21, 캔버스 화면, 0.6초 동안 그린 장면): 그림자 있음 14~19, 번짐 12px 17~20, 번짐 없는 1px 선 34~43, 없음 47~55 */
+body.is-phone.is-android .modal.mod-settings .is-sliding {
+  box-shadow: none;
+}
+
 /* 설정 줄의 드롭다운·토글 등은 이름·설명 높이의 가운데에 둔다 (사용자 요청). Obsidian 은 줄 위쪽에 붙여 설명이 두 줄이면 위로 치우쳐 보였다.
    휴대폰은 줄을 세로로 쌓는 경우가 있어 Obsidian 그대로 */
 body:not(.is-phone) .modal.mod-settings .setting-item:not(.setting-item-heading) {
@@ -5426,8 +5476,11 @@ body:not(.is-popout-modal):not(.is-phone) .modal.mod-settings > .modal-header-bu
   justify-content: center;
   border-radius: 50%;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -5520,8 +5573,11 @@ body:not(.is-phone) .modal.mod-settings .vertical-tab-header .setting-search-con
   height: var(--lg-ss-h);
   border-radius: calc(var(--lg-ss-h) * var(--lg-pill-rx)) / calc(var(--lg-ss-h) / 2);
   corner-shape: var(--lg-pill-shape);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -5587,8 +5643,11 @@ body:not(.is-popout-modal):not(.is-phone) .modal.mod-community-modal > .modal-he
   justify-content: center;
   border-radius: 50%;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -5606,8 +5665,11 @@ body:not(.is-mobile) .modal.mod-community-modal .community-modal-search input:no
   border-radius: calc(var(--lg-pill-h) * var(--lg-pill-rx)) / calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: rgb(var(--lg-tint) / 0.06);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -5636,8 +5698,11 @@ body:not(.is-phone) .modal.mod-community-modal .community-modal-search > .clicka
   justify-content: center;
   border-radius: 50%;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -5838,8 +5903,11 @@ body:not(.is-mobile) .workspace-sidedock-vault-profile .workspace-drawer-vault-s
   /* 하이라이트·가장자리 선은 버튼 알약 유리와 같다 (사용자 요청: 예전 호버 전용 하이라이트(0.5px 에 1px 번짐, 위 85%·아래 60%)와 0.5px 고리가 알약과 달랐다).
      가장자리 선(테두리 칸)은 알약처럼 유리 바깥에 놓인다. 칠한 탭 줄에서는 그 탭 줄의 하이라이트 진하기·선 색을 따른다 */
   border: var(--lg-cres-bd);
-  background-image: var(--lg-cres-img), var(--lg-hover-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-hover-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   box-shadow: var(--lg-rim-in);
   /* 뒤 필터(굴절·채도·밝기, 흐림 없음)는 보일 때(호버)만 건다 (최적화, 검토 지적): 평소엔 투명한데도 필터를 달고 있어
      앱 전체 아이콘 버튼마다 필터 층이 생겼다. 아래 @media (hover: hover) 의 호버 규칙에서 건다 */
@@ -6258,7 +6326,9 @@ body:not(.is-phone) .menu:not(#lg) .menu-separator {
 
 /* Bases 메뉴 안 구분선(검색칸 아래, 보기 목록 묶음 위, 정렬·묶기 칸 아래)도 메뉴 구분선과 같은 색. Obsidian 테두리색(다크 #333)은
    다크 메뉴 바탕보다 어두워 검은 줄로 보였다 (사용자 지적) */
-.menu.bases-toolbar-menu:not(#lg) :is(.search-input-container, .suggestion-group, .bases-toolbar-section) {
+.menu.bases-toolbar-menu:not(#lg) .search-input-container,
+.menu.bases-toolbar-menu:not(#lg) .suggestion-group,
+.menu.bases-toolbar-menu:not(#lg) .bases-toolbar-section {
   border-color: var(--lg-divider);
 }
 
@@ -6284,8 +6354,11 @@ body.theme-dark.lg-pop-opaque {
 body:not(.is-popout-modal) .modal-container .modal:not(.mod-settings):not(body.is-phone .mod-community-modal):not(#lg),
 body .modal-container .prompt:not(#lg) {
   background-color: var(--lg-pop-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-menu-shadow);
   -webkit-backdrop-filter: var(--lg-pop-blur);
@@ -6334,8 +6407,12 @@ button:not(.clickable-icon):is(.mod-cta, .mod-warning, .mod-destructive, .kanban
   --lg-btn-hi-b: 70%;
   --input-shadow:
     0 0 0 var(--lg-ol-w) color-mix(in srgb, var(--lg-btn-deep) calc(var(--lg-ol-a) * 100%), transparent),
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-b), transparent);
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k2), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-btn-light) var(--lg-btn-hi-a), transparent) var(--lg-hi-k2), transparent);
   --input-shadow-hover: var(--input-shadow);
   --lg-btn-cres: color-mix(in srgb, var(--lg-btn-deep) calc(var(--lg-cres-a) * 100%), transparent);
   /* 가장자리 선: 알약과 같은 굵기·그라데이션, 색만 버튼의 짙은 색 */
@@ -6409,7 +6486,8 @@ body:not(.is-mobile) .modal.mod-settings .vertical-tab-content-container button:
   --button-radius: var(--lg-r-regular);
 }
 
-body:not(.is-mobile) .modal.mod-settings .vertical-tab-content-container :is(select.dropdown, .dropdown) {
+body:not(.is-mobile) .modal.mod-settings .vertical-tab-content-container select.dropdown,
+body:not(.is-mobile) .modal.mod-settings .vertical-tab-content-container .dropdown:not(lg-none) {
   --input-radius: var(--lg-r-regular);
 }
 
@@ -6495,8 +6573,11 @@ body .popover.hover-popover:not(#lg) {
   border-radius: var(--lg-r-l);
   corner-shape: var(--lg-rect-shape);
   background-color: var(--lg-pop-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-menu-shadow);
   -webkit-backdrop-filter: var(--lg-pop-blur);
@@ -6533,8 +6614,11 @@ body .cm-tooltip.cm-tooltip-autocomplete:not(#lg) {
   corner-shape: var(--lg-rect-shape);
   padding: var(--lg-menu-pad);
   background-color: var(--lg-menu-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-menu-shadow);
   -webkit-backdrop-filter: blur(var(--lg-menu-blur)) var(--lg-menu-tone);
@@ -6565,8 +6649,11 @@ body .notice:not(#lg) {
   corner-shape: var(--lg-pill-shape);
   color: var(--text-normal);
   background-color: var(--lg-pop-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-menu-shadow);
   -webkit-backdrop-filter: var(--lg-pop-blur);
@@ -6582,8 +6669,11 @@ body .tooltip:not(#lg) {
   padding: 5px 12px;
   color: var(--text-normal);
   background-color: var(--lg-pop-bg);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pop-blur);
@@ -6664,8 +6754,11 @@ body.theme-dark {
   border-radius: calc(var(--lg-pill-h) * var(--lg-pill-rx)) / calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: rgb(var(--lg-tint) / calc(var(--lg-fill-a) + 0.35));
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -6759,8 +6852,11 @@ body.lg-ui .workspace-leaf-content[data-type="search"] .search-input-container i
   corner-shape: var(--lg-pill-shape);
   /* 닫혀 있을 때는 다른 알약과 같은 뿌연 유리 */
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -6854,7 +6950,8 @@ body {
 }
 
 /* 스크롤하는 동안, 또는 스크롤바 자리에 마우스를 잠깐 멈춰 두었을 때(플러그인 .lg-sb-hover) 보인다 */
-body.lg-ui :is(.lg-scrolling, .lg-sb-hover) {
+body.lg-ui .lg-scrolling,
+body.lg-ui .lg-sb-hover {
   --lg-sb: var(--scrollbar-thumb-bg);
 }
 
@@ -7589,6 +7686,13 @@ input[type=checkbox].task-list-item-checkbox:not(#lg) {
     filter 260ms ease;
 }
 
+/* 호버가 없는 기기(휴대폰·태블릿)는 글로우가 나올 일이 없다: 체크박스마다 안 보이는 필터 층을 만들지 않는다 */
+@media (hover: none) {
+  input[type=checkbox].task-list-item-checkbox:not(#lg) {
+    filter: none;
+  }
+}
+
 /* 읽기 모드와 편집 모드 안 그려진 블록(콜아웃 등)의 체크박스: 글자 가운데에 맞춘다 (사용자 지적).
    Obsidian 은 읽기 모드에서 0.2em 내리는데 그래도 글자 가운데보다 1.8px 위였고(테마 체크박스가 더 커서), 편집 모드의 콜아웃은
    읽기 모드 밖이라 내리지 않아 4.5px 위였다. 0.34em(체크박스 글자 크기 기준) 내리면 가운데가 맞는다(PC 에서 잼). 편집 모드 일반 할 일 줄은 이미 맞아 그대로 둔다.
@@ -7616,8 +7720,11 @@ input[type=checkbox].task-list-item-checkbox:not(#lg)::before {
   /* 하이라이트·가장자리 선은 버튼 알약 유리와 같다 (사용자 요청: 예전 호버 전용 하이라이트(0.5px 에 1px 번짐, 위 85%·아래 60%)와 0.5px 고리가 알약과 달랐다).
      가장자리 선(테두리 칸)은 알약처럼 유리 바깥에 놓인다. 칠한 탭 줄에서는 그 탭 줄의 하이라이트 진하기·선 색을 따른다 */
   border: var(--lg-cres-bd);
-  background-image: var(--lg-cres-img), var(--lg-hover-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-hover-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   box-shadow: var(--lg-rim-in);
   /* 뒤 필터는 보일 때(호버)만 건다 (최적화, 검토 지적). 아래 호버 규칙 */
   opacity: 0;
@@ -7776,7 +7883,15 @@ body.is-phone:not(:where(.has-native-chrome)).is-floating-nav:not(.has-native-ba
   --navbar-height: var(--lg-pbtn);
 }
 
-body.is-phone:not(:where(.has-native-chrome)) :is(.view-header .view-action, .sidebar-toggle-button, .mobile-navbar-actions, .mobile-tab-switcher-menubar, .workspace-drawer-header-icon, .workspace-drawer-tab-menu, .modal-header-button, .modal-close-button, .modal-setting-back-button):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .view-header .view-action:not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .sidebar-toggle-button:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .mobile-navbar-actions:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .mobile-tab-switcher-menubar:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-header-icon:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .workspace-drawer-tab-menu:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .modal-header-button:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .modal-close-button:not(.lg-none):not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .modal-setting-back-button:not(.lg-none):not(#lg) {
   --icon-size: var(--lg-picon);
 }
 
@@ -7790,7 +7905,8 @@ body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-la
   --modal-header-height: calc(var(--modal-header-inset-top) + var(--lg-pbtn) + 4px);
 }
 
-body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-layout :is(.setting-screen-title, .setting-page-titlebar):not(#lg) {
+body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-layout .setting-screen-title:not(#lg),
+body.is-phone:not(:where(.has-native-chrome)) .modal.mod-settings.mod-sidebar-layout .setting-page-titlebar:not(#lg) {
   padding-bottom: 22px;
 }
 
@@ -7804,8 +7920,11 @@ body.is-mobile .workspace-drawer-tab-menu:not(#lg), /* 서랍 ··· (Obsidian 1
 body.is-mobile .workspace-drawer-tab-select .workspace-tab-header-inner:not(#lg),
 body.is-mobile .mobile-toolbar-floating-options:not(#lg) {
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -7990,8 +8109,11 @@ body.is-mobile .workspace-drawer-tab-options .workspace-drawer-tab-options-list:
   corner-shape: var(--lg-pill-shape);
   transition: none;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -8105,7 +8227,8 @@ body.is-mobile .workspace-drawer-tab-options.lg-seg-moving .workspace-tab-header
 }
 
 /* 꾹 눌러 끄는 동안: 강조색은 렌즈 안에만 있고(플러그인이 렌즈 안 복사본에 칠한다) 원래 탭들은 모두 보통 글자색 */
-body.is-phone .workspace-drawer-tab-options.lg-seg-held .workspace-tab-header.is-active:not(:only-child):not(#lg) :is(.workspace-tab-header-inner-icon, .workspace-tab-header-inner-title):not(#lg) {
+body.is-phone .workspace-drawer-tab-options.lg-seg-held .workspace-tab-header.is-active:not(:only-child):not(#lg) .workspace-tab-header-inner-icon:not(#lg),
+body.is-phone .workspace-drawer-tab-options.lg-seg-held .workspace-tab-header.is-active:not(:only-child):not(#lg) .workspace-tab-header-inner-title:not(#lg) {
   color: var(--text-normal);
 }
 
@@ -8488,7 +8611,9 @@ body.is-tablet .workspace-drawer.lg-dwg:not(.is-pinned) .workspace-drawer-active
   backdrop-filter: blur(24px) var(--lg-pill-tone);
 }
 
-body.is-tablet .workspace-drawer.lg-dwg :is(.workspace-drawer-inner, .workspace-drawer-tab-container, .workspace-drawer-active-tab-container):not(#lg):not(#lg) {
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-inner:not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-tab-container:not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-container:not(#lg):not(#lg) {
   background-color: transparent;
   overflow: visible;
   contain: layout style;
@@ -8549,11 +8674,16 @@ body.is-tablet .workspace-drawer.lg-dwg .workspace-drawer-active-tab-content:not
   corner-shape: round;
   border: var(--lg-cres-bd);
   background-color: var(--lg-band-fill, var(--lg-glass-fill));
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: auto, 100% 1px, 100% 1px, auto;
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   box-shadow:
-    inset 0 var(--lg-hi-y) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi, rgb(255 255 255 / 0.5)),
-    inset 0 calc(var(--lg-hi-y) * -1) 1px calc(1px - var(--lg-hi-y)) var(--lg-wg-hi, rgb(255 255 255 / 0.5)),
+    inset 0 1px 0 0 color-mix(in srgb, var(--lg-wg-hi, rgb(255 255 255 / 0.5)) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * 2) 0 calc(1px * -1) color-mix(in srgb, var(--lg-wg-hi, rgb(255 255 255 / 0.5)) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * -1) 0 0 color-mix(in srgb, var(--lg-wg-hi, rgb(255 255 255 / 0.5)) var(--lg-hi-k1), transparent),
+    inset 0 calc(1px * -2) 0 calc(1px * -1) color-mix(in srgb, var(--lg-wg-hi, rgb(255 255 255 / 0.5)) var(--lg-hi-k1), transparent),
     var(--lg-shadow-sm);
   overflow: hidden;
   touch-action: pan-y;
@@ -8564,7 +8694,10 @@ body.theme-dark.is-tablet .workspace-drawer.lg-dwg {
 }
 
 /* 틀 안 보기 칸들의 바탕은 비워 유리 틀이 보이게 */
-body.is-tablet .workspace-drawer.lg-dwg :is(.workspace-leaf, .workspace-leaf-content, .workspace-leaf-content > .view-content, .nav-files-container):not(#lg):not(#lg) {
+body.is-tablet .workspace-drawer.lg-dwg .workspace-leaf:not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .workspace-leaf-content:not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .workspace-leaf-content > .view-content:not(#lg):not(#lg),
+body.is-tablet .workspace-drawer.lg-dwg .nav-files-container:not(.lg-none):not(#lg):not(#lg) {
   background-color: transparent;
 }
 
@@ -8754,8 +8887,11 @@ body.is-tablet .workspace-drawer-header-left:not(#lg) {
   border-radius: calc(var(--lg-pill-h) * var(--lg-pill-rx)) / calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -8764,13 +8900,15 @@ body.is-tablet .workspace-drawer-header-left:not(#lg) {
 
 /* 태블릿 서랍 아래 보관함 줄의 보관함 이름 알약·버튼 원: 데스크톱 단독 버튼처럼 링 그림자 (사용자 요청: 모바일의 옅은 바깥·안쪽 그림자 대신).
    유리가 요소 자체에 그려져, 요소가 층을 묶고(isolation) ::before 고리를 유리 위·내용 아래(-1)에 둔다. 테두리만 있는 고리를 아래로 내려 흐린다 */
-body.is-tablet .workspace-drawer-header :is(.workspace-drawer-header-left, .workspace-drawer-header-icon.mod-raised):not(#lg):not(#lg) {
+body.is-tablet .workspace-drawer-header .workspace-drawer-header-left:not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .workspace-drawer-header .workspace-drawer-header-icon.mod-raised:not(#lg):not(#lg) {
   position: relative;
   isolation: isolate;
   box-shadow: var(--lg-rim-in);
 }
 
-body.is-tablet .workspace-drawer-header :is(.workspace-drawer-header-left, .workspace-drawer-header-icon.mod-raised):not(#lg):not(#lg)::before {
+body.is-tablet .workspace-drawer-header .workspace-drawer-header-left:not(.lg-none):not(#lg):not(#lg)::before,
+body.is-tablet .workspace-drawer-header .workspace-drawer-header-icon.mod-raised:not(#lg):not(#lg)::before {
   content: "";
   display: block;
   position: absolute;
@@ -8830,8 +8968,11 @@ body.is-mobile .mobile-tab-switcher-menubar .mobile-tab-switcher-menu-button:not
   border-radius: 999px;
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -8873,8 +9014,12 @@ body.is-mobile .mobile-tab-switcher-menubar .mobile-tab-switcher-menu-spacer:las
   background-clip: border-area, border-box;
   box-shadow:
     0 0 0 0.35px color-mix(in srgb, var(--lg-tabsw-deep) 55%, transparent),
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent),
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k2), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k2), transparent),
     var(--lg-shadow);
 }
 
@@ -8903,8 +9048,12 @@ body.is-mobile .bases-toolbar-menu-header-end > .clickable-icon.mod-raised:not(#
   border: var(--lg-cres-bd);
   box-shadow:
     0 0 0 0.35px color-mix(in srgb, var(--lg-tabsw-deep) 55%, transparent),
-    inset 0 var(--lg-hi-y) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent),
-    inset 0 calc(var(--lg-hi-y) * -1) var(--lg-hi-b, 1px) calc(var(--lg-hi-w, 1px) - var(--lg-hi-y)) color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent),
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 90%, transparent) var(--lg-hi-k2), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, color-mix(in srgb, var(--lg-tabsw-light) 55%, transparent) var(--lg-hi-k2), transparent),
     var(--lg-shadow);
 }
 
@@ -8928,6 +9077,7 @@ body.is-mobile .bases-toolbar-menu-header-end > .clickable-icon.mod-raised:not(#
 body.is-phone,
 body.is-phone.theme-dark {
   --lg-pop-bg: var(--background-primary);
+  --lg-pop-blur: none; /* 바탕이 불투명해 뒤 흐림은 보이지 않으면서 창이 올라오는 동안 값만 치렀다 */
 }
 
 body.is-phone .modal-container .modal:not(#lg):not(#lg),
@@ -9555,8 +9705,11 @@ body.is-phone .bases-toolbar .bases-toolbar-item.bases-toolbar-views-menu:not(#l
   border-radius: inherit;
   corner-shape: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -9571,7 +9724,11 @@ body.is-mobile .bases-kanban-column-footer {
 
 /* 태블릿: 전용 버튼(Bases 툴바·검색 줄·칸반 열 아래 버튼, Kanban 보드 버튼 줄·검색 칸)은 xl 컨트롤 36px (사용자 요청: 손가락 크기 44px 는 컸다.
    데스크톱 xl 과 같은 높이). 휴대폰은 손가락 크기 그대로 */
-body.is-tablet :is(.bases-header, .bases-search-row, .bases-kanban-column-footer, .workspace-leaf-content[data-type="kanban"] > .view-header, .kanban-plugin__search-wrapper):not(#lg):not(#lg) {
+body.is-tablet .bases-header:not(.lg-none):not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .bases-search-row:not(.lg-none):not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .bases-kanban-column-footer:not(.lg-none):not(.lg-none):not(#lg):not(#lg),
+body.is-tablet .workspace-leaf-content[data-type="kanban"] > .view-header:not(#lg):not(#lg),
+body.is-tablet .kanban-plugin__search-wrapper:not(.lg-none):not(.lg-none):not(#lg):not(#lg) {
   --lg-btn: 36px;
   --lg-pill-h: 36px;
 }
@@ -9652,6 +9809,13 @@ body:not(.is-mobile) .bases-toolbar .bases-toolbar-item > .text-icon-button:not(
 
 .bases-toolbar :is(.bases-toolbar-search, .bases-toolbar-new-item-menu) > .text-icon-button > .text-button-label:not(#lg) {
   display: none;
+}
+
+/* 뷰 설정 등의 입력 칸 묶음은 스크롤 영역이라 칸 바깥에 그리는 포커스 테두리의 양옆을 잘랐다 (사용자 지적).
+   칸 자리는 그대로 두고 잘리는 경계만 양옆으로 넓힌다 (메뉴 안쪽 여백 --bases-menu-inset 6px 안) */
+body:not(.is-phone) .bases-toolbar-menu .bases-toolbar-menu-form:not(#lg) {
+  margin-inline: -4px;
+  padding-inline: 4px;
 }
 
 /* 뷰 설정의 드롭다운 줄(행 높이 등): 이름 왼쪽, 드롭다운 오른쪽으로 한 줄 (사용자 지적: 이름 밑 줄 끝에 드롭다운만 떨어져 보였다).
@@ -9874,8 +10038,11 @@ body.is-mobile {
   border-radius: inherit;
   corner-shape: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, padding-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, padding-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -10151,8 +10318,11 @@ body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] 
   border-radius: var(--lg-kb-r);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -10206,8 +10376,11 @@ body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] 
   border-radius: var(--lg-kb-r);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow-sm);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -10220,8 +10393,11 @@ body.lg-ui:not(.is-phone) .mod-root .workspace-leaf-content[data-type="kanban"] 
   border-radius: var(--lg-r-l);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -10312,8 +10488,11 @@ body:not(.is-phone) .kanban-plugin__lane-form-wrapper.lg-kb-pop:not(#lg) {
   pointer-events: none;
   border-radius: inherit;
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, padding-box; /* 채움은 원래 윤곽(테두리 안)까지 */
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in); /* 그림자는 링 (::before) */
   -webkit-backdrop-filter: var(--lg-pill-blur) var(--lg-pill-tone) var(--lg-refract,) var(--lg-haze-post);
@@ -10603,8 +10782,11 @@ body:not(.lg-ui) .mod-root .workspace-leaf-content > .view-header .view-header-t
   border-radius: calc(var(--lg-pill-h) * var(--lg-pill-rx)) / calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen); /* 가장자리 선 + 틴트 층 */
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   -webkit-backdrop-filter: var(--lg-haze);
@@ -10831,7 +11013,8 @@ body.is-phone:not(.lg-ui):not(:where(.has-native-chrome)) .workspace-drawer .wor
    카드를 고르면 뜨는 도구 막대: xl 알약(36px) 흰 유리. 안 버튼은 알약 안 버튼 크기의 원.
    오른쪽 조작 버튼 묶음과 아래 카드 추가 버튼(플러그인이 오른쪽 묶음 밑으로 옮긴다 .lg-canvas-cards)도 같은 흰 유리 세로 알약 */
 body:not(.is-phone) .canvas-menu:not(#lg),
-body:not(.is-phone) .canvas-controls > :is(.canvas-control-group, .canvas-card-menu):not(#lg) {
+body:not(.is-phone) .canvas-controls > .canvas-control-group:not(#lg),
+body:not(.is-phone) .canvas-controls > .canvas-card-menu:not(#lg) {
   display: flex;
   align-items: center;
   gap: var(--lg-gap-btn, 0px);
@@ -10839,8 +11022,11 @@ body:not(.is-phone) .canvas-controls > :is(.canvas-control-group, .canvas-card-m
   border-radius: calc(var(--lg-pill-h) * var(--lg-pill-rx)) / calc(var(--lg-pill-h) / 2);
   corner-shape: var(--lg-pill-shape);
   background-color: var(--lg-glass-fill);
-  background-image: var(--lg-cres-img), var(--lg-sheen);
-  background-clip: border-area, border-box;
+  background-image: var(--lg-cres-img), var(--lg-hi-img), var(--lg-hi-img), var(--lg-sheen);
+  background-clip: border-area, padding-box, padding-box, border-box;
+  background-size: var(--lg-hi-size);
+  background-position: var(--lg-hi-pos);
+  background-repeat: var(--lg-hi-rep);
   border: var(--lg-cres-bd);
   box-shadow: var(--lg-rim-in), var(--lg-shadow);
   /* 굴절은 플러그인이 넣는다(--lg-refract, 사용자 요청) */
@@ -10852,7 +11038,8 @@ body:not(.is-phone) .canvas-menu:not(#lg) {
   height: var(--lg-pill-h);
 }
 
-body:not(.is-phone) .canvas-controls > :is(.canvas-control-group, .canvas-card-menu):not(#lg) {
+body:not(.is-phone) .canvas-controls > .canvas-control-group:not(#lg),
+body:not(.is-phone) .canvas-controls > .canvas-card-menu:not(#lg) {
   flex-direction: column;
   width: var(--lg-pill-h);
   border-radius: calc(var(--lg-pill-h) / 2) / calc(var(--lg-pill-h) * var(--lg-pill-rx));
@@ -10862,7 +11049,9 @@ body:not(.is-phone) .canvas-controls:not(#lg) {
   gap: var(--lg-btn-gap);
 }
 
-body:not(.is-phone) :is(.canvas-menu > .clickable-icon, .canvas-controls .canvas-control-item, .canvas-controls .canvas-card-menu-button):not(#lg):not(#lg) {
+body:not(.is-phone) .canvas-menu > .clickable-icon:not(#lg):not(#lg),
+body:not(.is-phone) .canvas-controls .canvas-control-item:not(#lg):not(#lg),
+body:not(.is-phone) .canvas-controls .canvas-card-menu-button:not(#lg):not(#lg) {
   width: var(--lg-inner);
   height: var(--lg-inner);
   min-width: 0;
@@ -10988,7 +11177,9 @@ body.lg-rm:not(.is-phone) .menu:not(#lg) .menu-item:not(.is-label):not(.is-disab
   transition: none;
 }
 
-body.lg-rm:not(.is-phone) .menu:not(#lg) .menu-item:not(.is-label):not(.is-disabled).selected :is(.menu-item-title, .menu-item-icon, .menu-item-icon svg) {
+body.lg-rm:not(.is-phone) .menu:not(#lg) .menu-item:not(.is-label):not(.is-disabled).selected .menu-item-title:not(lg-none),
+body.lg-rm:not(.is-phone) .menu:not(#lg) .menu-item:not(.is-label):not(.is-disabled).selected .menu-item-icon:not(lg-none),
+body.lg-rm:not(.is-phone) .menu:not(#lg) .menu-item:not(.is-label):not(.is-disabled).selected .menu-item-icon svg {
   color: var(--lg-accent-ink);
 }
 
@@ -11014,14 +11205,16 @@ body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .search-input-container::a
   pointer-events: none;
 }
 
-body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) :is(.suggestion-group[data-group="actions"], .bases-menu-group.mod-actions) {
+body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .suggestion-group[data-group="actions"],
+body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .bases-menu-group.mod-actions {
   position: relative;
   border-top-color: transparent;
   /* 아래 동작(뷰 추가하기 등)의 위아래 여백을 같게: 구분선 → 항목 6px, 항목 → 메뉴 안쪽 아래 끝 6px(메뉴 안쪽 여백) (사용자 요청) */
   padding-block: var(--lg-menu-pad, 6px) 0;
 }
 
-body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) :is(.suggestion-group[data-group="actions"], .bases-menu-group.mod-actions)::before {
+body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .suggestion-group[data-group="actions"]::before,
+body:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .bases-menu-group.mod-actions::before {
   content: "";
   position: absolute;
   left: calc(var(--lg-menu-pad, 6px) * -1);
@@ -11045,11 +11238,16 @@ body.lg-rm:not(.is-phone) .menu.bases-toolbar-menu:not(#lg) .suggestion-item:not
    - 검색 입력칸은 어디서나 같은 크기: 서랍 검색 탭 입력칸(Obsidian 기본)과 같은 --font-ui-medium. 컴퓨터는 알약 안 작은 글자(small) 그대로.
      (작은 입력칸은 아이패드에서 누를 때 화면이 확대될 수 있다, 추정)
    - 알약 안 경로·주소 글자도 한 단계 올린다: 태블릿 알약은 손가락 크기(44px)라 small 이면 알약 안이 휑했다 */
-body.is-tablet :is(.lg-kb-searching .bases-search-row .search-input-container input, .lg-kb-searching .kanban-plugin__search-wrapper .kanban-plugin__filter-input, .lg-nav-search > .search-input-container input, .workspace-leaf-content[data-type="search"] .search-input-container input):not(#lg):not(#lg):not(#lg) {
+body.is-tablet .lg-kb-searching .bases-search-row .search-input-container input:not(#lg):not(#lg):not(#lg),
+body.is-tablet .lg-kb-searching .kanban-plugin__search-wrapper .kanban-plugin__filter-input:not(lg-none):not(#lg):not(#lg):not(#lg),
+body.is-tablet .lg-nav-search > .search-input-container input:not(.lg-none):not(#lg):not(#lg):not(#lg),
+body.is-tablet .workspace-leaf-content[data-type="search"] .search-input-container input:not(#lg):not(#lg):not(#lg) {
   font-size: var(--font-ui-medium);
 }
 
-body.is-tablet :is(.lg-path-text, .lg-web-url, :is(.lg-path-text, .lg-web-card) > .webviewer-address > input):not(#lg):not(#lg) {
+body.is-tablet .lg-path-text:not(.lg-none):not(lg-none):not(#lg):not(#lg),
+body.is-tablet .lg-web-url:not(.lg-none):not(lg-none):not(#lg):not(#lg),
+body.is-tablet :is(.lg-path-text, .lg-web-card) > .webviewer-address > input:not(#lg):not(#lg) {
   font-size: var(--font-ui-medium);
 }
 
@@ -11061,7 +11259,8 @@ body.is-tablet :is(.lg-path-text, .lg-web-url, :is(.lg-path-text, .lg-web-card) 
 }
 
 /* Bases 표 머리글·칸 글자: 13.125px → 작게 (Finder 목록 글자처럼) */
-:is(.bases-table-header-name, .bases-td .bases-table-cell):not(#lg) {
+.bases-table-header-name:not(.lg-none):not(#lg),
+.bases-td .bases-table-cell:not(#lg) {
   font-size: var(--font-ui-small);
 }
 
@@ -11070,8 +11269,12 @@ body.is-tablet :is(.lg-path-text, .lg-web-url, :is(.lg-path-text, .lg-web-card) 
   font-size: var(--font-ui-medium);
 }
 
-:is(.metadata-property-key, .metadata-property-value, .metadata-add-button):not(#lg),
-:is(.metadata-property-key, .metadata-property-value) :is(input, .metadata-input-longtext, .multi-select-pill-content):not(#lg) {
+.metadata-property-key:not(#lg),
+.metadata-property-value:not(#lg),
+.metadata-add-button:not(#lg),
+:is(.metadata-property-key, .metadata-property-value) :where(input):not(.lg-none):not(#lg),
+:is(.metadata-property-key, .metadata-property-value) .metadata-input-longtext:not(#lg),
+:is(.metadata-property-key, .metadata-property-value) .multi-select-pill-content:not(#lg) {
   font-size: var(--font-ui-small);
 }
 
@@ -11132,6 +11335,65 @@ body .mod-root .workspace-tabs.lg-folder-tinted > .workspace-tab-header-containe
 body {
   --lg-hi-w: 0.8px;
   --lg-hi-b: 0px;
+  /* 하이라이트 옅어짐 (사용자 요청: 가운데가 가장 밝고 모양을 따라 옆으로 갈수록 옅게, 가장 밝은 데는 꺾이기 전에 끝나고 길게 옅어진다).
+     가장 밝은 구간은 양끝에서 --lg-hi-d 안쪽까지다: 유리 모서리 곡률(18~30px)보다 커서 곡선에 닿기 전에 끝난다. 넓은 판은 폭의 20% */
+  --lg-hi-d: max(40px, 20%);
+  --lg-hi-e: 12px; /* 가운데 빛(--lg-hi-img)이 다 사라지는 자리. 그 뒤 곡선은 겹친 그림자(--lg-rim-in)가 옆면까지 이어 옅어진다 */
+  /* 겹친 그림자 두 겹 각각의 몫, 가운데 빛의 몫. 겹치면 곧은 부분 가운데가 하이라이트 색(--lg-hi-t-c) 하나와 같은 진하기다 (라이트 50%) */
+  --lg-hi-k1: 28%;
+  --lg-hi-k2: 64%;
+  --lg-hi-size: auto, 100% var(--lg-hi-w, 0.8px), 100% var(--lg-hi-w, 0.8px), auto;
+  --lg-hi-pos: 0 0, 0 0, 0 100%, 0 0;
+  --lg-hi-rep: repeat, no-repeat, no-repeat, repeat;
+}
+
+/* 유리 안쪽 하이라이트. 그림자 하나는 자리마다 진하기를 못 바꾸므로, 끝나는 각도가 다른 옅은 그림자를 겹쳐 곡선을 따라 옅어지게 하고
+   (내림 = 굵기면 옆면 90도, 굵기 두 배면 60도에서 끝난다), 곧은 부분은 위아래 끝의 가는 그라데이션 층(--lg-hi-img)을 더한다.
+   색이 자리마다 다르므로(다크, 틴트, 폴더 색, 섞은 유리) 색을 바꾸는 자리에서 다시 푼다.
+   --lg-rim 은 그라데이션 층을 못 두는 자리(입력 칸 등)용으로 가운데 빛 몫까지 그림자로 그린다 */
+body,
+.lg-glass-mix,
+body .mod-root .workspace-tabs.lg-folder-tinted > .workspace-tab-header-container:not(#lg) {
+  --lg-rim-in:
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent);
+  --lg-rim-in-plain:
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, var(--lg-hi-c0) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-c0) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, var(--lg-hi-c0) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-c0) var(--lg-hi-k1), transparent);
+  --lg-rim:
+    var(--lg-rim-out),
+    inset 0 var(--lg-hi-w, 0.8px) 0 0 color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * 5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k2), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -1) 0 0 color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -2) 0 calc(var(--lg-hi-w, 0.8px) * -1) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k1), transparent),
+    inset 0 calc(var(--lg-hi-w, 0.8px) * -5) 0 calc(var(--lg-hi-w, 0.8px) * -4) color-mix(in srgb, var(--lg-hi-t-c) var(--lg-hi-k2), transparent);
+  --lg-hi-img: linear-gradient(to right,
+    transparent min(var(--lg-hi-e), 30%),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.16), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.25),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.5), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.5),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.84), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.75),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 1), transparent) min(var(--lg-hi-d), 50%),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 1), transparent) calc(100% - min(var(--lg-hi-d), 50%)),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.84), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.75)),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.5), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.5)),
+    color-mix(in srgb, var(--lg-hi-t-c) calc(var(--lg-hi-k2) * 0.16), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.25)),
+    transparent calc(100% - min(var(--lg-hi-e), 30%)));
+  --lg-hi-img-plain: linear-gradient(to right,
+    transparent min(var(--lg-hi-e), 30%),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.16), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.25),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.5), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.5),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.84), transparent) calc(min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.75),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 1), transparent) min(var(--lg-hi-d), 50%),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 1), transparent) calc(100% - min(var(--lg-hi-d), 50%)),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.84), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.75)),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.5), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.5)),
+    color-mix(in srgb, var(--lg-hi-c0) calc(var(--lg-hi-k2) * 0.16), transparent) calc(100% - (min(var(--lg-hi-e), 30%) + (min(var(--lg-hi-d), 50%) - min(var(--lg-hi-e), 30%)) * 0.25)),
+    transparent calc(100% - min(var(--lg-hi-e), 30%)));
 }
 
 /* 다크: 유리 위아래 흰 그라데이션을 더 옅게 (사용자 요청, 모든 기기) */

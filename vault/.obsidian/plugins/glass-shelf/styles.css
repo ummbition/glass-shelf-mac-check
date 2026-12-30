@@ -372,7 +372,8 @@ body.lg-ui.is-tablet .workspace-drawer {
 body:not(.theme-dark) .lg-seg-lens {
   box-shadow: var(--lg-rim-in-plain, var(--lg-rim-in));
   /* 외곽선(22%)은 가장자리 선(40%)과 함께 테두리 칸에 칠한다 */
-  background-image: linear-gradient(var(--lg-cres-dir, to right), rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.4) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / 0.4) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / 0.22)), none;
+  background-image: linear-gradient(var(--lg-cres-dir, to right), rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.4) min(var(--lg-cres-fade), 50%), rgb(0 0 0 / 0.4) max(calc(100% - var(--lg-cres-fade)), 50%), rgb(0 0 0 / 0.22)),
+    var(--lg-hi-img-plain, none), var(--lg-hi-img-plain, none);
 }
 
 /* 렌즈 링 그림자 (사용자 요청): 바깥·안쪽 그림자로 흉내 내지 않고 테두리만 있는 고리를 흐려 깐다. 다른 알약처럼 채움(회색 층·렌즈 유리)
@@ -402,7 +403,13 @@ body:not(.theme-dark) .lg-seg-lens {
   opacity: var(--lg-g);
   /* 가장자리 선: 알약과 같이 투명 테두리 자리에만 칠하는 그라데이션 층 (테마 토큰). 안쪽은 투명 그대로 */
   border: var(--lg-cres-bd, 0px solid transparent);
-  background: var(--lg-cres-img-plain, none) border-area, transparent;
+  /* 위아래 가운데 빛 층(--lg-hi-img-plain)은 테마 유리와 같은 하이라이트 */
+  background-color: transparent;
+  background-image: var(--lg-cres-img-plain, none), var(--lg-hi-img-plain, none), var(--lg-hi-img-plain, none);
+  background-clip: border-area, padding-box, padding-box;
+  background-size: var(--lg-hi-size, auto);
+  background-position: var(--lg-hi-pos, 0 0);
+  background-repeat: var(--lg-hi-rep, repeat);
   /* 틴트는 받지 않는다: 원래 테두리 (사용자 요청) */
   /* 외곽선은 가장자리 선과 함께 테두리 칸에 칠한다(--lg-cres-img-plain), 그림자에는 위아래 하이라이트만 */
   box-shadow: var(--lg-rim-in-plain, var(--lg-rim-in));
@@ -441,7 +448,8 @@ body.lg-menu-snap .menu:not(.lg-menu-ghost):not(#lg):not(#lg) {
   --nav-collapse-icon-color-collapsed: var(--lg-fc);
 }
 
-.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) :is(.collapse-icon, .collapse-icon svg) {
+.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) .collapse-icon:not(lg-none),
+.lg-fc .nav-folder-title:not(.is-active):not(.is-selected):not(.is-being-dragged) .collapse-icon svg {
   color: var(--lg-fc);
 }
 
@@ -1134,7 +1142,9 @@ body:not(.is-phone) :is(.menu, .lg-mdemo-menu).lg-has-hi:not(#lg) {
   gap: var(--lg-gap, 8px);
 }
 
-.lg-gdemo-bar > :is(.lg-tab-nav, .lg-path-pill, .lg-tab-mode) {
+.lg-gdemo-bar > .lg-tab-nav,
+.lg-gdemo-bar > .lg-path-pill,
+.lg-gdemo-bar > .lg-tab-mode {
   position: relative;
   isolation: isolate;
   display: flex;
